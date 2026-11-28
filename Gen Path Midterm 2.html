@@ -5,342 +5,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gen Path Midterm 2 (Weeks 6–8) Quiz</title>
 <style>
-  :root {
-    --bg: #0f0f0f;
-    --surface: #1a1a1a;
-    --surface-hover: #242424;
-    --border: #2e2e2e;
-    --text: #f5f5f5;
-    --muted: #a3a3a3;
-    --accent: #ff9900;
-    --accent-dim: rgba(255, 153, 0, 0.15);
-    --green: #22c55e;
-    --green-bg: rgba(34, 197, 94, 0.14);
-    --red: #ef4444;
-    --red-bg: rgba(239, 68, 68, 0.14);
-  }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
+    background: #0f0f0f;
+    color: #ffffff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.5;
   }
-  header {
+  a { text-decoration: none; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 18px 16px 60px; }
+  .card {
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 14px 0;
+  }
+  .card.unanswered-card {
+    border-color: rgba(255, 153, 0, 0.45);
+  }
+  .muted { color: #a0a0a0; }
+  .btn, .chip {
+    background: #222222;
+    color: #ffffff;
+    border: 1px solid #333333;
+    border-radius: 8px;
+    padding: 8px 13px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-block;
+    margin: 3px;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .btn { border-color: #ff9900; }
+  .btn:hover:not(:disabled), .chip:hover { border-color: #ff9900; }
+  .btn:hover:not(:disabled) { background: #ff9900; color: #000000; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .chip.on, .btn.act {
+    background: #ff9900;
+    color: #000000;
+    border-color: #ff9900;
+    font-weight: 700;
+  }
+  #hdr {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    background: #1a1a1a;
+    border-bottom: 1px solid #333333;
+    padding: 10px 16px;
   }
-  .title-block h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    color: var(--accent);
-    letter-spacing: 0.2px;
-  }
-  .title-block span {
-    display: block;
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .stats-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .hub-link {
-    background: var(--surface-hover);
-    color: var(--text);
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    padding: 7px 13px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.15s ease;
-  }
-  .hub-link:hover {
-    background: var(--accent);
-    color: #000000;
-  }
-  .score-pill {
-    background: var(--accent-dim);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.9rem;
-    font-weight: 700;
-  }
-  .controls {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  .controls select,
-  .controls button {
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 0.88rem;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-  .controls select:hover,
-  .controls button:hover {
-    border-color: var(--accent);
-  }
-  .controls button.primary {
-    background: var(--accent);
-    color: #000000;
-    border-color: var(--accent);
-    font-weight: 700;
-  }
-  .controls button.primary:hover {
-    opacity: 0.9;
-  }
-  main {
-    max-width: 920px;
-    margin: 24px auto;
-    padding: 0 16px 60px;
-  }
-  .q-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 18px;
-  }
-  .q-meta {
+  #hdr .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
+    max-width: 1100px;
+    margin: 0 auto;
   }
-  .badge {
-    font-size: 0.76rem;
+  .pill {
+    background: #2a2a2a;
+    border: 1px solid #333333;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 13px;
     font-weight: 600;
-    padding: 3px 9px;
+  }
+  #progressBar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    background: #ff9900;
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tag {
+    font-size: 12px;
+    color: #000000;
+    background: #ff9900;
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-weight: 700;
+  }
+  .tag.unans {
+    background: rgba(255, 153, 0, 0.18);
+    color: #ff9900;
+    border: 1px solid #ff9900;
+  }
+  .phase-banner {
+    background: rgba(255, 153, 0, 0.15);
+    border: 1px solid rgba(255, 153, 0, 0.45);
+    color: #ff9900;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 5px 10px;
     border-radius: 6px;
-    background: var(--surface-hover);
-    color: var(--muted);
-    border: 1px solid var(--border);
-  }
-  .badge.week {
-    background: var(--accent-dim);
-    color: var(--accent);
-    border-color: rgba(255, 153, 0, 0.4);
-  }
-  .badge.priority {
-    background: rgba(34, 197, 94, 0.12);
-    color: var(--green);
-    border-color: rgba(34, 197, 94, 0.4);
+    margin-bottom: 12px;
+    display: inline-block;
   }
   .q-stem {
-    font-size: 1.05rem;
+    font-size: 16.5px;
     font-weight: 600;
-    margin-bottom: 16px;
-    color: var(--text);
+    margin: 8px 0 14px;
+    color: #ffffff;
   }
-  .options-list {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-  .opt-btn {
+  .opt {
+    display: block;
     width: 100%;
     text-align: left;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--border);
+    background: #222222;
+    color: #ffffff;
+    border: 1px solid #333333;
     border-radius: 8px;
-    padding: 12px 14px;
-    font-size: 0.95rem;
+    padding: 11px 14px;
+    margin: 7px 0;
     cursor: pointer;
-    transition: all 0.15s ease;
+    font-size: 15px;
+    font-family: inherit;
     line-height: 1.4;
+    transition: all 0.15s ease;
   }
-  .opt-btn:hover:not(:disabled) {
-    background: var(--surface-hover);
-    border-color: var(--accent);
+  .opt:hover:not(:disabled) {
+    border-color: #ff9900;
+    background: #2a2a2a;
   }
-  .opt-btn:disabled {
-    cursor: default;
-  }
-  .opt-btn.correct {
-    background: var(--green-bg);
-    border-color: var(--green);
-    color: var(--text);
+  .opt:disabled { cursor: default; }
+  .opt.ok {
+    background: #14532d;
+    border-color: #22c55e;
+    color: #ffffff;
     font-weight: 600;
   }
-  .opt-btn.dimmed {
-    opacity: 0.55;
+  .opt.bad {
+    background: #7f1d1d;
+    border-color: #ef4444;
+    color: #ffffff;
   }
-  .rationale-box {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
+  .opt.dim { opacity: 0.6; }
+  .ban {
+    font-weight: 700;
+    font-size: 16px;
+    margin: 14px 0 8px;
+  }
+  .g { color: #22c55e; }
+  .r { color: #ef4444; }
+  .why {
+    font-size: 14px;
+    margin: 6px 0;
+    color: #e5e5e5;
+    padding: 6px 10px;
+    background: #141414;
+    border-radius: 6px;
+    border-left: 3px solid #333333;
+  }
+  .why.why-ok { border-left-color: #22c55e; }
+  .why.why-bad { border-left-color: #ef4444; }
+  .flex-row {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 8px;
-  }
-  .rationale-item {
-    font-size: 0.9rem;
-    padding: 9px 12px;
-    border-radius: 8px;
-    background: var(--bg);
-    border-left: 3px solid var(--border);
-    color: var(--muted);
-  }
-  .rationale-item.is-right {
-    border-left-color: var(--green);
-    background: var(--green-bg);
-    color: var(--text);
-  }
-  .rationale-item.is-wrong {
-    border-left-color: var(--red);
-    background: var(--red-bg);
-    color: var(--text);
-  }
-  .nav-bar {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .launcher-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 12px;
-    margin-top: 16px;
-    padding: 14px 18px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    margin-top: 14px;
   }
-  .nav-bar button {
-    background: var(--surface-hover);
-    color: var(--text);
-    border: 1px solid var(--border);
+  .launcher-btn {
+    background: #222222;
+    color: #ffffff;
+    border: 1px solid #333333;
     border-radius: 8px;
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    font-weight: 600;
+    padding: 13px;
     cursor: pointer;
-  }
-  .nav-bar button:hover:not(:disabled) {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .nav-bar button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  .empty-state {
+    font-size: 15px;
+    font-weight: 700;
     text-align: center;
-    padding: 40px 20px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .launcher-btn:hover {
+    border-color: #ff9900;
+    background: #2a2a2a;
+  }
+  .launcher-btn.chafing {
+    border-color: #ff9900;
+    color: #ff9900;
+  }
+  .launcher-btn.chafing:hover {
+    background: #ff9900;
+    color: #000000;
+  }
+  .wrong-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2000;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: popIn 0.15s ease-out;
+  }
+  .wrong-popup img {
+    max-width: 80vw;
+    max-height: 55vh;
     border-radius: 12px;
-    color: var(--muted);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
+    border: 3px solid #ef4444;
+    display: block;
+    object-fit: contain;
+    background: #111111;
   }
-  .q-card.unanswered {
-    border-left: 4px solid var(--accent);
+  @keyframes popIn {
+    from { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   }
-  .controls button.unanswered-btn {
-    border-color: var(--accent);
-    color: var(--accent);
-    font-weight: 600;
+  .hidden { display: none !important; }
+  .section-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ff9900;
+    margin-bottom: 6px;
   }
-
 </style>
 </head>
 <body>
 
-<header>
-  <div class="title-block">
-    <h1>General Pathology: Midterm 2 (Weeks 6–8) Practice Quiz</h1>
-    <span>Hemostasis, Inflammation, Healing, Necrosis, Cellular Accumulations, Deficiencies &amp; Neoplasia</span>
-  </div>
-  <div class="stats-bar">
-    <a href="index.html" class="hub-link">&larr; Main Page</a>
-    <div class="score-pill" id="scorePill">Score: 0 / 0 (0%)</div>
-  </div>
-</header>
-
-<div class="controls">
-  <select id="weekFilter" aria-label="Filter by Week"></select>
-  <select id="subjectFilter" aria-label="Filter by Module"></select>
-  <select id="diffFilter" aria-label="Filter by Difficulty">
-    <option value="all">All Difficulties</option>
-    <option value="easy">Easy</option>
-    <option value="medium">Medium</option>
-    <option value="hard">Hard</option>
-  </select>
-  <select id="lengthFilter" aria-label="Select Quiz Length">
-    <option value="all">Length: Chafing (All)</option>
-    <option value="15">Length: Quickie (15 Qs)</option>
-    <option value="25">Length: Foreplay (25 Qs)</option>
-    <option value="35">Length: Play (35 Qs)</option>
-    <option value="50">Length: Marathon (50 Qs)</option>
-    <option value="100">Length: Sweat (100 Qs)</option>
-  </select>
-  <button id="viewToggle">View: All at Once</button>
-  <button id="unansweredBtn" class="unanswered-btn">Unanswered: 0</button>
-  <button id="shuffleBtn">Shuffle Questions</button>
-  <button id="resetBtn" class="primary">Reset Quiz</button>
+<audio id="wrongAudio" preload="auto">
+  <source src="Wrong-answer.m4a" type="audio/mp4">
+  <source src="Wrong-answer.mp3" type="audio/mpeg">
+</audio>
+<div id="wrongPopup" class="wrong-popup hidden">
+  <img id="wrongImage" src="Erijah.png" onerror="if(this.src.indexOf('wrong-answer.png')===-1)this.src='wrong-answer.png';" alt="Wrong Answer">
 </div>
 
-<main id="quizContainer"></main>
+<div id="app"></div>
 
 <script>
 const SUBJECTS = [
-  "Hemostasis & Neurogenic vs Chemical Signaling",
-  "Coagulation Pathways & Fates of a Thrombus",
-  "Clotting Disorders & Bruising",
-  "Injury Terms, Mediators & Arachidonic Acid",
-  "Phases of Inflammation & Exudates",
-  "Macrophages, Collagen & Tissue Repair",
-  "Wound Healing & Pathological Healing",
-  "Cell Death & Necrotic Patterns",
-  "Starling's Forces & Edema",
-  "Lipid Accumulations",
-  "Mineral & Heavy Metal Accumulations",
-  "Amyloidosis & Multiple Myeloma",
-  "Vitamin & Mineral Deficiencies",
-  "Neoplasia: Growth Abnormalities, Benign vs Malignant & Staging",
-  "Blood, Lymph & Bone Cancers"
+  { title: "Hemostasis & Neurogenic vs Chemical Signaling", week: "Wk 6" },
+  { title: "Coagulation Pathways & Fates of a Thrombus", week: "Wk 6" },
+  { title: "Clotting Disorders & Bruising", week: "Wk 6" },
+  { title: "Injury Terms, Mediators & Arachidonic Acid", week: "Wk 6" },
+  { title: "Phases of Inflammation & Exudates", week: "Wk 6" },
+  { title: "Macrophages, Collagen & Tissue Repair", week: "Wk 6" },
+  { title: "Wound Healing & Pathological Healing", week: "Wk 6" },
+  { title: "Cell Death & Necrotic Patterns", week: "Wk 7" },
+  { title: "Starling's Forces & Edema", week: "Wk 7" },
+  { title: "Lipid Accumulations", week: "Wk 7" },
+  { title: "Mineral & Heavy Metal Accumulations", week: "Wk 7" },
+  { title: "Amyloidosis & Multiple Myeloma", week: "Wk 7" },
+  { title: "Vitamin & Mineral Deficiencies", week: "Wk 7" },
+  { title: "Neoplasia: Growth Abnormalities, Benign vs Malignant & Staging", week: "Wk 8" },
+  { title: "Blood, Lymph & Bone Cancers", week: "Wk 8" }
 ];
 
 let _id = 1;
-function makeQ(week, subjectIndex, ref, difficulty, priority, stem, opts) {
-  const wLabel = `Week ${week} • ${ref}`;
+function makeQ(weekNum, subjectIndex, ref, difficulty, priority, stem, opts) {
+  const wkStr = `Wk ${weekNum}`;
+  const options = opts.map((item, idx) => ({
+    text: item[0],
+    correct: idx === 0,
+    why: `${item[1]} [${ref}]`
+  }));
+  const id = _id++;
+  const target = id % 4;
+  const correctOpt = options.splice(0, 1)[0];
+  options.splice(target, 0, correctOpt);
   return {
-    id: _id++,
-    week: week,
+    id: id,
     subjectIndex: subjectIndex,
-    quarter: 3,
+    week: wkStr,
     slideRef: ref,
     difficulty: difficulty,
     priority: priority,
     stem: stem,
-    options: opts.map((item, idx) => ({
-      text: item[0],
-      correct: idx === 0,
-      why: `${item[1]} [${wLabel}]`
-    }))
+    options: options
   };
 }
 
@@ -348,7 +304,7 @@ const T = "Lecture Transcript";
 const S = "Slide Deck";
 
 const questionBank = [
-  // ================= SUBJECT 0: Hemostasis & Signaling (Week 6) =================
+  // ================= SUBJECT 0: Hemostasis & Signaling (Wk 6) =================
   makeQ(6, 0, S, "easy", true, "The three steps of hemostasis, in sequential order, are vascular spasm, _______, and _______.", [
     ["platelet plug formation; coagulation", "Vascular spasm occurs immediately, followed by platelet aggregation and finally the slower chemical coagulation cascade."],
     ["coagulation; platelet plug formation", "Coagulation is the slowest, final stage of hemostasis rather than the second step."],
@@ -398,7 +354,7 @@ const questionBank = [
     ["plasminogen conversion to plasmin", "Fibrinolysis removes clots after healing and does not cause primary oozing from a fresh cut."]
   ]),
 
-  // ================= SUBJECT 1: Coagulation & Thrombus Fates (Week 6) =================
+  // ================= SUBJECT 1: Coagulation & Thrombus Fates (Wk 6) =================
   makeQ(6, 1, S, "medium", true, "Damage to the vessel interior exposes medial collagen, which activates Factor _______ to initiate the _______ coagulation pathway.", [
     ["XII; intrinsic", "Factor XII (Hageman factor) contacts negatively charged medial collagen to trigger the intrinsic cascade."],
     ["VII; intrinsic", "Factor VII initiates the extrinsic pathway via tissue factor rather than intrinsic collagen contact."],
@@ -478,7 +434,7 @@ const questionBank = [
     ["accelerated conversion of fibrinogen into soluble fibrin", "Inhibiting plasminogen activator impairs clot breakdown rather than accelerating fibrin formation."]
   ]),
 
-  // ================= SUBJECT 2: Clotting Disorders & Bruising (Week 6) =================
+  // ================= SUBJECT 2: Clotting Disorders & Bruising (Wk 6) =================
   makeQ(6, 2, S, "medium", true, "Patients with hemophilia A experience prolonged hemorrhage because Factor VIII is required to activate Factor _______, resulting in deficient _______ generation.", [
     ["X; fibrin", "Without Factor VIII cofactor activity, intrinsic activation of Factor X fails and common-pathway fibrin formation is impaired."],
     ["XII; fibrin", "Factor XII acts upstream at the start of the intrinsic pathway and does not require Factor VIII."],
@@ -552,7 +508,7 @@ const questionBank = [
     ["hematoma; purpura", "A hematoma is a palpable mass of extravasated blood rather than a pinpoint skin lesion."]
   ]),
 
-  // ================= SUBJECT 3: Injury Terms, Mediators & Arachidonic Acid (Week 6) =================
+  // ================= SUBJECT 3: Injury Terms, Mediators & Arachidonic Acid (Wk 6) =================
   makeQ(6, 3, S, "easy", true, "Tissue injury resulting directly from a medical or therapeutic intervention, such as a rib fracture during manipulation, is classified as _______.", [
     ["iatrogenic", "Iatrogenic conditions are inadvertently induced by a healthcare provider or treatment."],
     ["idiopathic", "Idiopathic denotes a disease or condition arising spontaneously from an unknown cause."],
@@ -626,7 +582,7 @@ const questionBank = [
     ["plasminogen activation followed by hepatic C-reactive protein release", "Neither plasmin nor CRP accounts for immediate blanching followed by local hyperemia."]
   ]),
 
-  // ================= SUBJECT 4: Phases of Inflammation & Exudates (Week 6) =================
+  // ================= SUBJECT 4: Phases of Inflammation & Exudates (Wk 6) =================
   makeQ(6, 4, S, "medium", true, "Extravascular fluid escaping capillaries due to increased permeability and containing protein and leukocytes is an _______, whereas non-inflammatory fluid caused by Starling pressure imbalances is a _______.", [
     ["exudate; transudate", "Exudates reflect inflammatory vascular leakiness, whereas transudates are protein-poor ultrafiltrates."],
     ["transudate; exudate", "Exudates contain inflammatory proteins and cells; transudates result from hydrostatic or oncotic shifts."],
@@ -638,12 +594,6 @@ const questionBank = [
     ["3 to 5 days; alternating contrast therapy", "Days 3 to 5 correspond to the subacute passive congestion phase rather than the acute phase."],
     ["5 or more days; continuous moist heat", "Beyond day 5 marks the chronic repair phase where heat supports anabolic remodeling."],
     ["48 hours; continuous moist heat", "Applying heat during the first 48 hours amplifies vasodilation and worsens acute swelling."]
-  ]),
-  makeQ(6, 4, S, "medium", true, "Active congestion in the acute phase is distinguished from passive congestion in the subacute phase by whether _______.", [
-    ["histamine is still being actively released", "Ongoing histamine release drives active hyperemia in the first 48 hours, whereas histamine release ceases in subacute passive congestion."],
-    ["histamine release has completely ceased", "Cessation of histamine release defines subacute passive congestion rather than acute active congestion."],
-    ["plasminogen is actively converted to plasmin", "Fibrinolysis does not distinguish active arterial hyperemia from passive venous congestion."],
-    ["Factor XII remains bound to medial collagen", "Coagulation initiation occurs during hemostasis rather than distinguishing inflammatory congestion phases."]
   ]),
   makeQ(6, 4, S, "medium", true, "Four days after an ankle inversion sprain, histamine release has stopped, yet sluggish venous drainage leaves residual swelling. This stage is the _______ phase.", [
     ["subacute passive congestion", "Between days 3 and 5, active histamine secretion ends, but pooled fluid awaits lymphatic clearance and macrophage debridement."],
@@ -700,7 +650,7 @@ const questionBank = [
     ["passive congested; cold packs alone", "Passive congestion occurs during days 3 to 5; chronic repair requires increased perfusion."]
   ]),
 
-  // ================= SUBJECT 5: Macrophages, Collagen & Tissue Repair (Week 6) =================
+  // ================= SUBJECT 5: Macrophages, Collagen & Tissue Repair (Wk 6) =================
   makeQ(6, 5, T, "medium", true, "Whether M1 or M2 macrophages predominate during tissue repair depends primarily on the presence of _______.", [
     ["pre-existing systemic inflammation or sympathetic fight-or-flight stress", "Systemic inflammatory cytokines and chronic stress polarize macrophages toward the pro-inflammatory M1 phenotype."],
     ["elevated circulating platelet counts", "Platelet concentration governs primary hemostasis rather than macrophage M1/M2 polarization."],
@@ -749,12 +699,6 @@ const questionBank = [
     ["collagenous scar; rapidly", "Scar formation occurs precisely because native parenchymal regeneration is poor."],
     ["mitotic ligament cell proliferation; poorly", "Poor regenerative capacity forces healing via fibrous scar rather than native cell replacement."]
   ]),
-  makeQ(6, 5, S, "medium", false, "Which combination of systemic factors most severely impairs soft-tissue healing by favoring M1 macrophage polarization?", [
-    ["obesity, sedentary behavior, and a pro-inflammatory diet", "Adiposity and metabolic inflammation elevate baseline cytokines that keep macrophages locked in the M1 state."],
-    ["adequate dietary protein and vitamin C intake", "Amino acids and ascorbic acid are essential cofactors for collagen hydroxylation and synthesis."],
-    ["early controlled mechanical loading during remodeling", "Controlled loading aligns type I collagen fibers and improves tensile strength."],
-    ["restorative sleep and physiological growth hormone release", "Growth hormone and sleep promote anabolic protein synthesis and tissue repair."]
-  ]),
   makeQ(6, 5, T, "hard", true, "Following a lateral ankle sprain, a patient immobilizes the joint strictly for eight weeks and subsequently presents with a rigid, hypomobile ankle. Which cellular mechanism best explains this outcome?", [
     ["disorganized type III collagen failed to remodel into aligned type I collagen due to lack of tensile stress", "Without mechanical loading cues, fibroblasts leave behind a tangled, fibrotic type III collagen mesh."],
     ["excessive M2 macrophage growth factor secretion dissolved the joint capsule", "M2 macrophages support constructive tissue remodeling rather than capsular destruction."],
@@ -768,7 +712,7 @@ const questionBank = [
     ["directly inhibiting thromboxane-mediated platelet aggregation", "Joint manipulation acts via mechanotransduction on connective tissues rather than platelet inhibition."]
   ]),
 
-  // ================= SUBJECT 6: Wound Healing & Pathological Healing (Week 6) =================
+  // ================= SUBJECT 6: Wound Healing & Pathological Healing (Wk 6) =================
   makeQ(6, 6, T, "medium", true, "A clean surgical incision with closely approximated edges heals by _______ intention, whereas a wide, jagged laceration with tissue loss heals by _______ intention.", [
     ["primary; secondary", "Approximated edges require minimal granulation tissue (primary), whereas wide defects fill from the base upward with granulation tissue and myofibroblast contraction (secondary)."],
     ["secondary; primary", "Primary intention applies to clean, sutured wounds, while secondary intention applies to gaping wounds."],
@@ -824,15 +768,15 @@ const questionBank = [
     ["Langhans multinucleated giant; mast", "Mast cells mediate acute histamine release rather than granulomatous containment."]
   ]),
 
-  // ================= SUBJECT 7: Cell Death & Necrotic Patterns (Week 7) =================
+  // ================= SUBJECT 7: Cell Death & Necrotic Patterns (Wk 7) =================
   makeQ(7, 7, S, "easy", true, "Controlled, ATP-dependent programmed cell death that packages cellular fragments into membrane-bound bodies without triggering inflammation is _______.", [
     ["apoptosis", "Apoptotic bodies display phosphatidylserine signals for silent phagocytic clearance without membrane rupture."],
     ["necrosis", "Necrosis is accidental cell death involving membrane lysis and vigorous acute inflammation."],
-    ["pyroptosis", "Pyroptosis is a caspase-1-mediated programmed cell death that releases IL-1 and induces inflammation."],
+    ["pyroptosis", "Pyroptosis is programmed cell death in inflammatory cells that creates inflammation."],
     ["hydropic change", "Hydropic change is reversible intracellular water accumulation prior to nuclear destruction."]
   ]),
   makeQ(7, 7, S, "medium", true, "Pyroptosis differs fundamentally from classic apoptosis because pyroptosis occurs predominantly in _______ cells and actively _______ inflammation.", [
-    ["inflammatory; triggers", "Infected macrophages and dendritic cells undergo caspase-1-dependent lysis, releasing pro-inflammatory cytokines."],
+    ["inflammatory; triggers", "Pyroptosis is programmed cell death in inflammatory cells that still creates inflammation."],
     ["inflammatory; suppresses", "Silent clearance without inflammation defines apoptosis, whereas pyroptosis amplifies inflammation."],
     ["epithelial; triggers", "Pyroptosis is a host-defense mechanism primarily in innate immune cells rather than routine epithelial turnover."],
     ["epithelial; suppresses", "Pyroptosis neither occurs mainly in epithelial cells nor avoids inflammation."]
@@ -915,44 +859,14 @@ const questionBank = [
     ["pyroptosis", "Pyroptosis is an irreversible, inflammatory form of programmed cell death."],
     ["chemotaxis", "Chemotaxis is directed leukocyte migration toward chemical attractants."]
   ]),
-  makeQ(7, 7, S, "medium", true, "Intracellular cloudy swelling crosses the threshold into irreversible cell death primarily when _______.", [
-    ["the injury disrupts the integrity of the nucleus", "Cellular swelling remains reversible until nuclear chromatin undergoes pyknosis, karyorrhexis, and karyolysis."],
-    ["the swelling is triggered by an acute viral infection", "Reversibility depends on nuclear and mitochondrial integrity rather than the specific etiologic agent."],
-    ["fluid accumulates within the dependent ankle interstitium", "Ankle swelling represents extracellular interstitial edema rather than intracellular hydropic change."],
-    ["water shifts into the intravascular plasma compartment", "Cloudy swelling is an intracellular fluid shift resulting from plasma membrane pump failure."]
-  ]),
-  makeQ(7, 7, T, "easy", true, "Which cellular organelle is most critical for maintaining ATP-driven ion pumps and determining cellular resilience against hypoxic injury?", [
-    ["mitochondria", "Mitochondria generate the ATP needed to pump sodium and water out of injured cells and regulate intrinsic apoptosis."],
-    ["smooth endoplasmic reticulum", "The smooth ER swells during hydropic change but does not generate ATP to sustain membrane pumps."],
-    ["Golgi apparatus", "The Golgi apparatus packages secretory proteins rather than governing cellular bioenergetics."],
-    ["rough endoplasmic reticulum", "Ribosome detachment occurs during reversible injury, but mitochondria dictate survival capacity."]
-  ]),
-  makeQ(7, 7, S, "easy", true, "Pyknosis denotes irreversible shrinkage and dense chromatin condensation within _______.", [
-    ["the cell nucleus", "Pyknosis is the initial nuclear hallmark of irreversible cell death prior to nuclear fragmentation."],
-    ["the plasma membrane", "Plasma membrane blebbing occurs during reversible injury, whereas pyknosis is a nuclear change."],
-    ["the endoplasmic reticulum", "ER dilation reflects reversible hydropic water influx rather than pyknosis."],
-    ["cytoplasmic lysosomes", "Lysosomal membrane rupture releases hydrolases during necrosis rather than defining pyknosis."]
-  ]),
   makeQ(7, 7, T, "medium", true, "Which family of intracellular cysteine proteases executes the controlled dismantling of nuclear DNA and cytoskeletal proteins during apoptosis?", [
     ["caspase enzymes", "Initiator and executioner caspases cleave nuclear lamins and activate endonucleases without rupturing the plasma membrane."],
     ["cytochrome c oxidase", "Cytochrome c oxidase is Complex IV of the mitochondrial electron transport chain rather than an apoptotic protease."],
     ["glucose-6-phosphate dehydrogenase", "G6PD generates NADPH in the pentose phosphate pathway to protect red blood cells from oxidative stress."],
     ["matrix collagenase", "Collagenase is an extracellular metalloproteinase that degrades collagen during tissue remodeling."]
   ]),
-  makeQ(7, 7, S, "medium", true, "Patients with chronic diabetes mellitus frequently develop _______ necrosis of the distal lower extremities due to atherosclerotic vascular occlusion and neuropathy.", [
-    ["gangrenous", "Combined arterial ischemia, peripheral neuropathy, and microbial infection predispose diabetic feet to wet gangrene."],
-    ["coagulative", "Pure uncomplicated coagulative necrosis occurs in internal solid organs like the heart or spleen."],
-    ["caseous", "Caseous necrosis is specific to tuberculous granulomas rather than diabetic vascular disease."],
-    ["liquefactive", "Isolated liquefactive necrosis characterizes cerebral infarcts and sterile or bacterial abscesses."]
-  ]),
-  makeQ(7, 7, S, "easy", true, "Wet gangrene of an extremity involves two concurrent pathological processes: _______ and _______.", [
-    ["tissue ischemia; superimposed bacterial liquefaction", "Arterial occlusion causes ischemic coagulative death while saprophytic bacteria liquefy the necrotic tissue."],
-    ["bacterial cell lysis; dystrophic calcification", "Dystrophic calcification is a chronic mineral deposit rather than an acute component of gangrene."],
-    ["serum coagulation; complement cascade activation", "Complement-mediated vascular injury produces fibrinoid necrosis rather than extremity gangrene."],
-    ["immune-complex hypersensitivity; aseptic autolysis", "Wet gangrene requires bacterial putrefaction superimposed on ischemic tissue death."]
-  ]),
 
-  // ================= SUBJECT 8: Starling's Forces & Edema (Week 7) =================
+  // ================= SUBJECT 8: Starling's Forces & Edema (Wk 7) =================
   makeQ(7, 8, S, "easy", true, "In normal systemic capillaries, outward _______ pressure slightly exceeds inward _______ pressure, leaving a small net filtrate cleared by the _______ system.", [
     ["hydrostatic; oncotic; lymphatic", "Net outward filtration nourishes interstitial cells and is returned via lymphatics to the subclavian veins."],
     ["oncotic; hydrostatic; venous", "Hydrostatic pressure pushes fluid out of capillaries, whereas oncotic pressure pulls fluid inward."],
@@ -1029,7 +943,7 @@ const questionBank = [
     ["oncotic pressure is slightly less than net hydrostatic pressure", "Because outward hydrostatic filtration slightly exceeds inward oncotic reabsorption, a small net filtrate enters the lymphatics."],
     ["oncotic pressure significantly exceeds hydrostatic pressure", "If oncotic pull exceeded hydrostatic push, nutrient-rich fluid would never filter into the interstitium."],
     ["oncotic pressure equals hydrostatic pressure at all points", "Exact equilibrium would yield zero net filtration and zero lymphatic flow."],
-    ["oncotic pressure fluctuates randomly with every heartbeat", "Hepatic albumin maintains a relatively constant plasma colloid oncotic pressure (~25 mmHg)."]
+    ["oncotic pressure fluctuates randomly with every heartbeat", "Albumin from the liver keeps plasma oncotic pressure relatively constant, and hydrostatic pressure slightly exceeds it."]
   ]),
   makeQ(7, 8, T, "medium", true, "What is the physiological source of the fluid entering initial lymphatic capillaries throughout peripheral tissues?", [
     ["excess interstitial tissue fluid not reabsorbed at the venular end", "Lymphatic vessels collect the net capillary filtrate generated because hydrostatic push slightly exceeds oncotic pull."],
@@ -1038,7 +952,7 @@ const questionBank = [
     ["intracellular fluid extruded during hydropic change", "Hydropic change is pathological intracellular swelling rather than normal capillary filtration."]
   ]),
 
-  // ================= SUBJECT 9: Lipid Accumulations (Week 7) =================
+  // ================= SUBJECT 9: Lipid Accumulations (Wk 7) =================
   makeQ(7, 9, S, "medium", true, "Intracellular accumulation of triglycerides within parenchymal cells outside adipocytes is always pathological, is termed _______, and occurs most frequently in the _______.", [
     ["steatosis; liver", "Hepatocytes are the central hub of lipid synthesis, oxidation, and lipoprotein export, making them vulnerable to fatty change."],
     ["lipofuscinosis; spleen", "Lipofuscin is an insoluble wear-and-tear pigment derived from lipid peroxidation rather than triglyceride droplets."],
@@ -1058,13 +972,13 @@ const questionBank = [
     ["alcoholic fatty liver disease; non-alcoholic steatohepatitis", "NASH arises from non-alcoholic fatty liver disease rather than alcoholic liver injury."]
   ]),
   makeQ(7, 9, S, "hard", true, "A 9-month-old infant exhibits progressive motor regression, hypotonia, hyperacusis, and a cherry-red spot on the macula. This disorder results from lysosomal accumulation of _______ in _______.", [
-    ["GM2 gangliosides; Tay-Sachs disease", "Hexosaminidase A deficiency traps gangliosides inside CNS and retinal ganglion neurons, sparing the fovea to create a cherry-red spot."],
+    ["GM2 gangliosides; Tay-Sachs disease", "Ganglioside accumulation in CNS neurons and the retina causes neurodegeneration and the cherry-red macular spot."],
     ["lipofuscin granules; primary hemochromatosis", "Lipofuscin is an aging pigment, and hemochromatosis causes iron overload in adults."],
     ["free copper ions; Wilson disease", "Wilson disease causes hepatic cirrhosis, movement disorders, and corneal Kayser-Fleischer rings."],
     ["misfolded light-chain fibrils; multiple myeloma", "Multiple myeloma causes lytic bone lesions and Bence Jones proteinuria in older adults."]
   ]),
   makeQ(7, 9, S, "medium", false, "Tay-Sachs disease is inherited as an _______ disorder and is classified biochemically as a _______.", [
-    ["autosomal recessive; lysosomal sphingolipidosis", "Deficiency of lysosomal hexosaminidase A prevents breakdown of GM2 ganglioside sphingolipids."],
+    ["autosomal recessive; lysosomal sphingolipidosis", "Tay-Sachs requires two mutant alleles, and an enzyme deficiency causes lysosomal accumulation of sphingolipid substrate."],
     ["autosomal dominant; lysosomal sphingolipidosis", "Tay-Sachs requires two mutant alleles and follows autosomal recessive transmission."],
     ["X-linked recessive; systemic amyloidosis", "Tay-Sachs is autosomal recessive and involves ganglioside storage rather than amyloid fibrils."],
     ["autosomal recessive; hepatic steatosis", "Tay-Sachs accumulates complex sphingolipids in neurons rather than simple triglycerides in hepatocytes."]
@@ -1081,14 +995,8 @@ const questionBank = [
     ["hemosiderin; splenic macrophage turnover", "Hemosiderin is iron-derived pigment from degraded hemoglobin rather than age-related lipofuscin."],
     ["beta-amyloid; central nervous system plaques", "Cutaneous solar lentigines/lipofuscin spots are unrelated to cerebral amyloid deposition."]
   ]),
-  makeQ(7, 9, S, "easy", true, "Intracellular accumulation of triglyceride lipid droplets is considered pathological whenever it occurs in any cell type EXCEPT _______.", [
-    ["an adipocyte", "Adipocytes are specialized mesenchymal cells designed to store energy as triglycerides; lipid buildup in hepatocytes or myocytes is pathological steatosis."],
-    ["an astrocyte", "CNS glial cells do not normally store cytoplasmic triglyceride vacuoles."],
-    ["a hepatocyte", "Triglyceride accumulation within hepatocytes defines hepatic steatosis (fatty liver)."],
-    ["a cardiac myocyte", "Lipid droplet accumulation in cardiomyocytes indicates toxic or hypoxic fatty degeneration."]
-  ]),
 
-  // ================= SUBJECT 10: Mineral & Heavy Metal Accumulations (Week 7) =================
+  // ================= SUBJECT 10: Mineral & Heavy Metal Accumulations (Wk 7) =================
   makeQ(7, 10, S, "medium", true, "Precipitation of calcium salts within necrotic or degenerated tissue in the presence of normal serum calcium levels is _______ calcification, whereas calcium deposition in normal tissues due to hypercalcemia is _______ calcification.", [
     ["dystrophic; metastatic", "Dystrophic calcification is driven by local tissue injury, while metastatic calcification is driven by elevated systemic serum calcium."],
     ["metastatic; dystrophic", "Dystrophic occurs in damaged tissue with normocalcemia; metastatic occurs in healthy tissue with hypercalcemia."],
@@ -1114,7 +1022,7 @@ const questionBank = [
     ["activating osteoclastic bone resorption via parathyroid hormone", "Osteoclast activation by tumor cytokines characterizes multiple myeloma rather than heavy metal enzyme inhibition."]
   ]),
   makeQ(7, 10, T, "medium", false, "Chronic environmental lead exposure results in sequestration of lead within _______, where it competes with calcium and can contribute to _______.", [
-    ["bones and teeth; osteopenia and lead lines", "Lead mimics calcium ions and incorporates into hydroxyapatite mineral matrix in growing bones and teeth."],
+    ["bones and teeth; osteopenia and lead lines", "Lead accumulates in bones and teeth and can contribute to osteoporosis."],
     ["retinal ganglion cells; a cherry-red macular spot", "Retinal ganglioside storage occurs in Tay-Sachs disease rather than lead toxicity."],
     ["Descemet corneal membrane; Kayser-Fleischer rings", "Kayser-Fleischer rings result from copper deposition in Wilson disease."],
     ["proximal renal tubules; Bence Jones proteinuria", "Bence Jones light chains occur in multiple myeloma rather than lead poisoning."]
@@ -1138,39 +1046,15 @@ const questionBank = [
     ["weekly intravenous human albumin infusions", "Albumin restores plasma oncotic pressure but does not chelate or remove tissue iron."]
   ]),
   makeQ(7, 10, S, "hard", true, "A 22-year-old patient presents with acute hepatitis, resting tremors, behavioral changes, and golden-brown rings encircling the corneal limbus. This disorder results from impaired biliary excretion of _______.", [
-    ["copper", "Wilson disease (hepatolenticular degeneration) impairs ATP7B-mediated biliary copper excretion, causing hepatic, basal ganglia, and corneal copper deposition."],
+    ["copper", "Wilson disease impairs the body's ability to clear copper, which accumulates in the liver and nerves and forms Kayser-Fleischer rings."],
     ["iron", "Iron overload causes hemochromatosis (bronze diabetes) without corneal Kayser-Fleischer rings."],
-    ["lead", "Lead poisoning causes microcytic anemia, peripheral neuropathy, and bone lead lines."],
+    ["lead", "Lead poisoning damages the brain, nerves, and bones and does not form corneal rings."],
     ["GM2 gangliosides", "Ganglioside accumulation causes infantile Tay-Sachs neurodegeneration."]
   ]),
-  makeQ(7, 10, S, "medium", false, "Hereditary hemochromatosis is an autosomal recessive _______ disorder classically referred to as _______ due to its triad of cirrhosis, pancreatic damage, and skin pigmentation.", [
-    ["iron overload; bronze diabetes", "Excess intestinal iron absorption deposits hemosiderin in the liver, pancreas, and skin."],
-    ["copper overload; bronze diabetes", "Copper accumulation causes Wilson disease rather than bronze diabetes."],
-    ["acquired iron overload; plumbism", "Plumbism is lead poisoning, whereas hemochromatosis is genetic iron overload."],
-    ["iron overload; Christmas disease", "Christmas disease is Factor IX-deficient hemophilia B."]
-  ]),
-  makeQ(7, 10, S, "easy", true, "Slit-lamp examination revealing golden-brown Kayser-Fleischer rings in Descemet membrane of the cornea is pathognomonic for tissue accumulation of _______.", [
-    ["copper", "Impaired biliary copper excretion in Wilson disease deposits copper along the corneal periphery."],
-    ["iron", "Excess iron deposits as hemosiderin in viscera and skin rather than forming corneal rings."],
-    ["lead", "Lead accumulates in bone, teeth, and soft tissues without producing Kayser-Fleischer rings."],
-    ["calcium", "Calcium forms dystrophic or metastatic tissue calcifications rather than corneal copper rings."]
-  ]),
-  makeQ(7, 10, T, "medium", true, "Which environmental industrial pollutant bioaccumulates in aquatic food webs, crosses the blood-brain barrier, and causes irreversible central neurotoxicity?", [
-    ["methylmercury", "Bacterial methylation of industrial mercury creates neurotoxic methylmercury that concentrates in predatory fish."],
-    ["thimerosal", "Thimerosal contains ethylmercury, which is rapidly eliminated from the body without CNS bioaccumulation."],
-    ["copper", "Copper toxicity in Wilson disease stems from an inherited biliary transport mutation rather than industrial fish contamination."],
-    ["iron", "Iron accumulation occurs via hemolytic hemosiderosis or genetic hemochromatosis."]
-  ]),
-  makeQ(7, 10, S, "medium", true, "Calcium salts can precipitate diffusely into undamaged soft tissues due to elevated _______, a process termed _______ calcification.", [
-    ["serum calcium levels; metastatic", "Hypercalcemia from hyperparathyroidism, bone metastases, or vitamin D toxicity drives metastatic calcification in normal tissues."],
-    ["dietary calcium intake; dystrophic", "Dystrophic calcification occurs in necrotic tissue under normocalcemic conditions."],
-    ["serum calcium levels; malignant", "Hypercalcemic soft-tissue mineralization is designated metastatic rather than malignant."],
-    ["vitamin D levels; ascitic", "Hypervitaminosis D causes metastatic calcification, whereas ascites is peritoneal fluid accumulation."]
-  ]),
 
-  // ================= SUBJECT 11: Amyloidosis & Multiple Myeloma (Week 7) =================
+  // ================= SUBJECT 11: Amyloidosis & Multiple Myeloma (Wk 7) =================
   makeQ(7, 11, S, "medium", true, "Amyloidosis develops when soluble proteins misfold into insoluble _______ sheets instead of normal _______ coils, stacking into fibrillar deposits that resist proteolysis.", [
-    ["beta-pleated; alpha-helical", "Cross-beta-pleated sheet conformation enables insoluble fibril aggregation and Congo red apple-green birefringence."],
+    ["beta-pleated; alpha-helical", "Misfolded proteins form beta-pleated sheets instead of alpha helices and stack into fibrils that cannot be eliminated."],
     ["alpha-helical; beta-pleated", "Normal proteins often fold into soluble alpha-helices, whereas pathological amyloid adopts beta-pleated sheets."],
     ["quaternary globulin; monomeric light-chain", "Immunoglobulin light chains misfold into beta-pleated sheets to form AL amyloid."],
     ["triple-helical collagen I; reticular collagen III", "Amyloid consists of misfolded non-collagenous beta-sheet proteins rather than fibrillar collagens."]
@@ -1200,19 +1084,13 @@ const questionBank = [
     ["Bence Jones proteins; cherry-red macula", "A cherry-red macular spot is characteristic of Tay-Sachs sphingolipidosis."]
   ]),
   makeQ(7, 11, T, "medium", true, "Peripheral blood smears in multiple myeloma display erythrocytes stacked like coins (rouleaux formation) because high levels of monoclonal paraprotein _______ their negative surface charge.", [
-    ["neutralize", "Cationic monoclonal immunoglobulins neutralize the repulsive negative sialic acid zeta potential on red cell membranes."],
+    ["neutralize", "Monoclonal proteins neutralize the negative charge on red blood cells, allowing them to stack like coins."],
     ["amplify", "Increasing negative surface charge would increase electrostatic repulsion and prevent rouleaux stacking."],
     ["oxidize", "Rouleaux formation is an electrostatic charge-shielding phenomenon rather than membrane lipid oxidation."],
     ["calcify", "Erythrocytes do not undergo calcification to form rouleaux stacks."]
   ]),
-  makeQ(7, 11, S, "medium", true, "Which triad of diagnostic findings is classically associated with multiple myeloma?", [
-    ["Bence Jones proteinuria, serum M spike, and punched-out raindrop skull lesions", "Monoclonal light chains, serum paraproteinemia, and osteolytic bone destruction define multiple myeloma."],
-    ["Kayser-Fleischer rings, hepatic jaundice, and resting tremors", "This triad characterizes copper overload in Wilson disease."],
-    ["bronze skin hyperpigmentation, diabetes mellitus, and micronodular cirrhosis", "This triad characterizes hereditary hemochromatosis."],
-    ["cherry-red macular spot, hyperacusis, and infantile neurodegeneration", "This triad characterizes hexosaminidase A deficiency in Tay-Sachs disease."]
-  ]),
   makeQ(7, 11, T, "medium", false, "Multiple myeloma produces sharply demarcated, punched-out radiolucent bone defects because malignant plasma cells secrete cytokines that stimulate _______.", [
-    ["osteoclasts to resorb trabecular and cortical bone", "Myeloma cells release RANKL and IL-6, activating osteoclastic bone resorption without new bone formation."],
+    ["osteoclasts to resorb trabecular and cortical bone", "Malignant plasma cells stimulate osteoclast bone resorption without new bone formation, producing punched-out lytic lesions."],
     ["osteoblasts to deposit dense sclerotic woven bone", "Osteoblastic activity produces radiopaque white lesions rather than punched-out lytic defects."],
     ["mast cells to release histamine within marrow sinusoids", "Mast cell degranulation does not produce osteolytic bone lesions."],
     ["platelets to form occlusive arteriolar thrombi", "Osteolytic defects result from cytokine-driven osteoclast activation rather than platelet thrombosis."]
@@ -1224,7 +1102,7 @@ const questionBank = [
     ["20; pathological", "Peak incidence occurs in older adults over age 50 rather than young adults."]
   ]),
 
-  // ================= SUBJECT 12: Vitamin & Mineral Deficiencies (Week 7) =================
+  // ================= SUBJECT 12: Vitamin & Mineral Deficiencies (Wk 7) =================
   makeQ(7, 12, T, "medium", true, "Fat-soluble vitamins (A, D, E, and K) carry a substantially higher risk of hypervitaminosis toxicity than water-soluble vitamins because they _______.", [
     ["are absorbed with dietary lipids and stored in adipose and hepatic tissues rather than excreted in urine", "Because excess fat-soluble vitamins cannot be cleared renally, chronic over-supplementation accumulates to toxic levels."],
     ["misfold into insoluble beta-pleated amyloid fibrils", "Vitamin toxicity stems from lipid storage and cellular membrane disruption rather than amyloidogenesis."],
@@ -1232,13 +1110,13 @@ const questionBank = [
     ["cannot be absorbed across the small intestinal brush border", "Fat-soluble vitamins are readily absorbed via bile-salt micelles and chylomicrons."]
   ]),
   makeQ(7, 12, T, "hard", true, "A patient with severe chronic alcoholism presents with ophthalmoplegia, ataxia, and confabulation, whereas another malnourished patient presents with symmetric peripheral neuropathy without edema. These syndromes are, respectively, _______ and _______.", [
-    ["Wernicke-Korsakoff syndrome; dry beriberi", "Thiamine (vitamin B1) deficiency causes hemorrhagic mammillary body necrosis (Wernicke-Korsakoff) and sensorimotor polyneuropathy (dry beriberi)."],
+    ["Wernicke-Korsakoff syndrome; dry beriberi", "Severe thiamine deficiency causes Wernicke-Korsakoff psychosis, and dry beriberi causes neuropathy without edema."],
     ["wet beriberi; pellagra", "Wet beriberi causes high-output heart failure with pitting edema, and pellagra is niacin deficiency."],
     ["dry beriberi; pernicious anemia", "Pernicious anemia results from vitamin B12 malabsorption rather than thiamine deficiency."],
     ["pellagra; Wernicke-Korsakoff syndrome", "Niacin deficiency causes pellagra, whereas thiamine deficiency causes Wernicke-Korsakoff syndrome."]
   ]),
   makeQ(7, 12, T, "medium", true, "Wet beriberi is distinguished clinically from dry beriberi by the presence of _______, which reflects failure of the _______ system.", [
-    ["peripheral pitting edema; cardiovascular", "Thiamine deficiency impairs myocardial ATP production, leading to high-output dilated cardiomyopathy and hydrostatic edema."],
+    ["peripheral pitting edema; cardiovascular", "Wet beriberi affects the cardiovascular system and produces edema, whereas dry beriberi affects the nervous system."],
     ["seborrheic dermatitis; integumentary", "Seborrheic dermatitis and cheilosis characterize riboflavin (vitamin B2) deficiency."],
     ["hemolytic anemia; hematologic", "Oxidative hemolytic anemia results from vitamin E deficiency."],
     ["keratomalacia; ocular", "Corneal softening (keratomalacia) results from severe vitamin A deficiency."]
@@ -1256,19 +1134,19 @@ const questionBank = [
     ["dystrophy; dysuria; dyspnea; death", "Muscular dystrophy and dysuria are unrelated to pellagra."]
   ]),
   makeQ(7, 12, T, "hard", true, "A pregnant woman with poor dietary intake of leafy green vegetables and inadequate folate levels is at increased risk for fetal _______ and maternal _______ anemia.", [
-    ["neural tube defects; megaloblastic", "Folate is essential for thymidylate and DNA synthesis during early embryonic neural tube closure and erythrocyte maturation."],
+    ["neural tube defects; megaloblastic", "Folate deficiency causes neural tube defects such as spina bifida and megaloblastic anemia."],
     ["hemorrhagic disease; microcytic", "Neonatal hemorrhage reflects vitamin K deficiency, and microcytic anemia reflects iron deficiency."],
     ["cretinism; hemolytic", "Cretinism stems from maternal iodine deficiency, and hemolytic anemia stems from vitamin E deficiency."],
     ["rickets; pernicious", "Rickets is childhood vitamin D deficiency, and pernicious anemia is autoimmune B12 malabsorption."]
   ]),
   makeQ(7, 12, T, "hard", true, "A strict vegan patient presents with symmetric stocking-glove paresthesias and loss of vibration sense mimicking peripheral radiculopathy, despite normal lumbar spine MRI. Deficiency of _______ should be suspected.", [
-    ["vitamin B12", "Cobalamin deficiency impairs myelin maintenance in the dorsal columns and peripheral nerves, producing neurological deficits."],
+    ["vitamin B12", "B12 deficiency causes numbness and tingling in the hands and feet that is easily mistaken for spinal or peripheral nerve disease."],
     ["vitamin C", "Ascorbic acid deficiency causes scurvy with perifollicular hemorrhage and bleeding gums rather than dorsal column neuropathy."],
     ["vitamin A", "Retinol deficiency causes night blindness and xerophthalmia rather than stocking-glove paresthesias."],
     ["dietary iodine", "Iodine deficiency produces hypothyroidism and goiter rather than subacute combined degeneration."]
   ]),
   makeQ(7, 12, T, "medium", true, "Scurvy develops from a deficiency of _______, which serves as an essential cofactor for _______.", [
-    ["vitamin C; prolyl and lysyl hydroxylase during collagen cross-linking", "Without ascorbic acid, unstable collagen weakens blood vessels and periodontal ligaments, causing bleeding gums and poor wound healing."],
+    ["vitamin C; collagen synthesis and wound healing", "Vitamin C is required for collagen synthesis and wound healing, and deficiency causes scurvy with bleeding gums and loose teeth."],
     ["vitamin D; intestinal calcium and phosphate absorption", "Impaired calcium absorption from vitamin D deficiency causes rickets or osteomalacia."],
     ["vitamin B3; hepatic synthesis of plasma albumin", "Vitamin B3 (niacin) forms NAD+/NADP+ coenzymes and causes pellagra when deficient."],
     ["elemental iron; hemoglobin oxygen transport", "Iron deficiency causes microcytic hypochromic anemia rather than defective collagen hydroxylation."]
@@ -1279,32 +1157,26 @@ const questionBank = [
     ["keratomalacia; nyctalopia; xerophthalmia", "Keratomalacia represents end-stage corneal destruction rather than the initial presentation."],
     ["cheilosis; glossitis; myxedema", "Cheilosis and glossitis indicate B-vitamin deficiency, and myxedema indicates hypothyroidism."]
   ]),
-  makeQ(7, 12, T, "medium", true, "Activation of vitamin D requires _______ as an enzymatic cofactor, and deficiency produces _______ in growing children and _______ in adults.", [
-    ["magnesium; rickets; osteomalacia", "Magnesium is required for hepatic and renal hydroxylases; inadequate mineralization bends growing physes (rickets) and softens adult osteoid (osteomalacia)."],
-    ["calcium; osteomalacia; rickets", "Rickets occurs prior to epiphyseal plate closure in children, whereas osteomalacia occurs in adults."],
-    ["iron; scurvy; osteoporosis", "Scurvy is caused by vitamin C deficiency rather than vitamin D deficiency."],
-    ["iodine; cretinism; myxedema", "Cretinism and myxedema result from thyroid hormone deficiency rather than vitamin D deficiency."]
-  ]),
   makeQ(7, 12, T, "medium", false, "Vitamin E deficiency leaves erythrocyte plasma membranes vulnerable to free radical lipid peroxidation, resulting in _______.", [
-    ["hemolytic anemia", "Alpha-tocopherol acts as a lipid-soluble antioxidant; its absence allows oxidative membrane rupture."],
+    ["hemolytic anemia", "Vitamin E is an antioxidant that protects the red blood cell membrane from oxidation, and deficiency causes hemolytic anemia."],
     ["microcytic hypochromic anemia", "Microcytic anemia results from iron deficiency or thalassemia rather than membrane peroxidation."],
     ["megaloblastic anemia", "Megaloblastic anemia is caused by impaired DNA synthesis in folate or vitamin B12 deficiency."],
     ["neonatal hemorrhagic disease", "Hemorrhagic disease of the newborn results from vitamin K deficiency."]
   ]),
   makeQ(7, 12, T, "medium", false, "Vitamin K deficiency in unsupplemented newborns causes hemorrhagic disease because vitamin K is an essential cofactor for _______.", [
-    ["hepatic gamma-carboxylation of clotting Factors II, VII, IX, and X", "Sterile neonatal intestines lack vitamin K-producing flora, impairing clotting factor activation."],
+    ["synthesis of clotting Factors II, VII, IX, and X", "Vitamin K is needed to make clotting Factors II, VII, IX, and X, so deficiency in newborns causes abnormal bleeding such as from the umbilical cord."],
     ["intestinal calcium absorption and bone mineralization", "Calcium absorption is mediated by active vitamin D (calcitriol) rather than vitamin K."],
     ["antioxidant protection of erythrocyte membranes", "Membrane antioxidant defense is the function of fat-soluble vitamin E."],
     ["hydroxylation of proline residues in nascent collagen", "Collagen hydroxylation requires vitamin C rather than vitamin K."]
   ]),
   makeQ(7, 12, T, "hard", true, "An adult living in a mountainous region with low dietary iodine develops a large, diffuse neck mass and cold intolerance. The thyroid gland enlarges primarily because low circulating T3 and T4 _______.", [
-    ["remove negative feedback on the anterior pituitary, elevating TSH to stimulate follicular hypertrophy", "Elevated thyroid-stimulating hormone drives follicular cell hyperplasia and colloid accumulation to trap scarce iodine."],
+    ["remove negative feedback on the anterior pituitary, elevating TSH to stimulate follicular hypertrophy", "Low thyroid hormone raises TSH, which stimulates the thyroid to enlarge as it tries to capture more iodine."],
     ["suppress pituitary TSH secretion, causing compensatory stromal fibrosis", "Low thyroid hormone increases—rather than decreases—pituitary TSH output."],
     ["trigger mast cell histamine degranulation within the thyroid capsule", "Endemic goiter is driven by trophic TSH stimulation rather than allergic mast cell inflammation."],
     ["stimulate parathyroid hormone release to mobilize skeletal iodine", "Parathyroid hormone regulates serum calcium and phosphate rather than thyroid iodine uptake."]
   ]),
   makeQ(7, 12, T, "medium", true, "Chronic iron deficiency produces _______ anemia, and non-heme intestinal iron absorption is significantly inhibited by _______ and _______.", [
-    ["microcytic hypochromic; dairy calcium; dietary caffeine", "Calcium and caffeine polyphenols chelate or block iron uptake, whereas vitamin C reduces ferric iron to enhance absorption."],
+    ["microcytic hypochromic; dairy calcium; dietary caffeine", "Iron deficiency produces small, pale red cells, and dairy calcium and caffeine inhibit iron absorption whereas vitamin C enhances it."],
     ["macrocytic; ascorbic acid; magnesium", "Vitamin C enhances iron absorption, and iron deficiency causes small (microcytic) rather than large red cells."],
     ["hemolytic; folic acid; intrinsic factor", "Iron deficiency impairs hemoglobin synthesis (microcytic) rather than causing intravascular hemolysis."],
     ["pernicious; ascorbic acid; thiamine", "Pernicious anemia is caused by vitamin B12 malabsorption rather than iron deficiency."]
@@ -1314,38 +1186,9 @@ const questionBank = [
     ["C; fresh citrus fruits", "Vitamin C deficiency is relatively uncommon compared with widespread vitamin D insufficiency."],
     ["K; dark leafy green vegetables", "Vitamin K deficiency is rare in healthy adults due to dietary greens and gut flora synthesis."],
     ["A; beta-carotene-rich vegetables", "Vitamin A deficiency is rare in developed countries compared with vitamin D deficiency."]
-  ])
-];
+  ]),
 
-// ============================================================================
-// GEN PATH MIDTERM 2 - ADDITIONS & FIXES (gen_path_mt2_additions.js)
-// ============================================================================
-function makeQ(week, subjectIndex, ref, difficulty, priority, stem, opts) {
-  const wLabel = `Week ${week} • ${ref}`;
-  const options = opts.map((item, idx) => ({
-    text: item[0],
-    correct: idx === 0,
-    why: `${item[1]} [${wLabel}]`
-  }));
-  const id = _id++;
-  const target = id % 4;
-  const correctOpt = options.splice(0, 1)[0];
-  options.splice(target, 0, correctOpt);
-  return {
-    id: id,
-    week: week,
-    subjectIndex: subjectIndex,
-    quarter: 3,
-    slideRef: ref,
-    difficulty: difficulty,
-    priority: priority,
-    stem: stem,
-    options: options
-  };
-}
-
-questionBank.push(
-  // ===================== SUBJECT 13: NEOPLASIA (Week 8) =====================
+  // ===================== SUBJECT 13: NEOPLASIA (Wk 8) =====================
   makeQ(8, 13, S, "easy", true, "Severely dysplastic epithelial cells confined above an intact basement membrane are classified as _______ and staged as _______.", [
     ["carcinoma in situ; stage 0", "Grade 4 dysplasia that has not broken the basement membrane is pre-invasive and therefore stage 0."],
     ["invasive carcinoma; stage I", "Stage I begins only once cells break through the basement membrane, which has not occurred here."],
@@ -1509,7 +1352,7 @@ questionBank.push(
     ["triggers IgE-mediated mast cell degranulation", "Hair loss is not an allergic reaction."]
   ]),
 
-  // ================= SUBJECT 14: BLOOD, LYMPH & BONE CANCERS (Week 8) =================
+  // ================= SUBJECT 14: BLOOD, LYMPH & BONE CANCERS (Wk 8) =================
   makeQ(8, 14, S, "medium", true, "A 3-year-old child with an aggressive acute leukemia most likely has _______, whereas an asymptomatic 70-year-old found incidentally has _______.", [
     ["acute lymphocytic leukemia; chronic lymphocytic leukemia", "ALL peaks in children under 5, and CLL occurs in the elderly and is often asymptomatic."],
     ["chronic myelogenous leukemia; acute myelogenous leukemia", "CML is seen in older adults and AML in young adults."],
@@ -1599,11 +1442,9 @@ questionBank.push(
     ["microcytic hypochromic anemia", "This pattern is typical of iron deficiency."],
     ["macrocytic megaloblastic anemia", "This pattern is typical of folate or B12 deficiency."],
     ["hemolytic anemia", "Hemolytic anemia is characteristic of vitamin E deficiency."]
-  ])
-);
+  ]),
 
-// ===================== GAP-FILL FOR WEEKS 6 & 7 =====================
-questionBank.push(
+  // ===================== GAP-FILL FOR WEEKS 6 & 7 =====================
   makeQ(6, 0, S, "medium", false, "In the spinal reflex that constricts blood vessels after skin injury, the signal travels from the skin receptor to an afferent neuron, then to a _______, then to an efferent neuron and arterial smooth muscle.", [
     ["synapse in the spinal cord", "Reflex pathways relay in the spinal cord, which is why neurogenic signaling is so fast."],
     ["synapse in the cerebral cortex", "Conscious cortical processing is too slow for a protective reflex."],
@@ -1652,79 +1493,17 @@ questionBank.push(
     ["an outdoor worker with abundant sun exposure", "Sun exposure supports vitamin D, not thiamine."],
     ["a person with high dairy intake", "Dairy intake does not predispose to thiamine deficiency."]
   ])
-);
+];
 
 // ============================================================================
-// GEN PATH MIDTERM 2 - CLEANUP PASS (gen_path_mt2_fixes.js)
+// MT2 CLEANUP, STEM REWRITES & SLIDE CITATION MAPPING
 // ============================================================================
 (function () {
-  const warn = (m) => console.warn("[MT2 cleanup] " + m);
-
   function findQ(prefix) {
     const m = questionBank.filter((q) => q.stem.startsWith(prefix));
-    if (m.length !== 1) {
-      warn(`"${prefix}" matched ${m.length} questions`);
-      return null;
-    }
-    return m[0];
+    return m.length === 1 ? m[0] : null;
   }
 
-  // ---- 1. Week tag fix for necrosis block --------------------------------
-  questionBank.forEach((q) => {
-    if (q.subjectIndex === 7 && q.week === 6) {
-      q.week = 7;
-      q.options.forEach((o) => {
-        o.why = o.why.replace("[Week 6 •", "[Week 7 •");
-      });
-    }
-  });
-
-  // ---- 2. Removals --------------------------------------------------------
-  const removePrefixes = [
-    "Patients with chronic diabetes mellitus frequently develop",
-    "Wet gangrene of an extremity involves two",
-    "Pyknosis denotes irreversible",
-    "Intracellular cloudy swelling crosses",
-    "Which cellular organelle is most critical",
-    "Slit-lamp examination revealing",
-    "Hereditary hemochromatosis is an autosomal",
-    "Which triad of diagnostic findings",
-    "Calcium salts can precipitate diffusely",
-    "Which environmental industrial pollutant",
-    "Intracellular accumulation of triglyceride lipid droplets",
-    "Active congestion in the acute phase is distinguished",
-    "Which combination of systemic factors",
-    "Activation of vitamin D requires"
-  ];
-  removePrefixes.forEach((p) => {
-    const before = questionBank.length;
-    for (let i = questionBank.length - 1; i >= 0; i--) {
-      if (questionBank[i].stem.startsWith(p)) questionBank.splice(i, 1);
-    }
-    if (questionBank.length === before) warn(`removal "${p}" matched nothing`);
-  });
-
-  // ---- 3. Rationale cleanups (facts beyond the lectures) ------------------
-  function setWhy(stemPrefix, optStart, body) {
-    const q = findQ(stemPrefix);
-    if (!q) return;
-    const o = q.options.find((x) => x.text.startsWith(optStart));
-    if (!o) { warn(`option "${optStart}" not found under "${stemPrefix}"`); return; }
-    const tag = (o.why.match(/\[Week[^\]]*\]$/) || [""])[0];
-    o.why = `${body} ${tag}`.trim();
-  }
-  setWhy("A 9-month-old infant", "GM2", "Ganglioside accumulation in CNS neurons and the retina causes neurodegeneration and the cherry-red macular spot.");
-  setWhy("Tay-Sachs disease is inherited", "autosomal recessive; lysosomal", "Tay-Sachs requires two mutant alleles, and an enzyme deficiency causes lysosomal accumulation of sphingolipid substrate.");
-  setWhy("Multiple myeloma produces sharply demarcated", "osteoclasts", "Malignant plasma cells stimulate osteoclast bone resorption without new bone formation, producing punched-out lytic lesions.");
-  setWhy("A 22-year-old patient presents with acute hepatitis", "copper", "Wilson disease impairs the body's ability to clear copper, which accumulates in the liver and nerves and forms Kayser-Fleischer rings.");
-  setWhy("Amyloidosis develops when", "beta-pleated", "Misfolded proteins form beta-pleated sheets instead of alpha helices and stack into fibrils that cannot be eliminated.");
-  setWhy("Pyroptosis differs fundamentally", "inflammatory; triggers", "Pyroptosis is programmed cell death in inflammatory cells that still creates inflammation.");
-  setWhy("Controlled, ATP-dependent programmed cell death", "pyroptosis", "Pyroptosis is programmed cell death in inflammatory cells that creates inflammation.");
-  setWhy("Wet beriberi is distinguished clinically", "peripheral pitting edema", "Wet beriberi affects the cardiovascular system and produces edema, whereas dry beriberi affects the nervous system.");
-  setWhy("A patient with severe chronic alcoholism presents", "Wernicke", "Severe thiamine deficiency causes Wernicke-Korsakoff psychosis, and dry beriberi causes neuropathy without edema.");
-  setWhy("Chronic environmental lead exposure", "bones and teeth", "Lead accumulates in bones and teeth and can contribute to osteoporosis.");
-
-  // ---- 4. Stem rewrites (fill-in -> direct question; options unchanged) ---
   const restems = [
     ["The immediate vascular response to an arterial laceration", "Which reflex type and smooth muscle response produce the immediate vascular response to an arterial laceration?"],
     ["Arterial vasoconstriction during vascular spasm assists", "How does arterial vasoconstriction during vascular spasm primarily assist platelets?"],
@@ -1741,7 +1520,6 @@ questionBank.push(
     ["Heparin functions clinically", "Which pair correctly classifies heparin and plasmin?"],
     ["A hypertensive patient with an ulcerated", "A hypertensive patient with an ulcerated atherosclerotic plaque develops a coronary thrombus without external trauma, while a laceration patient clots at a skin wound. Which factors initiate clotting, respectively?"],
     ["A patient with severe metabolic syndrome", "A patient with severe metabolic syndrome develops marked hyperinsulinemia that inhibits plasminogen activator. What is the most direct consequence?"],
-
     ["Patients with hemophilia A experience prolonged", "A 5-year-old boy with spontaneous joint bleeding and a normal platelet count has absent Factor VIII activity. Which factor cannot be activated, and which common-pathway product is deficient?"],
     ["Hemophilia A follows an", "Which inheritance pattern and sex predominance describe hemophilia A?"],
     ["A young boy presents with hemarthroses", "A young boy presents with hemarthroses and prolonged bleeding after dental extraction, and lab assays reveal a Factor IX deficiency. What is this condition?"],
@@ -1752,7 +1530,6 @@ questionBank.push(
     ["A patient with Gram-negative sepsis", "A patient with Gram-negative sepsis develops widespread microvascular thrombi that consume platelets and clotting factors, rapidly followed by severe diffuse hemorrhage. What syndrome is this?"],
     ["An elderly patient presents with flat", "An elderly patient presents with flat, non-blanching purple-brown macules on the forearms caused by fragile, sun-damaged dermal vessels. What are these lesions?"],
     ["A pinpoint", "Which pair names a pinpoint 1 to 2 mm cutaneous hemorrhage and a large, deep-purple traumatic bruise?"],
-
     ["Tissue injury resulting directly from a medical", "What term classifies tissue injury resulting directly from a medical or therapeutic intervention, such as a rib fracture during manipulation?"],
     ["Mast cells degranulate during allergic reactions", "How do mast cells degranulate in allergic reactions compared with acute mechanical injury?"],
     ["For an acutely inflamed ligament sprain", "Why is ibuprofen preferred over acetaminophen for an acutely inflamed ligament sprain?"],
@@ -1767,7 +1544,6 @@ questionBank.push(
     ["Clearance of necrotic tissue debris", "Which cell clears necrotic tissue debris during the subacute phase, and which phenotype is favored for uncomplicated healing?"],
     ["The rehabilitation acronym POLICE", "What does the acronym POLICE substitute for the prolonged rest of the traditional RICE protocol?"],
     ["Once a healing musculoskeletal injury enters", "Which metabolic state and therapeutic benefit characterize the chronic repair phase after day 5?"],
-
     ["Whether M1 or M2 macrophages predominate", "What primarily determines whether M1 or M2 macrophages predominate during tissue repair?"],
     ["Biopsy of a non-healing tendon", "Biopsy of a non-healing tendon injury in a patient with chronic metabolic inflammation demonstrates abundant macrophages secreting nitric oxide and TNF. Which outcome does this microenvironment predict?"],
     ["Pro-inflammatory M1 macrophages stimulate", "Which cell type do pro-inflammatory M1 macrophages stimulate, and what is the tissue consequence?"],
@@ -1783,7 +1559,6 @@ questionBank.push(
     ["An unsutured lower-extremity laceration", "An unsutured lower-extremity laceration develops protruding, friable granulation tissue that bleeds easily. In which species is this most common, and what is it called?"],
     ["Chest radiography of a patient with healed", "Chest radiography of a patient with healed primary pulmonary tuberculosis reveals a dense, calcified peripheral Ghon focus. What does this lesion represent, and how is it clinically viewed?"],
     ["Within a tuberculous granuloma", "Within a tuberculous granuloma, which cell is the fused syncytium and which is the activated macrophage resembling squamous cells?"],
-
     ["Controlled, ATP-dependent programmed cell death", "Which form of cell death is controlled and ATP-dependent, packages fragments into membrane-bound bodies, and causes no inflammation?"],
     ["Pyroptosis differs fundamentally", "How does pyroptosis differ from apoptosis in cell type and inflammatory effect?"],
     ["Histological examination of myocardium", "Histological examination of myocardium 24 hours after coronary artery occlusion reveals eosinophilic, anucleate cardiomyocytes with preserved cellular outlines. Which necrosis pattern and cause explain this?"],
@@ -1793,7 +1568,6 @@ questionBank.push(
     ["A mountaineer with severe frostbite", "A mountaineer with severe frostbite develops a blackened, shriveled, uninfected distal phalanx with a sharp line of demarcation. What is the predominant necrosis pattern?"],
     ["Renal biopsy of a patient with systemic lupus", "Renal biopsy of a patient with systemic lupus erythematosus reveals smudgy, bright pink arterial walls containing immune complexes, complement, and leaked fibrin. Which necrosis pattern is this?"],
     ["Reversible cellular injury caused by failure", "Which microscopic appearance characterizes reversible injury from failed sodium-potassium pumps and intracellular water influx?"],
-
     ["Capillary hydrostatic pressure is generated", "Which pair names the substance whose volume drives hydrostatic pressure and the liver-made protein that maintains oncotic pressure?"],
     ["Decompensated left ventricular failure", "Decompensated left ventricular failure backs blood up through the left atrium. Into which vessels does it back up, and what results?"],
     ["A patient with chronic cor pulmonale", "A patient with chronic cor pulmonale and right ventricular failure develops bilateral pitting ankle edema without erythema or warmth. Which fluid type is this, and which pressure is elevated?"],
@@ -1820,7 +1594,6 @@ questionBank.push(
     ["In multiple myeloma, excess free immunoglobulin", "Which urinary protein and which serum electrophoresis finding characterize multiple myeloma?"],
     ["Multiple myeloma produces sharply demarcated", "Cytokines from malignant plasma cells stimulate which cells to produce punched-out radiolucent bone defects in multiple myeloma?"],
     ["Multiple myeloma occurs predominantly", "At what age does multiple myeloma predominantly occur, and what type of fracture is common?"],
-
     ["Fat-soluble vitamins (A, D, E, and K) carry", "Why do fat-soluble vitamins carry a substantially higher risk of toxicity than water-soluble vitamins?"],
     ["A patient with severe chronic alcoholism presents", "A patient with severe chronic alcoholism presents with ophthalmoplegia, ataxia, and confabulation, whereas another malnourished patient presents with symmetric peripheral neuropathy without edema. Which syndromes are these, respectively?"],
     ["Wet beriberi is distinguished clinically", "Which finding and which failing system distinguish wet beriberi from dry beriberi?"],
@@ -1833,7 +1606,6 @@ questionBank.push(
     ["An adult living in a mountainous region", "An adult living in a mountainous region with low dietary iodine develops a large, diffuse neck mass and cold intolerance. How do the low circulating T3 and T4 cause the thyroid to enlarge?"],
     ["Chronic iron deficiency produces", "A woman with heavy menses has small, pale red cells. Which anemia is this, and which two substances inhibit non-heme iron absorption?"],
     ["The most prevalent micronutrient deficiency", "Which vitamin deficiency is most prevalent in the United States, and what is its primary natural source?"],
-
     ["Severely dysplastic epithelial cells confined", "Which classification and stage describe severely dysplastic epithelial cells confined above an intact basement membrane?"],
     ["Hyperplasia differs from a benign neoplasm", "How does hyperplasia differ from a benign neoplasm?"],
     ["Malignant cells detach from the primary tumor", "Malignant cells detach from the primary tumor and enter blood or lymph because they lack which molecules?"],
@@ -1869,7 +1641,6 @@ questionBank.push(
     if (q) q.stem = s;
   });
 
-  // ---- 5. Difficulty rebalance -------------------------------------------
   const toEasy = [
     "Which pair correctly classifies heparin",
     "Which inheritance pattern and sex predominance describe hemophilia A",
@@ -1890,82 +1661,14 @@ questionBank.push(
   toEasy.forEach((p) => { const q = findQ(p); if (q) q.difficulty = "easy"; });
   toHard.forEach((p) => { const q = findQ(p); if (q) q.difficulty = "hard"; });
 
-  // ---- 6. Renumber ids and rebalance A/B/C/D positions --------------------
-  questionBank.forEach((q, i) => {
-    q.id = i + 1;
-    const t = i % 4;
-    const c = q.options.findIndex((o) => o.correct);
-    const o = q.options.splice(c, 1)[0];
-    q.options.splice(t, 0, o);
-  });
-
-  // ---- 7. Integrity checks and summary -----------------------------------
-  questionBank.forEach((q) => {
-    if (q.options.length !== 4 || q.options.filter((o) => o.correct).length !== 1) {
-      warn(`Q${q.id} has a malformed options array`);
-    }
-  });
-  const n = questionBank.length;
-  const cnt = (f) => questionBank.filter(f).length;
-  const blanks = cnt((q) => q.stem.includes("_______"));
-  const e = cnt((q) => q.difficulty === "easy");
-  const m = cnt((q) => q.difficulty === "medium");
-  const h = cnt((q) => q.difficulty === "hard");
-  const keys = [0, 1, 2, 3].map((k) => cnt((q) => q.options[k].correct));
-  console.log(`[MT2 cleanup] ${n} questions | fill-in: ${blanks} (${Math.round((100 * blanks) / n)}%)`);
-  console.log(`[MT2 cleanup] easy ${e} (${Math.round((100 * e) / n)}%) | medium ${m} (${Math.round((100 * m) / n)}%) | hard ${h} (${Math.round((100 * h) / n)}%)`);
-  console.log(`[MT2 cleanup] correct key A/B/C/D: ${keys.join(" / ")}`);
-})();
-
-// ============================================================================
-// GEN PATH MIDTERM 2 - SECOND CLEANUP PASS (gen_path_mt2_fixes2.js)
-// ============================================================================
-(function () {
-  const warn = (m) => console.warn("[MT2 cleanup 2] " + m);
-
-  function findQ(prefix) {
-    const m = questionBank.filter((q) => q.stem.startsWith(prefix));
-    if (m.length !== 1) { warn(`"${prefix}" matched ${m.length} questions`); return null; }
-    return m[0];
-  }
-  function setWhy(stemPrefix, optStart, body) {
-    const q = findQ(stemPrefix); if (!q) return;
-    const o = q.options.find((x) => x.text.startsWith(optStart));
-    if (!o) { warn(`option "${optStart}" not found under "${stemPrefix}"`); return; }
-    const tag = (o.why.match(/\[Week[^\]]*\]\s*$/) || [""])[0];
-    o.why = `${body} ${tag}`.trim();
-  }
-  function setText(stemPrefix, optStart, newText) {
-    const q = findQ(stemPrefix); if (!q) return;
-    const o = q.options.find((x) => x.text.startsWith(optStart));
-    if (!o) { warn(`option "${optStart}" not found under "${stemPrefix}"`); return; }
-    o.text = newText;
-  }
-
-  // ---- 1. More rationale / option trims (facts beyond the lectures) -------
-  setWhy("Peripheral blood smears in multiple myeloma", "neutralize", "Monoclonal proteins neutralize the negative charge on red blood cells, allowing them to stack like coins.");
-  setWhy("Under normal physiological conditions", "oncotic pressure fluctuates", "Albumin from the liver keeps plasma oncotic pressure relatively constant, and hydrostatic pressure slightly exceeds it.");
-  setWhy("A patient with advanced hepatic cirrhosis", "isolated X-linked", "Hemophilia A is an inherited X-linked Factor VIII deficiency and is not the primary defect in liver failure.");
-  setWhy("A 22-year-old patient presents with acute hepatitis", "lead", "Lead poisoning damages the brain, nerves, and bones and does not form corneal rings.");
-  setText("A newborn who received no vitamin K", "hepatic gamma-carboxylation", "synthesis of clotting Factors II, VII, IX, and X");
-  setWhy("A newborn who received no vitamin K", "synthesis of clotting", "Vitamin K is needed to make clotting Factors II, VII, IX, and X, so deficiency in newborns causes abnormal bleeding such as from the umbilical cord.");
-  setWhy("A woman with heavy menses has small", "microcytic hypochromic", "Iron deficiency produces small, pale red cells, and dairy calcium and caffeine inhibit iron absorption whereas vitamin C enhances it.");
-  setWhy("An adult living in a mountainous region", "remove negative feedback", "Low thyroid hormone raises TSH, which stimulates the thyroid to enlarge as it tries to capture more iodine.");
-  setWhy("A pregnant woman with poor dietary", "neural tube defects", "Folate deficiency causes neural tube defects such as spina bifida and megaloblastic anemia.");
-  setWhy("A strict vegan patient", "vitamin B12", "B12 deficiency causes numbness and tingling in the hands and feet that is easily mistaken for spinal or peripheral nerve disease.");
-  setWhy("A patient with fat malabsorption", "hemolytic anemia", "Vitamin E is an antioxidant that protects the red blood cell membrane from oxidation, and deficiency causes hemolytic anemia.");
-  setText("A man with a diet lacking fresh produce", "vitamin C; prolyl", "vitamin C; collagen synthesis and wound healing");
-  setWhy("A man with a diet lacking fresh produce", "vitamin C; collagen", "Vitamin C is required for collagen synthesis and wound healing, and deficiency causes scurvy with bleeding gums and loose teeth.");
-
-  // ---- 2. Slide numbers + titles ------------------------------------------
   const TITLES = {
-    6: {3:"Types of Communication",4:"Response to Injury",5:"Response to Tissue Injury: Bleeding",6:"Clotting Factor Pathways",7:"Fates of a Thrombus",8:"Bruising Terminology",9:"Coagulation Disorders",10:"Coagulation Disorders (cont.)",11:"Response to Tissue Injury: Inflammation",12:"Response to Tissue Damage",13:"Inflammatory & Anti-inflammatory Mediators",14:"Response to Injury: Over Time",15:"Phases of Inflammation: Acute",16:"Phases of Inflammation: Subacute",17:"Phases of Inflammation: Chronic",18:"Tissue Repair",19:"Collagen Synthesis",20:"Pathological Healing",21:"Granulomatous Inflammation",22:"Wound Healing Outcomes",23:"Factors Influencing Healing Outcome",24:"Extent and Severity of Injury",25:"Other Factors Influencing Healing"},
-    7: {3:"Three Methods of Cell Death",4:"Injury at the Cell Level",9:"Necrosis: Cell Death and its Patterns",8:"Irreversible Cellular Injury",10:"Necrosis Patterns: Coagulative & Liquefactive",11:"Necrosis Patterns: Caseous & Gangrenous",12:"Enzymatic Fat & Fibrinoid Necrosis",13:"Cellular Accumulations",14:"Starling's Law of the Capillaries",15:"Types of Transudate",16:"Edema Possibilities",18:"Accumulation of Lipids",19:"Sphingolipidoses",20:"Lipofuscin",21:"Accumulation of Minerals",22:"Iron Overload",23:"Copper",24:"Accumulations of Amyloid",25:"Multiple Myeloma & Amyloid",26:"Multiple Myeloma Summary",27:"Nutritional Deficiencies",28:"Water-Soluble Vitamin Deficiencies",29:"Fat-Soluble Vitamin Deficiencies",30:"Mineral Deficiencies"},
-    8: {10:"Growth Abnormalities Revisited",11:"Differentiation Errors",12:"Anaplasia to Cancer",13:"Neoplastic Transformation",14:"Cancer Definitions",15:"Cancer Cell Characteristics",16:"Metastases",17:"Cancer Prevalence",18:"Nomenclature of Neoplasms",19:"Blood & Lymph Cancers",20:"MOCE: Primary Bone Cancers",21:"Multiple Myeloma Revisited",22:"Osteosarcoma",23:"Chondrosarcoma",24:"Ewing's Sarcoma",25:"Other Malignant Bone Neoplasms"}
+    "Wk 6": {3:"Types of Communication",4:"Response to Injury",5:"Response to Tissue Injury: Bleeding",6:"Clotting Factor Pathways",7:"Fates of a Thrombus",8:"Bruising Terminology",9:"Coagulation Disorders",10:"Coagulation Disorders (cont.)",11:"Response to Tissue Injury: Inflammation",12:"Response to Tissue Damage",13:"Inflammatory & Anti-inflammatory Mediators",14:"Response to Injury: Over Time",15:"Phases of Inflammation: Acute",16:"Phases of Inflammation: Subacute",17:"Phases of Inflammation: Chronic",18:"Tissue Repair",19:"Collagen Synthesis",20:"Pathological Healing",21:"Granulomatous Inflammation",22:"Wound Healing Outcomes",23:"Factors Influencing Healing Outcome",24:"Extent and Severity of Injury",25:"Other Factors Influencing Healing"},
+    "Wk 7": {3:"Three Methods of Cell Death",4:"Injury at the Cell Level",8:"Irreversible Cellular Injury",9:"Necrosis: Cell Death and its Patterns",10:"Necrosis Patterns: Coagulative & Liquefactive",11:"Necrosis Patterns: Caseous & Gangrenous",12:"Enzymatic Fat & Fibrinoid Necrosis",13:"Cellular Accumulations",14:"Starling's Law of the Capillaries",15:"Types of Transudate",16:"Edema Possibilities",18:"Accumulation of Lipids",19:"Sphingolipidoses",20:"Lipofuscin",21:"Accumulation of Minerals",22:"Iron Overload",23:"Copper",24:"Accumulations of Amyloid",25:"Multiple Myeloma & Amyloid",26:"Multiple Myeloma Summary",27:"Nutritional Deficiencies",28:"Water-Soluble Vitamin Deficiencies",29:"Fat-Soluble Vitamin Deficiencies",30:"Mineral Deficiencies"},
+    "Wk 8": {10:"Growth Abnormalities Revisited",11:"Differentiation Errors",12:"Anaplasia to Cancer",13:"Neoplastic Transformation",14:"Cancer Definitions",15:"Cancer Cell Characteristics",16:"Metastases",17:"Cancer Prevalence",18:"Nomenclature of Neoplasms",19:"Blood & Lymph Cancers",20:"MOCE: Primary Bone Cancers",21:"Multiple Myeloma Revisited",22:"Osteosarcoma",23:"Chondrosarcoma",24:"Ewing's Sarcoma",25:"Other Malignant Bone Neoplasms"}
   };
 
   const RULES = {
-    6: [
+    "Wk 6": [
       [/chemical signaling|neurogenic signaling/, 3],
       [/afferent|reflex that constricts|synapse/, 4],
       [/impairs wound healing|corticosteroid use/, 25],
@@ -1990,7 +1693,7 @@ questionBank.push(
       [/collagen|type iii|fibroblast|tensile|remodel|immobiliz|manipulation/, 19],
       [/mitotic|wallerian|epithelium|ligament|nerve transection|epithelial/, 23]
     ],
-    7: [
+    "Wk 7": [
       [/necrotic patterns such as/, 9],
       [/hemosiderosis|hemochromatosis|iron granules|bronze/, 22],
       [/wilson|copper|kayser/, 23],
@@ -2015,7 +1718,7 @@ questionBank.push(
       [/vitamin a|night blindness|vitamin d|rickets|vitamin e|vitamin k|newborn|fat-soluble|fat malabsorption/, 29],
       [/thiamine|beriberi|wernicke|riboflavin|cheilosis|niacin|pellagra|folate|neural tube|b12|vitamin c|scurvy|vitamin b|alcoholism|fresh produce/, 28]
     ],
-    8: [
+    "Wk 8": [
       [/dens|aplasia|open-mouth/, 10],
       [/in situ|grade 4|dysplas|metaplasia/, 11],
       [/tnm|stage|grade and|tumor grade|oncogene|p53|carcinogen/, 14],
@@ -2038,9 +1741,15 @@ questionBank.push(
   };
   const FALLBACK = { 0:5, 1:6, 2:9, 3:12, 4:15, 5:19, 6:22, 7:10, 8:14, 9:18, 10:21, 11:24, 12:28, 13:13, 14:19 };
 
-  questionBank.forEach((q) => {
+  questionBank.forEach((q, i) => {
+    q.id = 2000 + i;
+    const t = i % 4;
+    const c = q.options.findIndex((o) => o.correct);
+    const o = q.options.splice(c, 1)[0];
+    q.options.splice(t, 0, o);
+
     const rules = RULES[q.week];
-    const correct = q.options.find((o) => o.correct);
+    const correct = q.options.find((opt) => opt.correct);
     const text = (q.stem + " " + (correct ? correct.text : "")).toLowerCase();
     let n = null;
     if (rules) {
@@ -2049,334 +1758,359 @@ questionBank.push(
     }
     if (n === null) n = FALLBACK[q.subjectIndex];
     const title = (TITLES[q.week] && TITLES[q.week][n]) || "";
-    q.slideRef = n;
-    const tag = `[Week ${q.week} • Slide #${n}${title ? ": " + title : ""}]`;
-    q.options.forEach((o) => {
-      o.why = o.why.replace(/\[Week[^\]]*\]\s*$/, "").trim() + " " + tag;
+    q.slideRef = `Slide-${n}`;
+    const citation = `[Slide #${n}${title ? ": " + title : ""}]`;
+    q.options.forEach((opt) => {
+      opt.why = opt.why.replace(/\[[^\]]*\]\s*$/, "").trim() + " " + citation;
     });
   });
-
-  const flagged = [];
-  questionBank.forEach((q) => {
-    const L = q.options.map((o) => o.text.length);
-    const ci = q.options.findIndex((o) => o.correct);
-    const d = L.filter((_, i) => i !== ci);
-    const avg = d.reduce((a, b) => a + b, 0) / d.length;
-    if (L[ci] > Math.max(...d) && L[ci] >= avg * 1.25 && L[ci] - avg >= 10) {
-      flagged.push({ id: q.id, week: q.week, stem: q.stem.slice(0, 60), correctLen: L[ci], avgDistractorLen: Math.round(avg) });
-    }
-  });
-  console.log(`[MT2 cleanup 2] slideRef set on ${questionBank.length} questions`);
-  console.log(`[MT2 cleanup 2] length-tell offenders: ${flagged.length} of ${questionBank.length}`);
-  if (flagged.length) console.table(flagged);
-  window.MT2_LENGTH_FLAGS = flagged;
 })();
 
 // ============================================================================
-// UI STATE & RENDERING ENGINE
+// CLICKABLE CHIP DASHBOARD & QUIZ ENGINE
 // ============================================================================
-let activeQuizList = [];
-let userAnswers = {}; // { [questionId]: selectedOptionIndex }
-let viewMode = "all"; // "all" or "single"
-let currentIndex = 0;
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const LS = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del: (k) => { try { localStorage.removeItem(k); } catch (e) {} }
+};
 
-const weekFilterEl = document.getElementById("weekFilter");
-const subjectFilterEl = document.getElementById("subjectFilter");
-const diffFilterEl = document.getElementById("diffFilter");
-const lengthFilterEl = document.getElementById("lengthFilter");
-const viewToggleBtn = document.getElementById("viewToggle");
-const shuffleBtn = document.getElementById("shuffleBtn");
-const resetBtn = document.getElementById("resetBtn");
-const scorePillEl = document.getElementById("scorePill");
-const quizContainerEl = document.getElementById("quizContainer");
-const unansweredBtn = document.getElementById("unansweredBtn");
-let showUnansweredOnly = false;
+let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+let highYieldOnly = false;
+let prioritizeMissed = false;
+let unansweredOnlyAllView = false;
+let mode = LS.get("quizViewMode", "single");
+let orderMode = LS.get("quizOrderMode", "random"); // "random" or "tiered"
+let mute = LS.get("stfuErijah", false);
+let hist = LS.get("quiz_missed_history", []);
 
-function initFilters() {
-  const uniqueWeeks = [...new Set(questionBank.map(q => q.week))].sort((a, b) => a - b);
-  weekFilterEl.innerHTML = `<option value="all">All Weeks</option>` +
-    uniqueWeeks.map(w => `<option value="${w}">Week ${w} Only</option>`).join("");
+let quizQuestions = [];
+let ans = [];
+let cur = 0;
+let score = 0;
+let currentBasePool = [];
+let popupTimer = null;
 
-  subjectFilterEl.innerHTML = `<option value="all">All Modules</option>` +
-    SUBJECTS.map((title, idx) => `<option value="${idx}">${title}</option>`).join("");
-}
+const L = "ABCD";
+const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
+const PHASE_LABEL = ["Phase 1: Basics", "Phase 2: Core Concepts", "Phase 3: Application / Hard"];
 
-function fisherYatesShuffle(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  return arr;
+  return a;
 }
 
-resetBtn.addEventListener("click", () => {
-  userAnswers = {};
-  currentIndex = 0;
-  showUnansweredOnly = false;
-  rebuildActivePool();
-  updateScorePill();
-  render();
-});
-  
-function randomizeOptionsOnce() {
-  questionBank.forEach(q => {
-    fisherYatesShuffle(q.options);
-  });
+function getFilteredPool() {
+  return questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority));
 }
 
-function updateScorePill() {
-  const answeredIds = Object.keys(userAnswers).map(Number);
-  const totalAnswered = answeredIds.length;
-  let correctCount = 0;
-  answeredIds.forEach(id => {
-    const q = questionBank.find(item => item.id === id);
-    if (q && q.options[userAnswers[id]] && q.options[userAnswers[id]].correct) {
-      correctCount++;
-    }
-  });
-  const pct = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
-  scorePillEl.textContent = `Score: ${correctCount} / ${totalAnswered} (${pct}%)`;
-
-  const remaining = activeQuizList.filter(q => userAnswers[q.id] === undefined).length;
-  unansweredBtn.textContent = showUnansweredOnly
-    ? `Show All (${activeQuizList.length})`
-    : `Unanswered: ${remaining}`;
+function toggleWeekFilter(wk) {
+  const idxs = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
+  const allOn = idxs.every(i => selectedSubjects.has(i));
+  idxs.forEach(i => allOn ? selectedSubjects.delete(i) : selectedSubjects.add(i));
+  renderHome();
 }
 
-function rebuildActivePool() {
-  const weekVal = weekFilterEl.value;
-  const subjVal = subjectFilterEl.value;
-  const diffVal = diffFilterEl.value;
-  const lenVal = lengthFilterEl.value;
+function tog(i) {
+  selectedSubjects.has(i) ? selectedSubjects.delete(i) : selectedSubjects.add(i);
+  renderHome();
+}
 
-  const filtered = questionBank.filter(q => {
-    if (weekVal !== "all" && q.week !== Number(weekVal)) return false;
-    if (subjVal !== "all" && q.subjectIndex !== Number(subjVal)) return false;
-    if (diffVal !== "all" && q.difficulty !== diffVal) return false;
-    return true;
-  });
+function selAll() {
+  selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+  renderHome();
+}
 
-  if (lenVal === "all") {
-    activeQuizList = filtered.slice();
+function toggleHighYield() {
+  highYieldOnly = !highYieldOnly;
+  renderHome();
+}
+
+function togglePrioritizeMissed() {
+  prioritizeMissed = !prioritizeMissed;
+  renderHome();
+}
+
+function toggleOrder() {
+  orderMode = orderMode === "random" ? "tiered" : "random";
+  LS.set("quizOrderMode", orderMode);
+  renderHome();
+}
+
+function clearMissedHistory() {
+  hist = [];
+  LS.del("quiz_missed_history");
+  renderHome();
+}
+
+function renderHome() {
+  unansweredOnlyAllView = false;
+  const weeks = [...new Set(SUBJECTS.map(s => s.week))];
+  const wkCount = wk => questionBank.filter(q => q.week === wk && (!highYieldOnly || q.priority)).length;
+  const modCount = i => questionBank.filter(q => q.subjectIndex === i && (!highYieldOnly || q.priority)).length;
+  const totalAllCount = questionBank.filter(q => !highYieldOnly || q.priority).length;
+  const p = getFilteredPool();
+  const mh = Array.isArray(hist) ? hist : [];
+  const missedInPool = p.filter(q => mh.includes(q.id)).length;
+
+  app.innerHTML = `<div class="wrap">
+    <a class="btn" id="hubBtn" href="index.html">&larr; Hub</a>
+    <h1 style="color:#ff9900;margin:12px 0 4px">General Pathology: Midterm 2 (Weeks 6–8)</h1>
+    <div class="muted">Hemostasis, Inflammation, Healing, Necrosis, Cellular Accumulations, Deficiencies &amp; Neoplasia</div>
+
+    <div class="card">
+      <span class="section-label">Quick Week Filter</span>
+      <div style="margin:6px 0 14px">
+        ${weeks.map(wk => {
+          const idxs = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
+          const allOn = idxs.length > 0 && idxs.every(i => selectedSubjects.has(i));
+          return `<span class="chip ${allOn ? "on" : ""}" onclick="toggleWeekFilter('${wk}')">[${wk} Only (${wkCount(wk)})]</span>`;
+        }).join("")}
+      </div>
+
+      <span class="section-label">Modules</span>
+      <div style="margin:6px 0">
+        <span class="chip ${selectedSubjects.size === SUBJECTS.length ? "on" : ""}" onclick="selAll()">All Topics (${totalAllCount})</span>
+        ${SUBJECTS.map((s, i) => `<span class="chip ${selectedSubjects.has(i) ? "on" : ""}" onclick="tog(${i})">[${s.week}] ${s.title} (${modCount(i)})</span>`).join("")}
+      </div>
+      <div class="flex-row">
+        <button class="btn" onclick="selAll()">Select All</button>
+        <button class="btn" onclick="selectedSubjects.clear();renderHome()">Clear</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="section-label">Display Mode</span>
+      <div style="margin:6px 0 14px">
+        <span class="chip ${mode === "single" ? "on" : ""}" onclick="mode='single';LS.set('quizViewMode',mode);renderHome()">One by One (Card View)</span>
+        <span class="chip ${mode === "all" ? "on" : ""}" onclick="mode='all';LS.set('quizViewMode',mode);renderHome()">All at Once (Continuous List)</span>
+      </div>
+
+      <b>Active Pool: ${p.length} ${highYieldOnly ? "high-yield " : ""}questions across ${selectedSubjects.size} modules selected.</b>
+      <div class="flex-row">
+        <button class="btn ${orderMode === "tiered" ? "act" : ""}" onclick="toggleOrder()">Order: ${orderMode === "tiered" ? "Basics &rarr; Hard" : "Random"}</button>
+        <button class="btn ${highYieldOnly ? "act" : ""}" onclick="toggleHighYield()">&#9733; High Yield Only</button>
+        <button class="btn ${prioritizeMissed ? "act" : ""}" onclick="togglePrioritizeMissed()">Prioritize Missed (${missedInPool})</button>
+        <button class="btn" onclick="clearMissedHistory()">Clear Missed History</button>
+      </div>
+
+      <div class="launcher-grid">
+        <button class="launcher-btn" onclick="launchQuiz(15)">Quickie (15)</button>
+        <button class="launcher-btn" onclick="launchQuiz(25)">Foreplay (25)</button>
+        <button class="launcher-btn" onclick="launchQuiz(35)">Play (35)</button>
+        <button class="launcher-btn" onclick="launchQuiz(50)">Marathon (50)</button>
+        <button class="launcher-btn" onclick="launchQuiz(100)">Sweat (100)</button>
+        <button class="launcher-btn chafing" onclick="launchQuiz(${p.length})">Chafing (All ${p.length})</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function launchQuiz(limitOrPool) {
+  unansweredOnlyAllView = false;
+  let p;
+  if (Array.isArray(limitOrPool)) {
+    if (!limitOrPool.length) return;
+    currentBasePool = limitOrPool.slice();
+    p = shuffle(currentBasePool);
   } else {
-    const limit = Number(lenVal);
-    activeQuizList = filtered.slice(0, Math.min(limit, filtered.length));
+    p = shuffle(getFilteredPool());
+    if (!p.length) return;
+    if (prioritizeMissed) {
+      const mh = Array.isArray(hist) ? hist : [];
+      p = p.filter(q => mh.includes(q.id)).concat(p.filter(q => !mh.includes(q.id)));
+    }
+    p = p.slice(0, Math.min(limitOrPool, p.length));
+    currentBasePool = p.slice();
   }
 
-if (currentIndex >= activeQuizList.length) {
-    currentIndex = Math.max(0, activeQuizList.length - 1);
+  if (orderMode === "tiered") {
+    p.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
   }
-  updateScorePill();
+
+  quizQuestions = p.map(q => ({ ...q, options: shuffle(q.options) }));
+  ans = [];
+  cur = 0;
+  score = 0;
+  renderQuiz();
+  window.scrollTo(0, 0);
 }
 
-function createQuestionCard(q, displayNumber) {
-  const card = document.createElement("div");
-  card.id = `q-card-${q.id}`;
-  card.className = "q-card" + (userAnswers[q.id] === undefined ? " unanswered" : "");
+function buildQuestionCard(i) {
+  const q = quizQuestions[i];
+  const a = ans[i];
+  const s = SUBJECTS[q.subjectIndex];
+  const isUnanswered = a === undefined;
+  const cardClass = (mode === "all" && isUnanswered) ? "card unanswered-card" : "card";
 
-  const meta = document.createElement("div");
-  meta.className = "q-meta";
-
-  const weekBadge = document.createElement("span");
-  weekBadge.className = "badge week";
-  weekBadge.textContent = `Week ${q.week}`;
-  meta.appendChild(weekBadge);
-
-  const subjBadge = document.createElement("span");
-  subjBadge.className = "badge";
-  subjBadge.textContent = SUBJECTS[q.subjectIndex];
-  meta.appendChild(subjBadge);
-
-  const diffBadge = document.createElement("span");
-  diffBadge.className = "badge";
-  diffBadge.textContent = `Difficulty: ${q.difficulty.toUpperCase()}`;
-  meta.appendChild(diffBadge);
-
-  if (q.priority === true) {
-    const prioBadge = document.createElement("span");
-    prioBadge.className = "badge priority";
-    prioBadge.textContent = "★ High-Yield Board";
-    meta.appendChild(prioBadge);
+  let h = `<div class="${cardClass}">`;
+  if (orderMode === "tiered") {
+    h += `<div class="phase-banner">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>`;
   }
+  h += `<div class="meta-tags">
+    <span class="tag">Q${i + 1}</span>
+    <span class="tag">${q.week}</span>
+    ${(mode === "all" && isUnanswered) ? `<span class="tag unans">UNANSWERED</span>` : ""}
+    <span class="muted">${s.title} &bull; ${q.difficulty.toUpperCase()}${q.priority ? " &bull; &#9733; High-Yield" : ""}</span>
+  </div>
+  <div class="q-stem">${q.stem}</div>`;
 
-  card.appendChild(meta);
-
-  const stem = document.createElement("div");
-  stem.className = "q-stem";
-  stem.textContent = `${displayNumber}. ${q.stem}`;
-  card.appendChild(stem);
-
-  const optsList = document.createElement("div");
-  optsList.className = "options-list";
-
-  const selectedIdx = userAnswers[q.id];
-  const isAnswered = selectedIdx !== undefined;
-  const letters = ["A", "B", "C", "D"];
-
-  q.options.forEach((opt, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "opt-btn";
-    btn.textContent = `${letters[idx]}. ${opt.text}`;
-
-    if (isAnswered) {
-      btn.disabled = true;
-      if (opt.correct) {
-        btn.classList.add("correct");
-      } else {
-        btn.classList.add("dimmed");
-      }
-    } else {
-      btn.addEventListener("click", () => {
-        userAnswers[q.id] = idx;
-        updateScorePill();
-        render();
-      });
+  q.options.forEach((o, j) => {
+    let c = "";
+    if (!isUnanswered) {
+      if (o.correct) c = "ok";
+      else if (j === a) c = "bad";
+      else c = "dim";
     }
-
-    optsList.appendChild(btn);
+    h += `<button class="opt ${c}" ${!isUnanswered ? "disabled" : ""} onclick="pick(${i},${j})">${L[j]}) ${o.text}</button>`;
   });
 
-  card.appendChild(optsList);
-
-  if (isAnswered) {
-    const ratBox = document.createElement("div");
-    ratBox.className = "rationale-box";
-
-    q.options.forEach((opt, idx) => {
-      const item = document.createElement("div");
-      const statusLabel = opt.correct ? "Correct" : "Incorrect";
-      item.className = "rationale-item " + (opt.correct ? "is-right" : (idx === selectedIdx ? "is-wrong" : ""));
-      item.innerHTML = `<strong>${letters[idx]} (${statusLabel}):</strong> ${opt.why}`;
-      ratBox.appendChild(item);
-    });
-
-    card.appendChild(ratBox);
+  if (!isUnanswered) {
+    const ok = q.options[a].correct;
+    h += `<div class="ban ${ok ? "g" : "r"}">${ok ? "Correct!" : "Incorrect."}</div>` +
+      q.options.map((o, j) => {
+        const wClass = o.correct ? "why why-ok" : (j === a ? "why why-bad" : "why");
+        return `<div class="${wClass}"><b>${L[j]}) [${o.correct ? "CORRECT" : "INCORRECT"}]:</b> ${o.why}</div>`;
+      }).join("");
   }
-
-  return card;
+  return h + `</div>`;
 }
 
-function render() {
-  quizContainerEl.innerHTML = "";
+function renderSingleQuestion() {
+  const allAnswered = ans.filter(a => a !== undefined).length === quizQuestions.length;
+  return buildQuestionCard(cur) + `<div class="flex-row">
+    <button class="btn" ${cur ? "" : "disabled"} onclick="cur--;renderQuiz();window.scrollTo(0,0)">&larr; Previous</button>
+    ${cur < quizQuestions.length - 1 ? `<button class="btn" onclick="cur++;renderQuiz();window.scrollTo(0,0)">Next Question &rarr;</button>` : ""}
+    ${allAnswered ? `<button class="btn act" onclick="showSummary()">Finish &amp; Results</button>` : ""}
+  </div>`;
+}
 
-  if (activeQuizList.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = "No questions match the current filter combination.";
-    quizContainerEl.appendChild(empty);
-    return;
+function renderAllQuestions() {
+  const allAnswered = ans.filter(a => a !== undefined).length === quizQuestions.length;
+  const indices = quizQuestions.map((_, i) => i).filter(i => !unansweredOnlyAllView || ans[i] === undefined);
+  let cardsHtml = indices.length
+    ? indices.map(buildQuestionCard).join("")
+    : `<div class="card" style="text-align:center;color:#a0a0a0">All questions in this set have been answered!</div>`;
+  if (allAnswered) {
+    cardsHtml += `<div class="flex-row" style="margin-top:14px"><button class="btn act" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>`;
   }
+  return cardsHtml;
+}
 
-  if (viewMode === "all") {
-    activeQuizList.forEach((q, idx) => {
-      if (showUnansweredOnly && userAnswers[q.id] !== undefined) return;
-      quizContainerEl.appendChild(createQuestionCard(q, idx + 1));
-    });
-    
-  if (quizContainerEl.children.length === 0) {
-      const doneMsg = document.createElement("div");
-      doneMsg.className = "empty-state";
-      doneMsg.textContent = "All questions in this set have been answered!";
-      quizContainerEl.appendChild(doneMsg);
-    }
+function renderQuiz() {
+  const y = window.scrollY;
+  const done = ans.filter(a => a !== undefined).length;
+  const tot = quizQuestions.length;
+  const remaining = tot - done;
+  const pct = done ? Math.round((score / done) * 100) : 0;
+
+  const unansweredBtnHtml = mode === "all"
+    ? `<button class="btn ${unansweredOnlyAllView ? "act" : ""}" id="unansweredBtn" onclick="unansweredOnlyAllView=!unansweredOnlyAllView;renderQuiz()">Unanswered Only (${remaining})</button>`
+    : "";
+
+  app.innerHTML = `<div id="hdr">
+    <div class="row">
+      <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+      <div><b style="color:#ff9900">Gen Path Midterm 2</b> <span class="muted">Weeks 6–8</span></div>
+      <span class="pill">Score: ${score} / ${done} (${pct}%)</span>
+      <span class="pill">${mode === "single" ? `Q ${cur + 1} of ${tot}` : `Answered ${done} of ${tot}`}</span>
+      ${unansweredBtnHtml}
+      <button class="btn" id="modeBtn" onclick="mode=mode==='single'?'all':'single';if(mode==='single')unansweredOnlyAllView=false;LS.set('quizViewMode',mode);renderQuiz()">View: ${mode === "single" ? "One by One" : "All at Once"}</button>
+      <button class="btn ${mute ? "act" : ""}" id="stfuBtn" onclick="toggleMute()">${mute ? "Bring Back Erijah" : "STFU Erijah"}</button>
+      <button class="btn" id="menuBtn" onclick="renderHome()">Back to Menu / Filter</button>
+    </div>
+    <div id="progressBar" style="width:${tot ? (done / tot) * 100 : 0}%"></div>
+  </div>
+  <div class="wrap">${mode === "single" ? renderSingleQuestion() : renderAllQuestions()}</div>`;
+  window.scrollTo(0, y);
+}
+
+function toggleMute() {
+  mute = !mute;
+  LS.set("stfuErijah", mute);
+  if (mute) {
+    try {
+      const a = $("#wrongAudio");
+      if (a) { a.pause(); a.currentTime = 0; }
+    } catch (e) {}
+    if (popupTimer) clearTimeout(popupTimer);
+    const p = $("#wrongPopup");
+    if (p) p.classList.add("hidden");
+  }
+  renderQuiz();
+}
+
+function pick(i, j) {
+  if (ans[i] !== undefined) return;
+  ans[i] = j;
+  const q = quizQuestions[i];
+  const ok = q.options[j].correct;
+  const mh = Array.isArray(hist) ? hist : [];
+
+  if (ok) {
+    score++;
+    hist = mh.filter(x => x !== q.id);
+    LS.set("quiz_missed_history", hist);
   } else {
-    const q = activeQuizList[currentIndex];
-    quizContainerEl.appendChild(createQuestionCard(q, currentIndex + 1));
+    if (!mh.includes(q.id)) mh.push(q.id);
+    hist = mh;
+    LS.set("quiz_missed_history", hist);
+    wrongFx();
+  }
+  renderQuiz();
+}
 
-    const nav = document.createElement("div");
-    nav.className = "nav-bar";
-
-    const prevBtn = document.createElement("button");
-    prevBtn.type = "button";
-    prevBtn.textContent = "← Previous";
-    prevBtn.disabled = currentIndex === 0;
-    prevBtn.addEventListener("click", () => {
-      if (currentIndex > 0) {
-        currentIndex--;
-        render();
-      }
-    });
-
-    const counter = document.createElement("span");
-    counter.style.fontWeight = "600";
-    counter.style.color = "var(--muted)";
-    counter.textContent = `Question ${currentIndex + 1} of ${activeQuizList.length}`;
-
-    const nextBtn = document.createElement("button");
-    nextBtn.type = "button";
-    nextBtn.textContent = "Next →";
-    nextBtn.disabled = currentIndex >= activeQuizList.length - 1;
-    nextBtn.addEventListener("click", () => {
-      if (currentIndex < activeQuizList.length - 1) {
-        currentIndex++;
-        render();
-      }
-    });
-
-    nav.appendChild(prevBtn);
-    nav.appendChild(counter);
-    nav.appendChild(nextBtn);
-    quizContainerEl.appendChild(nav);
+function wrongFx() {
+  if (mute) return;
+  try {
+    const a = $("#wrongAudio");
+    if (a) {
+      a.currentTime = 0;
+      a.play().catch(() => {});
+    }
+  } catch (e) {}
+  const p = $("#wrongPopup");
+  if (p) {
+    p.classList.remove("hidden");
+    if (popupTimer) clearTimeout(popupTimer);
+    popupTimer = setTimeout(() => p.classList.add("hidden"), 2000);
   }
 }
 
-weekFilterEl.addEventListener("change", () => {
-  currentIndex = 0;
-  rebuildActivePool();
-  render();
-});
+function showSummary() {
+  unansweredOnlyAllView = false;
+  const pct = Math.round((score / quizQuestions.length) * 100);
+  const tierMsg = pct >= 90 ? "Absolute Gigachad. You drained that test dry."
+    : pct >= 70 ? "You lasted less than 30 seconds. Time for a rematch."
+    : "You really didn’t fucking know that.";
+  const tierColor = pct >= 90 ? "#22c55e" : pct >= 70 ? "#ff9900" : "#ef4444";
+  const missedQs = quizQuestions.filter((q, i) => !q.options[ans[i]].correct);
 
-subjectFilterEl.addEventListener("change", () => {
-  currentIndex = 0;
-  rebuildActivePool();
-  render();
-});
+  app.innerHTML = `<div class="wrap"><div class="card" style="text-align:center;padding:30px 20px">
+    <h1 style="color:#ff9900;margin-bottom:8px">Exam Complete</h1>
+    <h2 style="font-size:32px;margin:10px 0">${score} / ${quizQuestions.length} (${pct}%)</h2>
+    <p style="font-size:18px;font-weight:700;color:${tierColor};margin:14px 0 24px">${tierMsg}</p>
+    <div class="flex-row" style="justify-content:center">
+      <button class="btn" onclick="launchQuiz(currentBasePool)">Retake Current Set</button>
+      ${missedQs.length ? `<button class="btn act" id="reviewMissedBtn">Review Missed (${missedQs.length})</button>` : ""}
+      <button class="btn" onclick="renderHome()">Back to Menu</button>
+      <a href="index.html" class="btn">Back to Hub</a>
+    </div>
+  </div></div>`;
 
-diffFilterEl.addEventListener("change", () => {
-  currentIndex = 0;
-  rebuildActivePool();
-  render();
-});
-
-lengthFilterEl.addEventListener("change", () => {
-  currentIndex = 0;
-  rebuildActivePool();
-  render();
-});
-
-viewToggleBtn.addEventListener("click", () => {
-  viewMode = viewMode === "all" ? "single" : "all";
-  viewToggleBtn.textContent = viewMode === "all" ? "View: All at Once" : "View: One by One";
-  render();
-});
-
-shuffleBtn.addEventListener("click", () => {
-  fisherYatesShuffle(questionBank);
-  questionBank.forEach(q => fisherYatesShuffle(q.options));
-  currentIndex = 0;
-  rebuildActivePool();
-  render();
-});
-
-unansweredBtn.addEventListener("click", () => {
-  if (viewMode === "single") {
-    const nextUnanswered = activeQuizList.findIndex(q => userAnswers[q.id] === undefined);
-    if (nextUnanswered !== -1) {
-      currentIndex = nextUnanswered;
-      render();
-    }
-    return;
+  if (missedQs.length) {
+    $("#reviewMissedBtn").addEventListener("click", () => launchQuiz(missedQs));
   }
-  showUnansweredOnly = !showUnansweredOnly;
-  updateScorePill();
-  render();
-});
-randomizeOptionsOnce();
-initFilters();
-rebuildActivePool();
-updateScorePill();
-render();
+  window.scrollTo(0, 0);
+}
+
+renderHome();
 </script>
 </body>
 </html>
