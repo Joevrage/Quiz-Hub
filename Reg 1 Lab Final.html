@@ -2832,6 +2832,14 @@
     // =========================================================================
     // SHUFFLE, ORDERING & POOL LOGIC
     // =========================================================================
+    function neutralStem(q) {
+    const s = q.stem.toLowerCase();
+    if (s.includes("red arrow")) return "Identify the structure indicated by the red arrow:";
+    if (s.includes("circled")) return "Identify the circled region:";
+    const v = q.stem.match(/\((anterior|posterior) view\)/i);
+    return "Identify the highlighted structure" + (v ? ` (${v[1].toLowerCase()} view)` : "") + ":";
+}
+    
     function fisherYates(arr) {
         for (let i = arr.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -3261,8 +3269,7 @@
                 <div class="image-wrapper">
                     <img src="Images/Reg 1/Week ${q.imgFolderWeek}/${q.image}" data-attempt="0" style="max-height: 460px; max-width: 100%; border-radius: 6px;" onerror="handleImgError(this, ${q.imgFolderWeek}, '${q.image.replace(/'/g, "\\'")}')" alt="Anatomical Plate">
                 </div>
-                <div class="q-stem">${q.stem}</div>
-                ${bodyHTML}
+                <div class="q-stem">${neutralStem(q)}</div>                ${bodyHTML}
                 ${rationaleHTML}
                 ${navHTML}
             </div>
