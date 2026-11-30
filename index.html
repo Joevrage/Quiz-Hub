@@ -6,7 +6,7 @@
     <title>Quiz Hub - Alpha Chiro Edition</title>
     <style>
         /* =========================================================
-           1. GYM GAINZ THEME (DEFAULT)
+1. GYM GAINZ THEME (DEFAULT)
            ========================================================= */
         :root {
             --bg-color: #121212;
@@ -28,7 +28,7 @@
         }
 
         /* =========================================================
-           2. VIP LOUNGE THEME (TOGGLED)
+2. VIP LOUNGE THEME (TOGGLED)
            ========================================================= */
         body.hub-mode {
             --bg-color: #0b0b0f;
@@ -444,12 +444,13 @@
                         <div class="building-icon">🫀</div>
                         <div>
                             <div class="building-title">Sys Phys</div>
-                            <div class="level-badge">Rack Level 7</div>
+                            <div class="level-badge">Final Boss</div>
                         </div>
                         <span class="drag-hint">⋮⋮</span>
                     </div>
                 </div>
                 <div class="multi-btn-group">
+                    <a href="Sys%20Phys%20Final.html" class="full-width"><div class="attack-btn final-btn-highlight">🔥 Sys Phys Final</div></a>
                     <a href="Sys%20Phys%20Midterm%201.html" class="full-width"><div class="attack-btn practice-btn-highlight">⚡ Sys Phys Midterm 1</div></a>
                     <a href="Sys%20Phys%20Midterm%202.html" class="full-width"><div class="attack-btn practice-btn-highlight">⚡ Sys Phys Midterm 2</div></a>
                 </div>
@@ -606,6 +607,19 @@
             <div class="course-section">
                 <h2 class="course-title">Systemic Physiology</h2>
                 <div class="quiz-grid">
+                    <a href="Sys%20Phys%20Final.html" class="hub-card final-hub-highlight">
+                        <div class="card-thumbnail">
+                            <span class="thumbnail-icon">🔥</span>
+                            <span class="duration-badge final-badge">Final Exam</span>
+                        </div>
+                        <div class="card-info">
+                            <div class="quiz-card-title">Sys Phys Final: Comprehensive Multi-System Climax &amp; Total Board Domination (Uncensored)</div>
+                            <div class="quiz-card-meta">
+                                <span>By Step-Joe</span>
+                                <span class="rating">100% rating</span>
+                            </div>
+                        </div>
+                    </a>
                     <a href="Sys%20Phys%20Midterm%201.html" class="hub-card practice-hub-highlight">
                         <div class="card-thumbnail">
                             <span class="thumbnail-icon">⚡</span>
@@ -1082,7 +1096,85 @@
 
     </div>
 
-<script>
+    <script>
         const logo = document.getElementById('logoToggle');
-        
-        if (localStorage.getItem('quizHubTheme
+        const clashGrid = document.getElementById('clashGrid');
+        const reorderToggleBtn = document.getElementById('reorderToggleBtn');
+
+        // Theme persistence
+        if (localStorage.getItem('quizHubTheme') === 'vip' || localStorage.getItem('quizHubTheme') === 'dark') {
+            document.body.classList.add('hub-mode');
+        }
+
+        logo.addEventListener('click', () => {
+            document.body.classList.toggle('hub-mode');
+            localStorage.setItem('quizHubTheme', document.body.classList.contains('hub-mode') ? 'vip' : 'gainz');
+        });
+
+        // Save and restore custom card order
+        function saveCardOrder() {
+            const order = Array.from(clashGrid.children).map(card => card.dataset.cardId);
+            localStorage.setItem('quizHubCardOrder', JSON.stringify(order));
+        }
+
+        function restoreCardOrder() {
+            const saved = JSON.parse(localStorage.getItem('quizHubCardOrder') || '[]');
+            if (!saved.length) return;
+            const cardsById = {};
+            Array.from(clashGrid.children).forEach(card => {
+                cardsById[card.dataset.cardId] = card;
+            });
+            saved.forEach(id => {
+                if (cardsById[id]) clashGrid.appendChild(cardsById[id]);
+            });
+        }
+
+        // Desktop Drag & Drop
+        let draggedCard = null;
+        clashGrid.querySelectorAll('.building-card').forEach(card => {
+            card.addEventListener('dragstart', () => {
+                draggedCard = card;
+                card.classList.add('dragging');
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+                draggedCard = null;
+                saveCardOrder();
+            });
+            card.addEventListener('dragover', e => {
+                e.preventDefault();
+                if (!draggedCard || draggedCard === card) return;
+                const rect = card.getBoundingClientRect();
+                const after = (e.clientY - rect.top) > rect.height / 2;
+                clashGrid.insertBefore(draggedCard, after ? card.nextSibling : card);
+            });
+
+            // Mobile arrow controls
+            const controls = document.createElement('div');
+            controls.className = 'move-controls';
+            controls.innerHTML = '<button class="move-btn" type="button" aria-label="Move up">↑</button><button class="move-btn" type="button" aria-label="Move down">↓</button>';
+            const [upBtn, downBtn] = controls.querySelectorAll('button');
+            upBtn.addEventListener('click', () => {
+                if (card.previousElementSibling) {
+                    clashGrid.insertBefore(card, card.previousElementSibling);
+                    saveCardOrder();
+                }
+            });
+            downBtn.addEventListener('click', () => {
+                if (card.nextElementSibling) {
+                    clashGrid.insertBefore(card.nextElementSibling, card);
+                    saveCardOrder();
+                }
+            });
+            card.querySelector('.building-header').appendChild(controls);
+        });
+
+        reorderToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('reorder-mode');
+            reorderToggleBtn.classList.toggle('active');
+        });
+
+        restoreCardOrder();
+    </script>
+</body>
+</html>
