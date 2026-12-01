@@ -2077,7 +2077,16 @@ function pick(i, j) {
   }
   renderQuiz();
 }
+function isQuizActive() {
+  return Array.isArray(quizQuestions) && quizQuestions.length > 0 && Object.keys(userAnswers).length < quizQuestions.length;
+}
 
+window.addEventListener('beforeunload', (e) => {
+  if (!isQuizActive()) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+ 
 function wrongFx() {
   if (mute) return;
   try {
