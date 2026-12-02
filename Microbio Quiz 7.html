@@ -1,1890 +1,545 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Microbiology Week 7: Helminths Practice Quiz</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0f0f0f;
-      --card: #1a1a1a;
-      --elevated: #242424;
-      --border: #2a2a2a;
-      --border-strong: #333333;
-      --accent: #ff9900;
-      --accent-hover: #e08600;
-      --text: #ffffff;
-      --muted: #a0a0a0;
-      --correct-bg: #14532d;
-      --correct-border: #22c55e;
-      --incorrect-bg: #7f1d1d;
-      --incorrect-border: #ef4444;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.55;
-      padding-bottom: 4rem;
-    }
-
-    /* Sticky Top Header */
-    .sticky-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background-color: rgba(15, 15, 15, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border-strong);
-      padding: 0.75rem 1.25rem;
-    }
-
-    .header-inner {
-      max-width: 1020px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-    }
-
-    .header-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .header-title span {
-      color: var(--accent);
-    }
-
-    .header-subtitle {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.55rem;
-    }
-
-    .pill {
-      background-color: var(--card);
-      border: 1px solid var(--border-strong);
-      padding: 0.38rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .btn {
-      background-color: var(--elevated);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      padding: 0.42rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.35rem;
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background-color: #2d2d2d;
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .btn-accent {
-      background-color: var(--accent);
-      color: #000000;
-      border-color: var(--accent);
-    }
-
-    .btn-accent:hover:not(:disabled) {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-muted-active {
-      background-color: var(--incorrect-bg);
-      border-color: var(--incorrect-border);
-      color: #ffffff;
-    }
-
-    .progress-track {
-      max-width: 1020px;
-      margin: 0.65rem auto 0;
-      height: 5px;
-      background-color: var(--elevated);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background-color: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    /* Main Layout */
-    .container {
-      max-width: 1020px;
-      margin: 1.5rem auto 0;
-      padding: 0 1.25rem;
-    }
-
-    /* Home Dashboard */
-    .dashboard-card {
-      background-color: var(--card);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.15rem;
-    }
-
-    .section-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 0.45rem;
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    .chip {
-      background-color: var(--elevated);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      padding: 0.45rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .chip:hover {
-      border-color: var(--accent);
-    }
-
-    .chip.active {
-      background-color: var(--accent);
-      color: #000000;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    .pool-banner {
-      background-color: #141414;
-      border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--accent);
-      padding: 0.75rem 1rem;
-      border-radius: 6px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .launcher-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-    }
-
-    .launcher-btn {
-      background-color: var(--elevated);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 0.95rem 1rem;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: center;
-    }
-
-    .launcher-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background-color: #2d2d2d;
-    }
-
-    .launcher-btn.chafing-btn {
-      border: 2px solid var(--accent);
-      color: var(--accent);
-    }
-
-    .launcher-btn.chafing-btn:hover:not(:disabled) {
-      background-color: var(--accent);
-      color: #000000;
-    }
-
-    .launcher-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    /* Question Cards */
-    .q-card {
-      background-color: var(--card);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 1.35rem;
-      margin-bottom: 1.15rem;
-      transition: border-color 0.2s ease;
-    }
-
-    .q-card.unanswered-highlight {
-      border-color: rgba(255, 153, 0, 0.45);
-    }
-
-    .meta-tags {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.45rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .meta-badge {
-      background-color: var(--elevated);
-      border: 1px solid var(--border-strong);
-      color: var(--muted);
-      padding: 0.18rem 0.55rem;
-      border-radius: 4px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-
-    .meta-badge.accent {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .meta-badge.unanswered-badge {
-      background-color: rgba(255, 153, 0, 0.15);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .q-stem {
-      font-size: 1.06rem;
-      font-weight: 600;
-      margin-bottom: 1.05rem;
-      color: var(--text);
-    }
-
-    .options-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .opt-btn {
-      width: 100%;
-      text-align: left;
-      background-color: var(--elevated);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 0.8rem 1rem;
-      font-size: 0.95rem;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
-      transition: all 0.15s ease;
-    }
-
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background-color: #2d2d2d;
-    }
-
-    .opt-btn:disabled {
-      cursor: default;
-    }
-
-    .opt-btn.dimmed {
-      opacity: 0.5;
-    }
-
-    .opt-btn.correct {
-      background-color: var(--correct-bg);
-      border-color: var(--correct-border);
-      color: #ffffff;
-      opacity: 1;
-      font-weight: 600;
-    }
-
-    .opt-btn.incorrect {
-      background-color: var(--incorrect-bg);
-      border-color: var(--incorrect-border);
-      color: #ffffff;
-      opacity: 1;
-      font-weight: 600;
-    }
-
-    .opt-letter {
-      font-weight: 800;
-      color: var(--accent);
-      min-width: 1.3rem;
-    }
-
-    .opt-btn.correct .opt-letter,
-    .opt-btn.incorrect .opt-letter {
-      color: #ffffff;
-    }
-
-    /* Revealed Rationale Box (Status Banner + A-D Rationales ONLY) */
-    .rationale-box {
-      margin-top: 1.05rem;
-      background-color: #141414;
-      border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 1rem;
-    }
-
-    .status-banner {
-      font-size: 1.02rem;
-      font-weight: 800;
-      margin-bottom: 0.65rem;
-    }
-
-    .status-banner.pass {
-      color: #22c55e;
-    }
-
-    .status-banner.fail {
-      color: #ef4444;
-    }
-
-    .rationale-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-      font-size: 0.89rem;
-    }
-
-    .rationale-list li.is-right {
-      color: #86efac;
-    }
-
-    .rationale-list li.is-wrong {
-      color: #d4d4d4;
-    }
-
-    /* Single Card Navigation */
-    .card-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
-
-    /* Summary Card */
-    .summary-card {
-      background-color: var(--card);
-      border: 1px solid var(--accent);
-      border-radius: 12px;
-      padding: 2rem 1.5rem;
-      text-align: center;
-    }
-
-    .summary-card h2 {
-      font-size: 1.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .summary-score {
-      font-size: 2.5rem;
-      font-weight: 900;
-      color: var(--accent);
-      margin: 0.5rem 0;
-    }
-
-    .summary-tier {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 1.5rem;
-    }
-
-    .summary-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.75rem;
-    }
-
-    /* Wrong Answer Overlay */
-    #wrongPopup {
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.65);
-      z-index: 2000;
-      pointer-events: none;
-    }
-
-    #wrongPopup img {
-      max-width: 78vw;
-      max-height: 58vh;
-      border-radius: 12px;
-      border: 3px solid var(--incorrect-border);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.9);
-      object-fit: contain;
-      background: #111111;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microbiology – Helminths Quiz</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background:#0f0f0f; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.5; }
+header { position:sticky; top:0; z-index:50; background:#1a1a1a; border-bottom:1px solid #2a2a2a; padding:10px 16px 14px; display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; }
+.titles { margin-right:auto; }
+.titles h1 { font-size:1rem; }
+.titles p { font-size:.75rem; color:#a0a0a0; }
+.btn { background:#262626; color:#fff; border:1px solid #333; border-radius:8px; padding:7px 12px; font-size:.8rem; cursor:pointer; text-decoration:none; display:inline-block; }
+.btn:hover { border-color:#ff9900; }
+.btn:disabled { opacity:.4; cursor:default; }
+.btn.active, .chip.active { background:#ff9900; color:#000; border-color:#ff9900; font-weight:600; }
+.pill { background:#262626; border:1px solid #333; border-radius:999px; padding:5px 12px; font-size:.78rem; }
+.hidden { display:none !important; }
+.bar { position:absolute; left:0; right:0; bottom:0; height:4px; background:#2a2a2a; }
+#progressBar { height:100%; width:0; background:#ff9900; transition:width .3s; }
+main { max-width:860px; margin:0 auto; padding:20px 16px 60px; }
+.panel, .card { background:#1a1a1a; border:1px solid #2a2a2a; border-radius:12px; padding:18px; margin-bottom:16px; }
+.card.unans { border-color:rgba(255,153,0,.45); }
+h2 { font-size:1rem; margin-bottom:10px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.chip { background:#262626; color:#fff; border:1px solid #333; border-radius:999px; padding:7px 14px; font-size:.8rem; cursor:pointer; }
+.chip:hover { border-color:#ff9900; }
+.muted { color:#a0a0a0; font-size:.85rem; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.launcher-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.launcher-btn { background:#262626; color:#fff; border:1px solid #333; border-radius:10px; padding:16px; font-size:.95rem; cursor:pointer; }
+.launcher-btn:hover { border-color:#ff9900; }
+.launcher-btn.accent { border-color:#ff9900; color:#ff9900; }
+.meta-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.tag { background:#262626; border:1px solid #333; border-radius:6px; padding:2px 8px; font-size:.72rem; color:#a0a0a0; }
+.tag.qnum { background:#ff9900; color:#000; border-color:#ff9900; font-weight:700; }
+.tag.star { color:#ff9900; border-color:#ff9900; }
+.tag.un { color:#ff9900; border-color:rgba(255,153,0,.6); font-weight:700; }
+.stem { font-size:1.02rem; margin-bottom:14px; }
+.opt { display:block; width:100%; text-align:left; background:#262626; color:#fff; border:1px solid #333; border-radius:8px; padding:11px 14px; margin-bottom:8px; font-size:.92rem; cursor:pointer; }
+.opt:hover:not(:disabled) { border-color:#ff9900; }
+.opt:disabled { cursor:default; color:#fff; }
+.opt.right { background:#14532d; border-color:#22c55e; }
+.opt.wrong { background:#7f1d1d; border-color:#ef4444; }
+.opt.dim { opacity:.45; }
+.expl { margin-top:14px; border-top:1px solid #2a2a2a; padding-top:12px; }
+.banner { font-weight:700; font-size:1.05rem; margin-bottom:8px; }
+.banner.ok { color:#22c55e; } .banner.bad { color:#ef4444; }
+.why { font-size:.85rem; color:#d0d0d0; margin-bottom:6px; }
+.nav { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+.btn.primary { background:#ff9900; color:#000; border-color:#ff9900; font-weight:600; }
+.popup { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.popup img { max-width:70vw; max-height:70vh; border-radius:12px; }
+.score-big { font-size:2.4rem; font-weight:800; color:#ff9900; }
+</style>
 </head>
 <body>
+<header>
+  <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+  <div class="titles"><h1>Microbiology – Helminths</h1><p>Week 7 • Flatworms &amp; Roundworms</p></div>
+  <span class="pill hidden" id="scorePill"></span>
+  <span class="pill hidden" id="progPill"></span>
+  <button class="btn hidden" id="unansweredBtn" onclick="toggleUnanswered()"></button>
+  <button class="btn hidden" id="modeBtn" onclick="toggleMode()"></button>
+  <button class="btn" id="stfuBtn" onclick="toggleStfu()"></button>
+  <button class="btn hidden" id="menuBtn" onclick="goMenu()">Back to Menu</button>
+  <div class="bar"><div id="progressBar"></div></div>
+</header>
+<main id="app"></main>
 
-  <audio id="wrongAudio" src="Wrong-answer.m4a" preload="auto"></audio>
-  <div id="wrongPopup">
-    <img src="Erijah.png" onerror="this.onerror=null;this.src='wrong-answer.png';" alt="Wrong Answer" />
-  </div>
+<script>
+const SUBJECTS = [
+  { title: "General Helminth Characteristics", week: "Wk 7" },
+  { title: "Cestodes (Tapeworms)", week: "Wk 7" },
+  { title: "Trematodes (Flukes)", week: "Wk 7" },
+  { title: "Roundworms: Larval Route", week: "Wk 7" },
+  { title: "Roundworms: Egg Route", week: "Wk 7" }
+];
+const R = {
+  gen:"Wk 7 • General Characteristics slide", fw:"Wk 7 • Flatworms slide", ce:"Wk 7 • Cestodes slides",
+  tw:"Wk 7 • Common Tapeworms slides", fl:"Wk 7 • Hermaphroditic Flukes slide", hf:"Wk 7 • Hermaphroditic Fluke Diseases slide",
+  sf:"Wk 7 • Sexual Flukes slide", sc:"Wk 7 • Schistosomiasis slide", rw:"Wk 7 • Roundworms slide",
+  on:"Wk 7 • Onchocerca volvulus slide", lo:"Wk 7 • Loiasis slide", fi:"Wk 7 • Filariasis slide", tr:"Wk 7 • Trichinosis slides",
+  pw:"Wk 7 • Enterobius vermicularis slide", as:"Wk 7 • Ascariasis slide", wh:"Wk 7 • Trichuriasis slide", hk:"Wk 7 • Hookworm slides",
+  T:"Lecture Transcript"
+};
+let _id = 2000;
+// First option listed = correct answer (options are shuffled at every launch). Rationales end with the source tag automatically.
+function Q(s, d, p, r, stem, o) {
+  return { id:_id++, subjectIndex:s, week:"Wk 7", slideRef:r, difficulty:d, priority:p, stem:stem,
+    options:o.map((x,i)=>({ text:x[0], correct:i===0, why:x[1]+" ["+r+"]" })) };
+}
+const questionBank = [
+// ---------- 0: General ----------
+Q(0,"easy",true,R.fw+"; Practice Quiz 2 Q31","What is true about platyhelminths?",[
+ ["Thin and bilaterally symmetric with a segmented body plan","Flatworms are thin, bilaterally symmetric, segmented, and the simplest form of animal."],
+ ["Elongated cylindrical non segmented body plan","This describes roundworms (nematodes), not flatworms."],
+ ["They can change shape","Shape change is not a defining flatworm feature; identification uses fixed body plan and structures."],
+ ["Has true digestive system","Flatworms have only a branched gut with pharyngeal openings and no anus; roundworms have the true digestive system."]]),
+Q(0,"easy",true,R.fw+"; Practice Quiz 2 Q44","Which of the following is not a flatworm?",[
+ ["Nematode","Nematodes are the roundworms (Aschelminthes), not Platyhelminthes."],
+ ["Trematode","Trematodes (flukes) are flatworms."],
+ ["Cestode","Cestodes (tapeworms) are flatworms."],
+ ["none of the above","Incorrect: nematodes are not flatworms, so one listed option is correct."]]),
+Q(0,"easy",true,R.gen+"; Practice Quiz 2 Q37","What is the most accurate name for a host that experiences NO parasitic development but is an essential link in the completion of the cycle?",[
+ ["Transport host","A transport host is an intermediate host with no parasitic development that is still essential to the cycle."],
+ ["Accidental host","Not the term used for an essential link in the life cycle."],
+ ["Intermediate host","An intermediate (secondary) host is where larval development occurs."],
+ ["Definitive host","The definitive (final) host is where adulthood and mating occur."]]),
+Q(0,"easy",true,R.gen+"; Practice Quiz 2 Q45","What is the most accurate description of the host in which adulthood and mating occurs?",[
+ ["Definitive host","The definitive host, AKA final host, is where adulthood and mating occur (humans for the conditions covered)."],
+ ["Transport host","A transport host has no parasitic development."],
+ ["Intermediate host","The intermediate (secondary) host is where larval development occurs."],
+ ["Accidental host","Not the term for the host supporting adulthood and mating."]]),
+Q(0,"medium",true,R.gen,"The _______ host supports larval development of the parasite, whereas a transport host supports none.",[
+ ["Intermediate","The intermediate host, AKA secondary host, is where larval development occurs."],
+ ["Definitive","The definitive host supports adulthood and mating."],
+ ["Final","Final is another name for the definitive host."],
+ ["Primary","Primary refers to where the worm is found in the environment, not a developmental host."]]),
+Q(0,"easy",true,R.fw+"; "+R.rw,"Which term is another name for the roundworms (Aschelminthes)?",[
+ ["Nematodes","Roundworms are also called nematodes."],
+ ["Cestodes","Cestodes are the tapeworms."],
+ ["Trematodes","Trematodes are the flukes."],
+ ["Platyhelminths","Platyhelminths are the flatworms."]]),
+Q(0,"medium",true,R.rw,"Which feature is characteristic of roundworms?",[
+ ["Unsegmented cylindrical body protected by a tough cuticle","Roundworms are cylindrical, non-segmented, cuticle-covered, with a complete digestive system."],
+ ["Leaf-like flattened body with a branched blind gut","This describes trematodes (flukes)."],
+ ["Ribbon-like body composed of proglottids","This describes cestodes (tapeworms)."],
+ ["Single pharyngeal opening that also expels waste","Flatworms lack an anus and use pharyngeal openings; roundworms have a complete tract."]]),
+// ---------- 1: Cestodes ----------
+Q(1,"easy",true,R.ce+"; Practice Quiz 2 Q41","Which of the following is a ribbon-like segmented worm that is primarily an intestinal parasite acquired by fecal-oral route?",[
+ ["Cestodes","Cestodes are ribbon-like segmented tapeworms acquired fecal-oral."],
+ ["Trematodes","Trematodes are leaf-like flukes."],
+ ["Nematodes","Nematodes are cylindrical, non-segmented roundworms."],
+ ["none of the above","Incorrect: cestodes fit the description, so one listed option is correct."]]),
+Q(1,"easy",true,R.ce+"; Practice Quiz 2 Q36","Which of the following is the nominal head of a tapeworm that contains suckers and pharyngeal slits?",[
+ ["Scolex","The scolex is the nominal head with suckers and pharyngeal slits that anchor and absorb nutrients."],
+ ["Cysticerci","Cysticerci are cysts formed in skeletal tissue."],
+ ["Mature proglottids","Mature proglottids are thick segments containing complete male and female organs."],
+ ["Rostellum","The rostellum is the sucker and crown of hooks at the very top, above the scolex."]]),
+Q(1,"medium",true,R.ce,"The sucker with a crown of hooks at the very top of a tapeworm's head is the _______.",[
+ ["Rostellum","The rostellum is the sucker plus crown of hooks."],
+ ["Scolex","The scolex is the nominal head just below, bearing suckers and pharyngeal slits."],
+ ["Proglottid","Proglottids are the body segments."],
+ ["Strobila","The strobila is the entire tapeworm body."]]),
+Q(1,"medium",false,R.ce+"; "+R.T,"The entire segmented body of a tapeworm, from scolex through egg proglottids, is called the _______.",[
+ ["Strobila","The whole tapeworm body structure is the strobila."],
+ ["Rostellum","Only the crown of hooks and sucker at the top."],
+ ["Cysticercus","A cyst formed in skeletal tissue."],
+ ["Cercaria","The final larval stage of flukes."]]),
+Q(1,"medium",true,R.ce+"; "+R.T,"Which tapeworm segment contains a complete set of both male and female reproductive organs?",[
+ ["Mature proglottid","Mature proglottids are thick and hold a full male and female set."],
+ ["Immature proglottid","Immature segments near the head are not yet fully developed."],
+ ["Egg proglottid","Egg proglottids are broken-off segments left behind, filled with eggs."],
+ ["Scolex","The scolex is the anchoring head, not a reproductive segment."]]),
+Q(1,"easy",true,R.tw+"; Practice Quiz 2 Q42","Which of the following tapeworms is the most common globally and can be passed human to human?",[
+ ["Hymenolepis nana","The dwarf tapeworm is most common globally and spreads human to human, especially with poor sanitation."],
+ ["Taenia solium","The pork tapeworm is acquired from undercooked pork."],
+ ["Diphyllobothrium latum","The fish tapeworm is acquired from undercooked fish."],
+ ["Taenia saginata","The beef tapeworm is acquired from undercooked beef."]]),
+Q(1,"easy",true,R.tw+"; Practice Quiz 2 Q33","You can get a hydatid cyst in the liver or other tissues from which of the following worms?",[
+ ["Echinococcosis granulosus","Dogs are definitive hosts; humans can develop fluid-filled hydatid cysts, most infections being asymptomatic."],
+ ["Hymenolepis nana","The dwarf tapeworm causes hymenolepiasis, not hydatid disease."],
+ ["Taenia saginata","The beef tapeworm is acquired from raw or undercooked beef."],
+ ["Taenia solium","The pork tapeworm forms cysticerci in skeletal tissue, not hydatid cysts."]]),
+Q(1,"medium",true,R.tw+"; "+R.T,"Cysticercosis, with larval cysts in skeletal tissue, is caused by which tapeworm?",[
+ ["Taenia solium","The pork tapeworm forms cysticerci in tissue, causing redness, swelling, and pain."],
+ ["Taenia saginata","The beef tapeworm is acquired from undercooked beef."],
+ ["Diphyllobothrium latum","The fish tapeworm is acquired from undercooked fish."],
+ ["Hymenolepis nana","The dwarf tapeworm spreads human to human."]]),
+Q(1,"medium",true,R.tw,"Which tapeworm is acquired by eating undercooked or raw beef?",[
+ ["Taenia saginata","T. saginata is the beef tapeworm."],
+ ["Taenia solium","T. solium is the pork tapeworm."],
+ ["Diphyllobothrium latum","D. latum is the fish tapeworm."],
+ ["Echinococcus granulosus","E. granulosus uses dogs as definitive hosts and causes hydatid disease."]]),
+Q(1,"medium",true,R.tw+"; "+R.T,"Which condition is caused by Diphyllobothrium latum, the fish tapeworm?",[
+ ["Diphyllobothriasis","Add -IS to the worm's name: Diphyllobothrium gives diphyllobothriasis."],
+ ["Taeniasis","Caused by Taenia species."],
+ ["Hymenolepiasis","Caused by Hymenolepis nana."],
+ ["Echinococcosis","Caused by Echinococcus granulosus."]]),
+Q(1,"hard",false,R.ce+"; "+R.T,"A patient takes an unregulated supplement meant to cause a tapeworm infection for weight loss and develops muscle wasting and intestinal irritation. Which mechanism best explains both findings?",[
+ ["Nonselective nutrient sequestration plus toxic waste excretion","Tapeworms take all nutrients, including muscle-building ones, and excrete wastes that irritate and erode tissue."],
+ ["Selective absorption of dietary fat only","Nutrient theft is not selective for fat."],
+ ["Larval encystment within skeletal muscle","This is cysticercosis, not the weight-loss mechanism of an adult worm."],
+ ["Immediate mechanical blockage by a small worm","Blockage occurs only when infections become massive."]]),
+// ---------- 2: Trematodes ----------
+Q(2,"easy",true,R.fw,"Trematodes are best described as which type of worm?",[
+ ["Small, flat, leaf-like worms","Trematodes (flukes) look like small leaves."],
+ ["Long, ribbon-like segmented worms","Describes cestodes."],
+ ["Elongated cylindrical unsegmented worms","Describes nematodes."],
+ ["Thin whip-shaped intestinal worms","Describes whipworm, a nematode."]]),
+Q(2,"easy",true,R.sf+"; Practice Quiz 2 Q38","Which of the following small flat leaf-like worms uses only snails as the intermediate host and humans as the definitive host?",[
+ ["Schistosomes","Sexual flukes have only one intermediate host, the snail."],
+ ["Hermaphroditic flukes","These use two intermediate hosts: snail, then fish or another snail."],
+ ["Cestodes","Tapeworms are ribbon-like, not leaf-like flukes."],
+ ["Nematodes","Roundworms are cylindrical, not flat leaf-like worms."]]),
+Q(2,"medium",true,R.fl+"; "+R.T,"Which sequence of intermediate hosts is typical for hermaphroditic flukes?",[
+ ["Snail, then fish","Larvae develop in a snail, then cercariae encyst in fish, which humans eat raw."],
+ ["Fish, then snail","The order is reversed; the snail comes first."],
+ ["Snail only","Only schistosomes use just the snail."],
+ ["Snail, then dog","Dogs are not part of the hermaphroditic fluke cycle."]]),
+Q(2,"medium",false,R.fl,"The first larval stage that develops inside a fluke egg is the _______.",[
+ ["Miracidium","Miracidium develops in the egg and then infects a snail."],
+ ["Cercaria","The cercaria is the final larval stage."],
+ ["Redia","A snail stage after the sporocyst."],
+ ["Sporocyst","A snail developmental form after the miracidium."]]),
+Q(2,"medium",false,R.fl,"The cercaria seeks a secondary host and forms the _______, which humans ingest in undercooked or raw fish.",[
+ ["Metacercaria","Metacercaria is the encysted form in the secondary host."],
+ ["Miracidium","The first larval stage inside the egg."],
+ ["Sporocyst","A snail stage that precedes the cercaria."],
+ ["Redia","A snail stage that precedes the cercaria."]]),
+Q(2,"medium",true,R.hf,"Which fluke condition affects the lungs and can move to the brain?",[
+ ["Paragonimiasis","The lung fluke causes abdominal pain, diarrhea, fever, and can reach the brain."],
+ ["Clonorchiasis","The oriental liver fluke dwells in the bile duct."],
+ ["Schistosomiasis","Blood flukes live in abdominal veins."],
+ ["Diphyllobothriasis","A tapeworm infection of the intestine, not a fluke."]]),
+Q(2,"hard",true,R.hf+"; "+R.T,"A patient who regularly eats raw freshwater fish has abdominal pain and jaundice; the adult worm dwells in the bile duct. Which condition is most likely?",[
+ ["Clonorchiasis","Oriental liver fluke; bile duct dweller, often asymptomatic, with abdominal pain and jaundice."],
+ ["Paragonimiasis","The lung fluke causes pulmonary symptoms and may reach the brain."],
+ ["Schistosomiasis","Blood flukes occupy mesenteric venules or the bladder venous plexus."],
+ ["Diphyllobothriasis","The fish tapeworm lives in the intestine, not the bile duct."]]),
+Q(2,"medium",true,R.sf+"; "+R.T,"The female schistosome lives in a groove along the male called the _______.",[
+ ["Schist","The schist groove is why they are called schistosomes."],
+ ["Scolex","The tapeworm head."],
+ ["Rostellum","The crown of hooks on a tapeworm."],
+ ["Cercaria","A larval stage."]]),
+Q(2,"medium",true,R.sc,"Symptoms of schistosomiasis result primarily from which of the following?",[
+ ["The body's reaction to the worms' eggs","Symptoms are due to the reaction to eggs, not the adult worms."],
+ ["Mechanical blockage by adult worms in the gut","Typical of massive tapeworm or Ascaris burdens."],
+ ["Encystment of larvae in skeletal muscle","Describes trichinosis."],
+ ["Toxins secreted by the female worm","Not the mechanism taught."]]),
+Q(2,"medium",true,R.sf+"; "+R.T,"How do schistosomes typically enter the human host?",[
+ ["Direct penetration of skin in contaminated water","Contact with contaminated water and burrowing through skin."],
+ ["Ingestion of undercooked or raw fish","Route of hermaphroditic flukes."],
+ ["Bite of an infected mosquito","Route of Wuchereria bancrofti."],
+ ["Ingestion of undercooked pork","Route of Taenia solium and Trichinella."]]),
+Q(2,"hard",true,R.sc+"; "+R.T,"A man wading in contaminated freshwater develops an itchy leg rash, then fever, cough, and abdominal pain; years later he has hematuria and bladder cancer. Which parasite group is responsible?",[
+ ["Schistosomes","Skin penetration, venous plexus of the bladder, and long-term bladder cancer."],
+ ["Hermaphroditic flukes","Acquired through raw fish, not skin penetration."],
+ ["Cestodes","Acquired fecal-oral and live in the intestine."],
+ ["Hookworms","Skin entry too, but cause anemia, not bladder cancer."]]),
+// ---------- 3: Larval route ----------
+Q(3,"easy",true,R.on+"; Practice Quiz 2 Q32","Which of the following do you get from black flies?",[
+ ["Onchocera volvulus","Black flies transmit it near rivers; it causes river blindness."],
+ ["Loiasis","Transmitted by dipteran flies."],
+ ["Filariasis","Transmitted by mosquitoes."],
+ ["Trichinosis","Acquired by eating infected meat."]]),
+Q(3,"easy",true,R.lo+"; Practice Quiz 2 Q34","Which of the following can give you Loiasis?",[
+ ["Dipteran fly","Loa loa is spread by bites of dipteran flies."],
+ ["Black fly","Black flies transmit Onchocerca volvulus."],
+ ["Anopheles mosquito","Mosquito transmission is filariasis, and malaria."],
+ ["Tsetse fly","Transmits protozoan African sleeping sickness."]]),
+Q(3,"easy",true,R.tr+"; Practice Quiz 2 Q43","Which of the following is a larval route nematode infection that humans are essentially dead-end hosts due to the larvae forming cysts in the skeletal muscle?",[
+ ["Trichinosis","Humans are dead-end hosts; larvae encyst in muscle."],
+ ["Trichuriasis","Egg route whipworm infection."],
+ ["Ascariasis","Egg route; larvae pass through lungs."],
+ ["Filariasis","Mosquito-borne larvae in lymphatics."]]),
+Q(3,"medium",true,R.rw+"; Practice Quiz 2 Q40","All of these are roundworm diseases of the larval route except:",[
+ ["Trichuris trichura","Whipworm is acquired via the egg route."],
+ ["Wuchereria bancrofti","Larval route (mosquito)."],
+ ["Onchocerca volvulus","Larval route (black fly)."],
+ ["Trichinella spiralis","Larval route (infected meat)."]]),
+Q(3,"medium",true,R.on+"; "+R.T,"River blindness involves invasion of which ocular structures?",[
+ ["Cornea, retina, and optic nerve","Onchocerca volvulus invades these eye structures."],
+ ["Lens, vitreous, and sclera","Not the structures described."],
+ ["Conjunctiva only","Loa loa is seen beneath the conjunctiva."],
+ ["Lacrimal gland and eyelid","Not the structures described."]]),
+Q(3,"medium",true,R.lo+"; "+R.T,"Transient, itchy, marble-sized calabar swellings are characteristic of infection with which worm?",[
+ ["Loa loa","Calabar swellings at penetration sites; heat-sensitive worm seen beneath the skin or conjunctiva."],
+ ["Onchocerca volvulus","Causes persistent rashes and nodules and river blindness."],
+ ["Wuchereria bancrofti","Causes lymphatic blockage and elephantiasis."],
+ ["Trichinella spiralis","Causes muscle pain and eosinophilia."]]),
+Q(3,"medium",true,R.fi,"Wuchereria bancrofti is transmitted to humans by the _______.",[
+ ["Mosquito bite","Larvae deposited by a mosquito enter lymphatics."],
+ ["Black fly bite","Transmits Onchocerca volvulus."],
+ ["Dipteran fly bite","Transmits Loa loa."],
+ ["Ingestion of undercooked meat","Route of Trichinella."]]),
+Q(3,"medium",true,R.fi,"Elephantiasis occurs when filarial worms block which structures?",[
+ ["Main lymphatic channels","Lymph accumulates in the extremities."],
+ ["Mesenteric venules","Where schistosomes reside."],
+ ["Bile ducts","Where Clonorchis dwells."],
+ ["Pulmonary capillaries","Not the site of filarial blockage."]]),
+Q(3,"medium",true,R.tr,"The second phase of trichinosis, with intense muscle and joint pain and eosinophilia, results from which event?",[
+ ["Mass larval migration with entry into muscle","The second phase follows larval migration and muscle entry."],
+ ["Adult worms attaching to intestinal villi","Describes hookworm."],
+ ["Larval penetration of bare skin","Describes hookworm and schistosomes."],
+ ["Obstruction of the main lymphatic channels","Describes filariasis."]]),
+Q(3,"hard",true,R.tr+"; "+R.T,"A hunter who ate undercooked wild boar develops diarrhea, then intense muscle and joint pain, shortness of breath, and eosinophilia. Which organism is responsible?",[
+ ["Trichinella spiralis","Intestinal symptoms followed by larval migration into muscle; heart or brain involvement is life-threatening."],
+ ["Taenia solium","Pork tapeworm forms cysticerci in tissue after intestinal infection but not this pattern."],
+ ["Echinococcus granulosus","Dog tapeworm forming hydatid cysts."],
+ ["Ascaris lumbricoides","Egg route, lung passage; not acquired from meat."]]),
+// ---------- 4: Egg route ----------
+Q(4,"easy",true,R.pw+"; Practice Quiz 2 Q39","Which of the following is the most common nematode infection in the US in children?",[
+ ["Pin worm","Enterobius vermicularis, the most common worm disease of children in temperate zones."],
+ ["Hookworm","Tropical and subtropical; spread through skin penetration."],
+ ["Whipworm","Tropical and subtropical soil contamination."],
+ ["Trichinosis","Acquired from undercooked meat, uncommon."]]),
+Q(4,"easy",true,R.hk+"; Practice Quiz 2 Q35","Which of the following nematode infections is named due to the adult's oral cutting plates by which it anchors to the intestinal villi after it enters via the egg route?",[
+ ["Hookworm","Hook refers to oral cutting plates and curved anterior end anchoring to villi."],
+ ["Pin worm","Lives in the large intestine; does not anchor with cutting plates."],
+ ["Loa Loa","A larval route eye worm."],
+ ["Whipworm","Named for its buggy-whip shape."]]),
+Q(4,"medium",true,R.pw+"; "+R.T,"Which simple test best detects Enterobius vermicularis infection?",[
+ ["Transparent adhesive tape pressed to perianal skin, then microscopy","Tape test collects eggs and worms for microscopic evaluation."],
+ ["Blood smear examined for circulating larvae","Not a pinworm test."],
+ ["Muscle biopsy examined for encysted larvae","Used for trichinosis, not pinworm."],
+ ["Bile duct aspirate examined for fluke eggs","Used for liver fluke, not pinworm."]]),
+Q(4,"medium",true,R.as,"After hatching in the intestine, Ascaris larvae travel to the lungs, ascend the respiratory tree, and are _______ to mature in the small intestine.",[
+ ["Swallowed","Larvae reach the glottis and are swallowed back to the small intestine."],
+ ["Coughed out permanently","Worms are swallowed and return, not expelled."],
+ ["Excreted in urine","Not part of the cycle."],
+ ["Absorbed into muscle","Describes Trichinella, not Ascaris."]]),
+Q(4,"hard",true,R.as+"; "+R.T,"Under general anesthesia, a child from a warm, moist tropical region expels large worms through the mouth and nose. Which organism is most likely?",[
+ ["Ascaris lumbricoides","Giant roundworm; mass exit from openings occurs under anesthesia."],
+ ["Enterobius vermicularis","Tiny pinworm laying eggs perianally."],
+ ["Trichuris trichura","Whipworm burrows into mucosa."],
+ ["Wuchereria bancrofti","Lives in lymphatics, not the gut."]]),
+Q(4,"medium",true,R.wh,"Heavy whipworm infestation can lead to which complication?",[
+ ["Rectal prolapse","Burrowing worms can cause dysentery and rectal prolapse in children."],
+ ["Iron-deficiency anemia","Chronic hookworm blood loss."],
+ ["Calabar swellings","Loa loa."],
+ ["Hydatid cysts","Echinococcus granulosus."]]),
+Q(4,"medium",true,R.hk+"; "+R.T,"Penetration of hookworm larvae through bare feet causes a localized dermatitis called _______.",[
+ ["Ground itch","Larvae enter through skin between toes and hair follicles."],
+ ["Creeping eruption","Caused by cat or dog hookworm larvae."],
+ ["Calabar swelling","Loa loa lesion."],
+ ["Elephantiasis","Filarial lymphatic obstruction."]]),
+Q(4,"hard",true,R.hk+"; "+R.T,"A barefoot child in the tropics has an itchy rash between the toes, then a pneumonia-like cough, then pallor and fatigue from chronic blood loss. Which organism is responsible?",[
+ ["Necator americanus","Hookworm penetrates skin, passes through lungs, and causes iron-deficiency anemia."],
+ ["Ascaris lumbricoides","Egg route with lung passage but not skin entry or anemia."],
+ ["Trichuris trichura","Burrows into colonic mucosa and does not enter through skin."],
+ ["Enterobius vermicularis","Perianal itching, not skin or lung passage."]])
+];
+questionBank.forEach(q => { if (q.options.length !== 4) console.warn("Bad option count", q.id); });
 
-  <!-- Sticky Header -->
-  <header class="sticky-header">
-    <div class="header-inner">
-      <div class="header-left">
-        <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
-        <div>
-          <div class="header-title">Microbiology: <span>Helminths</span></div>
-          <div class="header-subtitle">Week 7 Practice Quiz</div>
-        </div>
-      </div>
-      <div class="header-right">
-        <div class="pill" id="scorePill">Score: 0 / 0 (0%)</div>
-        <div class="pill" id="progressPill">Menu</div>
-        <button type="button" class="btn hidden" id="unansweredBtn">Unanswered Only (0)</button>
-        <button type="button" class="btn" id="modeBtn">View: All at Once</button>
-        <button type="button" class="btn" id="stfuBtn">STFU Erijah</button>
-        <button type="button" class="btn" id="menuBtn">Back to Menu</button>
-      </div>
-    </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressBar"></div>
-    </div>
-  </header>
+// ---------- State ----------
+const $ = id => document.getElementById(id);
+const L = ["A","B","C","D"];
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+let viewMode = lsGet("quizViewMode", "single") === "all" ? "all" : "single";
+let stfu = lsGet("stfuErijah", "0") === "1";
+let hist = {}; try { hist = JSON.parse(lsGet("quiz_missed_history", "{}")) || {}; } catch(e) { hist = {}; }
+let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+let highYieldOnly = false, prioritizeMissed = false, unansweredOnly = false;
+let quizQuestions = [], answers = {}, idx = 0, score = 0, inQuiz = false, inSummary = false;
 
-  <main class="container">
-    <section id="homeScreen" class="dashboard-card"></section>
-    <section id="quizContainer" class="hidden"></section>
-    <section id="summaryCard" class="summary-card hidden"></section>
-  </main>
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function fy(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const answeredCount = () => Object.keys(answers).length;
+const cnt = fn => questionBank.filter(q => fn(q) && (!highYieldOnly || q.priority)).length;
+const poolFor = () => questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority));
+const missedCount = () => Object.keys(hist).filter(id => questionBank.some(q => String(q.id) === id)).length;
 
-  <script>
-    const SUBJECTS = [
-      { title: "Helminth General & Hosts", week: "Wk 7" },
-      { title: "Cestodes", week: "Wk 7" },
-      { title: "Trematodes", week: "Wk 7" },
-      { title: "Nematodes: Larval Route", week: "Wk 7" },
-      { title: "Nematodes: Egg Route", week: "Wk 7" }
-    ];
+// ---------- Header ----------
+function updateHeader() {
+  const n = quizQuestions.length, a = answeredCount();
+  const show = inQuiz;
+  $("scorePill").classList.toggle("hidden", !show);
+  $("progPill").classList.toggle("hidden", !show || inSummary);
+  $("menuBtn").classList.toggle("hidden", !show);
+  $("modeBtn").classList.toggle("hidden", !show || inSummary);
+  $("unansweredBtn").classList.toggle("hidden", !(show && !inSummary && viewMode === "all"));
+  if (show) {
+    $("scorePill").textContent = "Score: " + score + " / " + a + " (" + (a ? Math.round(score / a * 100) : 0) + "%)";
+    $("progPill").textContent = viewMode === "single" ? "Q " + (idx + 1) + " of " + n : "Answered " + a + " of " + n;
+    $("progressBar").style.width = (n ? a / n * 100 : 0) + "%";
+    $("modeBtn").textContent = "View: " + (viewMode === "single" ? "One by One" : "All at Once");
+    $("unansweredBtn").textContent = "Unanswered Only (" + (n - a) + ")";
+    $("unansweredBtn").classList.toggle("active", unansweredOnly);
+  } else { $("progressBar").style.width = "0"; }
+  $("stfuBtn").textContent = stfu ? "Bring Back Erijah" : "STFU Erijah";
+}
+function toggleStfu() { stfu = !stfu; lsSet("stfuErijah", stfu ? "1" : "0"); updateHeader(); }
+function goMenu() { inQuiz = false; inSummary = false; unansweredOnly = false; renderHome(); }
 
-    const mk = (id, subjectIndex, difficulty, priority, slideRef, stem, texts, whys) => ({
-      id,
-      subjectIndex,
-      week: "Wk 7",
-      slideRef,
-      difficulty,
-      priority,
-      stem,
-      options: texts.map((text, i) => ({
-        text,
-        correct: i === 0,
-        why: `${whys[i]} [${slideRef}]`
-      }))
+// ---------- Home ----------
+function renderHome() {
+  inQuiz = false; inSummary = false; unansweredOnly = false;
+  const weeks = [...new Set(SUBJECTS.map(s => s.week))];
+  const total = poolFor().length, totalAll = cnt(() => true);
+  let h = '<div class="panel"><h2>Filter by Week</h2><div class="chips">';
+  weeks.forEach(wk => {
+    const idxs = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i >= 0);
+    const on = idxs.every(i => selectedSubjects.has(i));
+    h += '<button class="chip' + (on ? " active" : "") + '" onclick="toggleWeekFilter(\'' + wk + '\')">' + wk + " Only (" + cnt(q => q.week === wk) + ")</button>";
+  });
+  h += '</div><h2>Modules</h2><div class="chips">';
+  h += '<button class="chip' + (selectedSubjects.size === SUBJECTS.length ? " active" : "") + '" onclick="selectAll()">All Topics (' + totalAll + ')</button>';
+  SUBJECTS.forEach((s, i) => {
+    h += '<button class="chip' + (selectedSubjects.has(i) ? " active" : "") + '" onclick="toggleSubject(' + i + ')">[' + s.week + "] " + esc(s.title) + " (" + cnt(q => q.subjectIndex === i) + ")</button>";
+  });
+  h += '<button class="chip" onclick="selectAll()">Select All</button><button class="chip" onclick="clearAll()">Clear</button></div>';
+  h += '<h2>Display Mode</h2><div class="chips"><button class="chip' + (viewMode === "single" ? " active" : "") + '" onclick="setMode(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode === "all" ? " active" : "") + '" onclick="setMode(\'all\')">All at Once (Continuous List)</button></div>';
+  h += '<p class="muted" style="margin-bottom:12px">Active Pool: ' + total + " " + (highYieldOnly ? "high-yield questions" : "questions") + " across " + selectedSubjects.size + " modules selected.</p>";
+  h += '<div class="row"><button class="chip' + (highYieldOnly ? " active" : "") + '" onclick="toggleHighYield()">★ High Yield Only</button>';
+  h += '<button class="chip' + (prioritizeMissed ? " active" : "") + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedCount() + ')</button>';
+  h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div></div>';
+  h += '<div class="launcher-grid">';
+  [["Quickie",15],["Foreplay",25],["Play",35],["Marathon",50],["Sweat",100]].forEach(p => {
+    h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + " (" + p[1] + ")</button>";
+  });
+  h += '<button class="launcher-btn accent" onclick="launchQuiz(' + total + ')">Chafing (All ' + total + ")</button></div>";
+  $("app").innerHTML = h;
+  window.scrollTo(0, 0);
+  updateHeader();
+}
+function toggleWeekFilter(wk) {
+  const idxs = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i >= 0);
+  const all = idxs.every(i => selectedSubjects.has(i));
+  idxs.forEach(i => all ? selectedSubjects.delete(i) : selectedSubjects.add(i));
+  renderHome();
+}
+function toggleSubject(i) { selectedSubjects.has(i) ? selectedSubjects.delete(i) : selectedSubjects.add(i); renderHome(); }
+function selectAll() { selectedSubjects = new Set(SUBJECTS.map((_, i) => i)); renderHome(); }
+function clearAll() { selectedSubjects = new Set(); renderHome(); }
+function setMode(m) { viewMode = m; lsSet("quizViewMode", m); renderHome(); }
+function toggleHighYield() { highYieldOnly = !highYieldOnly; renderHome(); }
+function togglePrioritizeMissed() { prioritizeMissed = !prioritizeMissed; renderHome(); }
+function clearMissedHistory() { hist = {}; try { localStorage.removeItem("quiz_missed_history"); } catch(e) {} renderHome(); }
+
+// ---------- Launch ----------
+function launchQuiz(arg) {
+  let pool;
+  if (Array.isArray(arg)) { pool = fy(arg.slice()); }
+  else {
+    pool = fy(poolFor());
+    if (prioritizeMissed) pool.sort((a, b) => (hist[b.id] ? 1 : 0) - (hist[a.id] ? 1 : 0));
+    pool = pool.slice(0, Math.min(arg, pool.length));
+  }
+  if (!pool.length) { alert("No questions in the active pool."); return; }
+  quizQuestions = pool.map(q => Object.assign({}, q, { options: fy(q.options.map(o => Object.assign({}, o))) }));
+  answers = {}; idx = 0; score = 0; inQuiz = true; inSummary = false; unansweredOnly = false;
+  renderQuiz();
+}
+
+// ---------- Quiz rendering ----------
+function cardHTML(i) {
+  const q = quizQuestions[i], a = answers[i], sub = SUBJECTS[q.subjectIndex], all = viewMode === "all";
+  let h = '<div class="card' + (all && !a ? " unans" : "") + '" id="card-' + i + '"' + (all && unansweredOnly && a ? ' style="display:none"' : "") + '>';
+  h += '<div class="meta-tags">' + (all ? '<span class="tag qnum">Q' + (i + 1) + "</span>" : "") +
+       '<span class="tag">' + sub.week + " · " + esc(sub.title) + '</span><span class="tag">' + q.difficulty + "</span>" +
+       (q.priority ? '<span class="tag star">★ High Yield</span>' : "") +
+       (all && !a ? '<span class="tag un">UNANSWERED</span>' : "") + "</div>";
+  h += '<div class="stem">' + esc(q.stem) + "</div>";
+  q.options.forEach((o, oi) => {
+    let c = "opt";
+    if (a) { if (o.correct) c += " right"; else if (a.sel === oi) c += " wrong"; else c += " dim"; }
+    h += '<button class="' + c + '" ' + (a ? "disabled" : 'onclick="answer(' + i + "," + oi + ')"') + "><b>" + L[oi] + ")</b> " + esc(o.text) + "</button>";
+  });
+  if (a) {
+    h += '<div class="expl"><div class="banner ' + (a.ok ? "ok" : "bad") + '">' + (a.ok ? "Correct!" : "Incorrect.") + "</div>";
+    q.options.forEach((o, oi) => {
+      h += '<div class="why"><b>' + L[oi] + ") " + (o.correct ? "[CORRECT]" : "[INCORRECT]") + "</b> " + esc(o.why) + "</div>";
     });
-
-    const L  = "Wk 7 • Helminths: Life Cycle/Reproduction";
-    const FL = "Wk 7 • Helminths: Flatworms";
-    const G  = "Wk 7 • Helminths: General Characteristics";
-    const CE = "Wk 7 • Helminths: Cestodes";
-    const CB = "Wk 7 • Helminths: Cestode Body Structure";
-    const TP = "Wk 7 • Helminths: Common Tapeworms";
-    const TM = "Wk 7 • Helminths: Trematodes and Hermaphroditic Flukes";
-    const SX = "Wk 7 • Helminths: Sexual Flukes (Schistosomes)";
-    const SC = "Wk 7 • Helminths: Schistosomiasis";
-    const RL = "Wk 7 • Helminths: Roundworms, Larval Route";
-    const TR = "Wk 7 • Helminths: Trichinosis";
-    const LO = "Wk 7 • Helminths: Loiasis";
-    const FI = "Wk 7 • Helminths: Filariasis";
-    const RE = "Wk 7 • Helminths: Roundworms, Egg Route";
-    const HK = "Wk 7 • Helminths: Hookworm";
-    const PN = "Wk 7 • Helminths: Enterobius vermicularis (Pin Worm)";
-
-    const questionBank = [
-      mk(7001, 0, "easy", true, L,
-        "The organism in which a worm reaches adulthood and mates is the _______ host.",
-        ["Definitive", "Intermediate", "Transport", "Reservoir"],
-        [
-          "The definitive (final) host harbors the sexually mature adult worm.",
-          "Intermediate hosts support larval development prior to the final host.",
-          "Transport hosts carry the parasite mechanically without biological development.",
-          "Reservoirs maintain an infectious agent in nature rather than defining sexual maturation."
-        ]
-      ),
-      mk(7002, 0, "medium", true, L,
-        "Which host supports active larval development before transmission to the final host?",
-        ["Intermediate host", "Transport host", "Definitive host", "Dead-end host"],
-        [
-          "Intermediate (secondary) hosts such as snails or fish are required for larval development.",
-          "Transport (paratenic) hosts harbor the parasite with zero developmental progression.",
-          "Definitive hosts harbor the adult, mating stage of the helminth.",
-          "Dead-end hosts halt onward transmission of the parasite life cycle."
-        ]
-      ),
-      mk(7003, 0, "medium", false, L,
-        "When encysted larvae in human skeletal muscle cannot continue the cycle, humans act as a:",
-        ["Dead-end host", "Primary vector", "Transport host", "Intermediate vector"],
-        [
-          "Because human skeletal muscle is not normally eaten by another host, transmission stops.",
-          "Primary vectors actively transmit infectious stages between hosts.",
-          "Transport hosts pass an unchanged parasite onward to a definitive host.",
-          "Vectors are transmitting arthropods rather than human tissue sites."
-        ]
-      ),
-      mk(7004, 0, "easy", true, FL,
-        "Which feature characterizes flatworms compared with roundworms?",
-        [
-          "Bilaterally symmetrical with no body cavity other than a gut",
-          "Cylindrical nonsegmented body with a complete digestive tract",
-          "Prokaryotic organization without a membrane-bound nucleus",
-          "Chitinous exoskeleton with jointed locomotor appendages"
-        ],
-        [
-          "Platyhelminthes (flatworms) lack a true coelom and complete digestive tract, relying on pharyngeal openings and simple diffusion.",
-          "A cylindrical, unsegmented body with a complete digestive tract characterizes nematodes (roundworms).",
-          "All parasitic helminths are multicellular eukaryotic animals.",
-          "Chitinous exoskeletons and jointed appendages are features of arthropods."
-        ]
-      ),
-      mk(7005, 0, "easy", false, G,
-        "Although some adult helminths are visible, definitive identification relies on:",
-        [
-          "Microscopic examination of eggs, larvae or segments",
-          "Gram staining of peripheral blood smears",
-          "Anaerobic blood agar culture",
-          "Serology for viral capsid antigens"
-        ],
-        [
-          "Microscopic evaluation distinguishes true helminth structures from sloughed intestinal lining.",
-          "Gram staining differentiates bacterial cell walls rather than multicellular worms.",
-          "Multicellular parasitic helminths are not diagnosed by bacterial agar culturing.",
-          "Capsid antigen serology applies to viruses rather than helminths."
-        ]
-      ),
-      mk(7039, 0, "easy", true, G,
-        "Roundworms (Aschelminthes) are also known as _______.",
-        ["Nematodes", "Cestodes", "Trematodes", "Platyhelminths"],
-        [
-          "Nematodes is the alternate taxonomic name for roundworms (Aschelminthes).",
-          "Cestodes are ribbon-like, segmented tapeworms.",
-          "Trematodes are small, leaf-like flukes.",
-          "Platyhelminths are the flatworms comprising cestodes and trematodes."
-        ]
-      ),
-      mk(7040, 0, "easy", true, L,
-        "The host that undergoes no parasitic development but is an essential link in the cycle is the _______ host.",
-        ["transport", "definitive", "final", "true intermediate"],
-        [
-          "No developmental progression occurs inside a transport (paratenic) host.",
-          "Adult maturation and sexual mating occur in the definitive host.",
-          "Final host is a synonym for the definitive host.",
-          "True intermediate hosts support active larval development."
-        ]
-      ),
-      mk(7041, 0, "medium", true, FL,
-        "Which of the following is not a flatworm?",
-        ["Nematode", "Trematode", "Cestode", "Schistosome"],
-        [
-          "Nematodes are cylindrical, nonsegmented roundworms (Aschelminthes).",
-          "Trematodes (flukes) are leaf-like flatworms in phylum Platyhelminthes.",
-          "Cestodes (tapeworms) are ribbon-like flatworms in phylum Platyhelminthes.",
-          "Schistosomes are sexual blood flukes belonging to the flatworms."
-        ]
-      ),
-      mk(7006, 1, "easy", true, CE,
-        "Which group is ribbon-like, segmented, and acquired by the fecal-oral route?",
-        ["Cestodes", "Trematodes", "Nematodes", "Apicomplexa"],
-        [
-          "Cestodes (tapeworms) are ribbon-like segmented flatworms causing nutrient sequestration and mechanical blockage.",
-          "Trematodes (flukes) are small, unsegmented leaf-like flatworms.",
-          "Nematodes are cylindrical, nonsegmented roundworms.",
-          "Apicomplexa (Sporozoa) are unicellular obligate intracellular protozoans."
-        ]
-      ),
-      mk(7007, 1, "medium", true, CB,
-        "Which structure is the crown bearing hooks atop the scolex?",
-        ["Rostellum", "Proglottid", "Strobila", "Cysticercus"],
-        [
-          "The rostellum sits atop the scolex and consists of a sucker ringed by attachment hooks.",
-          "Proglottids are the individual body segments extending distally from the neck.",
-          "The strobila refers to the entire segmented body chain of the tapeworm.",
-          "A cysticercus is a larval pseudocyst encysted within skeletal muscle tissue."
-        ]
-      ),
-      mk(7008, 1, "easy", true, CB,
-        "Which term describes the individual tapeworm body segments?",
-        ["Proglottids", "Scoleces", "Cercariae", "Amyloids"],
-        [
-          "Proglottids progress from narrow immature segments to wide mature and egg-filled gravid segments.",
-          "The scolex is the small anterior attachment head equipped with suckers.",
-          "Cercariae are free-swimming larval stages of trematodes (flukes).",
-          "Amyloids are misfolded protein aggregates seen in neurodegenerative disorders."
-        ]
-      ),
-      mk(7009, 1, "easy", true, TP,
-        "Which tapeworm is most common globally and spreads human to human?",
-        ["Hymenolepis nana", "Taenia saginata", "Diphyllobothrium latum", "Echinococcus granulosus"],
-        [
-          "Hymenolepis nana (dwarf tapeworm) causes hymenolepiasis and spreads directly human-to-human where sanitation is poor.",
-          "Taenia saginata (beef tapeworm) requires cattle as an intermediate host.",
-          "Diphyllobothrium latum (fish tapeworm) is acquired by ingesting raw freshwater fish.",
-          "Echinococcus granulosus (dog tapeworm) relies on canine definitive hosts and livestock intermediates."
-        ]
-      ),
-      mk(7010, 1, "medium", true, TP,
-        "Undercooked pork with Taenia solium can cause painful muscle pseudocysts, called:",
-        ["Cysticercosis", "Hydatid disease", "Elephantiasis", "Trichinosis"],
-        [
-          "Taenia solium (pork tapeworm) forms cysticerci in skeletal tissue, causing localized redness, swelling, and pain.",
-          "Hydatid disease is caused by Echinococcus granulosus forming fluid-filled cysts in the liver.",
-          "Elephantiasis results from lymphatic blockage by the roundworm Wuchereria bancrofti.",
-          "Trichinosis is caused by the larval-route roundworm Trichinella spiralis."
-        ]
-      ),
-      mk(7011, 1, "easy", true, TP,
-        "Which is the beef tapeworm?",
-        ["Taenia saginata", "Taenia solium", "Diphyllobothrium latum", "Hymenolepis nana"],
-        [
-          "Taenia saginata is the beef tapeworm acquired from raw or undercooked beef.",
-          "Taenia solium is the pork tapeworm responsible for taeniasis and cysticercosis.",
-          "Diphyllobothrium latum is the fish tapeworm acquired from raw fish.",
-          "Hymenolepis nana is the dwarf tapeworm transmitted human-to-human."
-        ]
-      ),
-      mk(7012, 1, "easy", true, TP,
-        "Mandatory freezing of fish sold raw in the US mainly prevents infection by:",
-        ["Diphyllobothrium latum", "Echinococcus granulosus", "Hymenolepis nana", "Taenia saginata"],
-        [
-          "Diphyllobothrium latum (fish tapeworm) causes diphyllobothriasis when unfrozen raw fish is eaten.",
-          "Echinococcus granulosus is the dog tapeworm associated with canines and hydatid liver cysts.",
-          "Hymenolepis nana spreads directly human-to-human via fecal-oral contamination.",
-          "Taenia saginata is acquired from undercooked beef rather than fish."
-        ]
-      ),
-      mk(7013, 1, "medium", true, TP,
-        "Large fluid-filled liver cysts from Echinococcus granulosus are called:",
-        ["Hydatid disease", "Cysticercosis", "Trichinosis", "Schistosomiasis"],
-        [
-          "Echinococcus granulosus (dog tapeworm) produces large fluid-filled hydatid cysts, most often in the liver.",
-          "Cysticercosis is caused by Taenia solium forming small pseudocysts in skeletal muscle.",
-          "Trichinosis is a roundworm infection caused by Trichinella spiralis.",
-          "Schistosomiasis is caused by sexual blood flukes (trematodes)."
-        ]
-      ),
-      mk(7042, 1, "easy", true, CB,
-        "Which structure is the nominal head of a tapeworm containing suckers and pharyngeal slits?",
-        ["Scolex", "Cysticerci", "Mature proglottids", "Rostellum"],
-        [
-          "The scolex is the small anterior nominal head that anchors to the intestine and absorbs nutrients.",
-          "Cysticerci are larval pseudocysts encysted in host skeletal tissue.",
-          "Mature proglottids are wider distal body segments containing reproductive organs.",
-          "The rostellum is the apical crown with hooks located on top of the scolex."
-        ]
-      ),
-      mk(7043, 1, "easy", false, G,
-        "Tapeworms can reach lengths of up to _______ yards.",
-        ["25", "5", "10", "50"],
-        [
-          "Adult tapeworms can grow up to 25 yards long while still requiring microscopy for species identification.",
-          "Five yards underestimates maximum adult cestode length.",
-          "Ten yards underestimates maximum adult cestode length.",
-          "Fifty yards exceeds the stated 25-yard maximum length."
-        ]
-      ),
-      mk(7044, 1, "medium", true, CB,
-        "The entire segmented body chain of a tapeworm, from scolex through proglottids, is the _______.",
-        ["strobila", "rostellum", "cysticercus", "egg proglottid"],
-        [
-          "The strobila comprises the complete segmented body structure of a cestode.",
-          "The rostellum is only the apical hook-bearing crown on the scolex.",
-          "A cysticercus is a tissue-encysted larval pseudocyst.",
-          "An egg proglottid is a single detached terminal segment."
-        ]
-      ),
-      mk(7045, 1, "medium", false, CB,
-        "Small rice-like segments on a pet's bedding most likely represent which tapeworm structure?",
-        ["Egg proglottids", "Scolices", "Rostellar hooks", "Cercariae"],
-        [
-          "Terminal egg proglottids detach from the strobila and pass out in feces resembling grains of rice.",
-          "The scolex remains anchored to the host's intestinal mucosa.",
-          "Rostellar hooks are microscopic attachment structures on the head.",
-          "Cercariae are microscopic aquatic larval stages of flukes."
-        ]
-      ),
-      mk(7046, 1, "medium", true, TP,
-        "Which animals serve as intermediate hosts for Echinococcus granulosus?",
-        [
-          "Sheep, cattle, goats and pigs",
-          "Dogs and other canines",
-          "Snails and fish",
-          "Black flies and mosquitoes"
-        ],
-        [
-          "Grazing livestock (sheep, cattle, goats, and pigs) act as intermediate hosts for Echinococcus granulosus.",
-          "Dogs and wild canines serve as the typical definitive hosts.",
-          "Snails and fish serve as sequential intermediate hosts for hermaphroditic flukes.",
-          "Black flies and mosquitoes transmit larval-route filarial nematodes."
-        ]
-      ),
-      mk(7047, 1, "hard", true, TP,
-        "A patient who ate undercooked pork develops painful, red, swollen nodules in skeletal muscle. Which stage of the responsible tapeworm is present in the muscle?",
-        ["Cysticerci", "Scolex", "Egg proglottids", "Rostellum"],
-        [
-          "Taenia solium larvae migrate into skeletal muscle and encase themselves as cysticerci (cysticercosis).",
-          "The scolex is the adult intestinal attachment head rather than a muscle cyst.",
-          "Egg proglottids are gravid intestinal segments shed in stool.",
-          "The rostellum is the apical hook crown of the adult scolex."
-        ]
-      ),
-      mk(7014, 2, "medium", true, TM,
-        "Which flukes require a snail then a fish as intermediate hosts?",
-        ["Hermaphroditic flukes", "Schistosomes", "Cestodes", "Nematodes"],
-        [
-          "Hermaphroditic (asexual) flukes such as Paragonimus and Clonorchis develop first in a snail and second in a fish.",
-          "Schistosomes (sexual blood flukes) require only a single snail intermediate host.",
-          "Cestodes are ribbon-like tapeworms rather than leaf-like trematodes.",
-          "Nematodes are cylindrical roundworms rather than flukes."
-        ]
-      ),
-      mk(7015, 2, "medium", true, TM,
-        "Which hermaphroditic fluke embeds in the lungs and can reach the brain?",
-        ["Paragonimus westermani", "Clonorchis sinensis", "Schistosoma mansoni", "Enterobius vermicularis"],
-        [
-          "Paragonimus westermani (lung fluke) causes paragonimiasis with pulmonary lesions and potential migration to the brain.",
-          "Clonorchis sinensis (liver fluke) resides in the bile ducts rather than the lungs.",
-          "Schistosoma mansoni is a sexual blood fluke inhabiting mesenteric venules.",
-          "Enterobius vermicularis is the pinworm, an intestinal roundworm."
-        ]
-      ),
-      mk(7016, 2, "hard", true, TM,
-        "A patient who eats raw freshwater fish develops bile duct obstruction and jaundice. Which organism is responsible?",
-        ["Clonorchis sinensis", "Paragonimus westermani", "Diphyllobothrium latum", "Trichuris trichiura"],
-        [
-          "Clonorchis sinensis (liver fluke, formerly oriental liver fluke) dwells in bile ducts and causes abdominal pain and jaundice.",
-          "Paragonimus westermani is the lung fluke that embeds in pulmonary tissue.",
-          "Diphyllobothrium latum is an intestinal fish tapeworm rather than a biliary fluke.",
-          "Trichuris trichiura is the whipworm, a soil-transmitted intestinal nematode."
-        ]
-      ),
-      mk(7017, 2, "medium", true, SX,
-        "Which feature distinguishes schistosomes from hermaphroditic flukes?",
-        [
-          "Separate sexes with only a snail host",
-          "Self-fertilizing segments from pork",
-          "Development in both snail and fish",
-          "Black fly transmission to the eye"
-        ],
-        [
-          "Schistosomes have distinct male and female worms, use only a snail intermediate host, and penetrate skin in water.",
-          "Self-fertilizing proglottids acquired from pork describe Taenia solium.",
-          "Sequential development in a snail and a fish describes hermaphroditic flukes.",
-          "Black fly transmission to ocular tissues describes Onchocerca volvulus."
-        ]
-      ),
-      mk(7018, 2, "medium", true, SX,
-        "Adult blood flukes reside mainly in:",
-        [
-          "Venules of the small intestine or bladder plexus",
-          "Alveoli of the lungs",
-          "Striated skeletal muscle",
-          "Lymphatic channels of the legs"
-        ],
-        [
-          "Schistosomes localize to the mesenteric venules of the small intestine or venous plexus of the bladder.",
-          "Pulmonary tissue is targeted by the lung fluke Paragonimus westermani.",
-          "Striated skeletal muscle is targeted by Trichinella spiralis and Taenia solium.",
-          "Lymphatic channels are obstructed by Wuchereria bancrofti."
-        ]
-      ),
-      mk(7048, 2, "easy", false, SX,
-        "The female schistosome lives in a groove of the male called the _______.",
-        ["schist", "scolex", "strobila", "rostellum"],
-        [
-          "The slender female blood fluke resides inside the ventral groove (schist) of the male worm.",
-          "The scolex is the attachment head of a tapeworm.",
-          "The strobila is the segmented body chain of a tapeworm.",
-          "The rostellum is the apical hook crown of a tapeworm."
-        ]
-      ),
-      mk(7049, 2, "medium", true, SC,
-        "Symptoms of schistosomiasis result mainly from the body's reaction to _______.",
-        ["eggs", "adult worm blood feeding", "lymphatic obstruction", "bile duct blockage"],
-        [
-          "Host immune reactions to trapped schistosome eggs drive tissue erosion, organomegaly, and granulomatous lesions.",
-          "Pathology is driven by egg deposition and vascular blockage rather than adult blood feeding.",
-          "Lymphatic channel obstruction characterizes Wuchereria bancrofti filariasis.",
-          "Bile duct blockage characterizes Clonorchis sinensis liver fluke infection."
-        ]
-      ),
-      mk(7050, 2, "hard", true, SX,
-        "A traveler who waded in freshwater develops an itchy rash at the entry site, then fever, abdominal pain, and later enlarged liver and spleen. Which intermediate host belongs to the responsible organism's cycle?",
-        ["Snail", "Fish", "Black fly", "Cattle"],
-        [
-          "Schistosomes penetrate skin directly in freshwater and require only a snail as their intermediate host.",
-          "Fish act as a second intermediate host for hermaphroditic flukes rather than schistosomes.",
-          "Black flies are insect vectors for the filarial nematode Onchocerca volvulus.",
-          "Cattle serve as intermediate hosts for the beef tapeworm Taenia saginata."
-        ]
-      ),
-      mk(7019, 3, "medium", true, RL,
-        "Which nematode is transmitted by the egg route rather than the larval route?",
-        ["Trichuris trichiura", "Wuchereria bancrofti", "Onchocerca volvulus", "Trichinella spiralis"],
-        [
-          "Trichuris trichiura (whipworm) is an egg-route nematode acquired from fecally contaminated soil.",
-          "Wuchereria bancrofti is a larval-route nematode transmitted by mosquitoes.",
-          "Onchocerca volvulus is a larval-route nematode transmitted by black flies.",
-          "Trichinella spiralis is a larval-route nematode acquired from encysted larvae in meat."
-        ]
-      ),
-      mk(7020, 3, "easy", true, RL,
-        "Which vector transmits Onchocerca volvulus, the cause of river blindness?",
-        ["Black fly", "Dipteran fly", "Female Anopheles mosquito", "Reduviid bug"],
-        [
-          "Black flies breeding near fast-flowing rivers transmit Onchocerca volvulus, leading to corneal, retinal, and optic nerve damage.",
-          "Dipteran flies transmit Loa loa, the African eyeworm.",
-          "Mosquitoes transmit Wuchereria bancrofti (filariasis) rather than Onchocerca.",
-          "Reduviid bugs transmit the protozoan Trypanosoma cruzi."
-        ]
-      ),
-      mk(7021, 3, "medium", true, RL,
-        "Which larval-route nematode migrates across the conjunctiva and surfaces when warmed?",
-        ["Loa loa", "Onchocerca volvulus", "Ancylostoma duodenale", "Ascaris lumbricoides"],
-        [
-          "Loa loa (eyeworm) is temperature-sensitive and migrates close to the ocular surface when warmed.",
-          "Onchocerca volvulus causes optic nerve river blindness rather than heat-triggered subconjunctival surfacing.",
-          "Ancylostoma duodenale is an egg/skin-penetrating hookworm of the small intestine.",
-          "Ascaris lumbricoides is a large egg-route intestinal roundworm."
-        ]
-      ),
-      mk(7022, 3, "easy", true, RL,
-        "Wuchereria bancrofti causes extremity swelling because adults obstruct:",
-        ["Lymphatic channels", "Hepatic bile ducts", "Cerebral ventricles", "Renal glomeruli"],
-        [
-          "Adult Wuchereria bancrofti worms block lymphatic drainage vessels, producing elephantiasis (filariasis).",
-          "Hepatic bile duct obstruction is caused by the liver fluke Clonorchis sinensis.",
-          "Cerebral ventricles are not the site of lymphatic filariasis obstruction.",
-          "Renal glomeruli are not blocked by Wuchereria bancrofti."
-        ]
-      ),
-      mk(7023, 3, "hard", true, TR,
-        "A hunter develops GI distress then severe myalgias, with larvae in striated muscle, after eating undercooked bear meat. Which organism is responsible?",
-        ["Trichinella spiralis", "Taenia saginata", "Enterobius vermicularis", "Schistosoma haematobium"],
-        [
-          "Trichinella spiralis (trichinosis) causes an initial intestinal phase followed by painful larval encystment in skeletal muscle.",
-          "Taenia saginata is the beef tapeworm and remains confined to the intestinal lumen.",
-          "Enterobius vermicularis is the pinworm, spread via fecal-oral eggs.",
-          "Schistosoma haematobium is a waterborne blood fluke of the bladder venous plexus."
-        ]
-      ),
-      mk(7051, 3, "medium", true, RL,
-        "Which of the following can give you loiasis?",
-        ["Dipteran fly", "Tsetse fly", "Anopheles mosquito", "Black fly"],
-        [
-          "Dipteran flies transmit Loa loa, the causative agent of loiasis (eyeworm).",
-          "Tsetse flies transmit Trypanosoma brucei (African sleeping sickness).",
-          "Anopheles mosquitoes transmit Plasmodium species (malaria).",
-          "Black flies transmit Onchocerca volvulus (river blindness)."
-        ]
-      ),
-      mk(7052, 3, "medium", true, RL,
-        "Which of the following do you get from black flies?",
-        ["Onchocerca volvulus", "Loiasis", "Filariasis", "Trichinosis"],
-        [
-          "Black flies transmit Onchocerca volvulus, causing onchocerciasis (river blindness).",
-          "Loiasis is transmitted by Dipteran flies.",
-          "Filariasis (Wuchereria bancrofti) is transmitted by mosquitoes.",
-          "Trichinosis is acquired by ingesting encysted larvae in undercooked meat."
-        ]
-      ),
-      mk(7053, 3, "medium", true, TR,
-        "Trichinosis is best prevented by:",
-        [
-          "Adequately cooking, freezing or smoking pork and wild meats",
-          "Washing hands after bathroom use",
-          "Wearing shoes outdoors",
-          "Avoiding mosquito bites"
-        ],
-        [
-          "Properly cooking, freezing, or smoking meat kills encysted Trichinella spiralis larvae before ingestion.",
-          "Hand hygiene prevents fecal-oral egg-route worms rather than meat-borne trichinosis.",
-          "Wearing shoes prevents percutaneous hookworm penetration.",
-          "Mosquito control prevents Wuchereria bancrofti filariasis."
-        ]
-      ),
-      mk(7054, 3, "hard", true, LO,
-        "A patient from West Africa reports transient marble-sized itchy swellings and a worm slithering beneath the conjunctiva that surfaces when warmed. Which vector transmitted the organism?",
-        ["Dipteran fly", "Black fly", "Mosquito", "Reduviid bug"],
-        [
-          "Dipteran flies transmit Loa loa, which produces Calabar swellings and heat-sensitive subconjunctival migration.",
-          "Black flies transmit Onchocerca volvulus rather than Loa loa.",
-          "Mosquitoes transmit Wuchereria bancrofti lymphatic filariasis.",
-          "Reduviid bugs transmit Trypanosoma cruzi."
-        ]
-      ),
-      mk(7055, 3, "hard", true, FI,
-        "A patient has lymphadenitis, testicular pain and progressive swelling of one leg after repeated mosquito bites. Which organism is responsible?",
-        ["Wuchereria bancrofti", "Onchocerca volvulus", "Loa loa", "Trichinella spiralis"],
-        [
-          "Mosquito-borne Wuchereria bancrofti obstructs lymphatic channels, causing chronic lymphedema (elephantiasis).",
-          "Onchocerca volvulus is transmitted by black flies and targets the skin and eye.",
-          "Loa loa is transmitted by Dipteran flies and migrates across the conjunctiva.",
-          "Trichinella spiralis is acquired from undercooked meat and encysts in skeletal muscle."
-        ]
-      ),
-      mk(7024, 4, "easy", true, RE,
-        "Which is the most common nematode infection in US children?",
-        ["Enterobius vermicularis", "Trichuris trichiura", "Necator americanus", "Trichinella spiralis"],
-        [
-          "Enterobius vermicularis (pinworm) is the most common helminth of children in temperate zones and U.S. daycares.",
-          "Trichuris trichiura (whipworm) occurs primarily in tropical and subtropical regions.",
-          "Hookworms predominate in warm, moist tropical soils where people walk barefoot.",
-          "Trichinella spiralis is rare in the U.S. due to commercial meat freezing and processing."
-        ]
-      ),
-      mk(7025, 4, "easy", true, RE,
-        "Nocturnal perianal itching is confirmed by tape testing for eggs of:",
-        ["Enterobius vermicularis", "Ascaris lumbricoides", "Diphyllobothrium latum", "Onchocerca volvulus"],
-        [
-          "Female Enterobius vermicularis (pinworms) migrate to the anus at night to lay sticky eggs detected via the Scotch tape test.",
-          "Ascaris lumbricoides sheds up to 200,000 eggs daily inside the stool rather than on perianal skin.",
-          "Diphyllobothrium latum is a fish tapeworm diagnosed by stool exam for eggs or proglottids.",
-          "Onchocerca volvulus is a black-fly-borne filarial worm diagnosed via skin snip or ocular exam."
-        ]
-      ),
-      mk(7026, 4, "medium", true, RE,
-        "Which giant nematode makes up to 200,000 eggs a day and may exit orifices under anesthesia?",
-        ["Ascaris lumbricoides", "Enterobius vermicularis", "Trichuris trichiura", "Loa loa"],
-        [
-          "Ascaris lumbricoides is a massive roundworm that migrates through the lungs/throat and flees surgical anesthesia out of body openings.",
-          "Enterobius vermicularis is a tiny pinworm that deposits eggs around the anus.",
-          "Trichuris trichiura (whipworm) produces 3,000 to 5,000 eggs per day in the bowel.",
-          "Loa loa is a Dipteran-fly-borne eyeworm rather than a prolific intestinal roundworm."
-        ]
-      ),
-      mk(7027, 4, "medium", true, RE,
-        "Trichuris trichiura burrowing into colonic mucosa can cause hemorrhage, dysentery and:",
-        ["Rectal prolapse", "Elephantiasis", "Hydatid liver cysts", "River blindness"],
-        [
-          "Heavy whipworm (Trichuris trichiura) mucosal burrowing causes localized hemorrhage, loss of rectal muscle tone, and rectal prolapse.",
-          "Elephantiasis is caused by lymphatic obstruction from Wuchereria bancrofti.",
-          "Hydatid liver cysts are caused by the dog tapeworm Echinococcus granulosus.",
-          "River blindness is caused by black-fly-borne Onchocerca volvulus."
-        ]
-      ),
-      mk(7028, 4, "medium", true, RE,
-        "Hookworms attach with oral cutting plates and frequently cause:",
-        ["Iron-deficiency anemia", "Spongiform encephalopathy", "Obstructive biliary jaundice", "Progressive insomnia"],
-        [
-          "Hookworms slice intestinal villi with oral cutting plates to feed on blood, causing iron-deficiency anemia.",
-          "Spongiform encephalopathy is caused by misfolded prion proteins in the brain.",
-          "Obstructive biliary jaundice is associated with the liver fluke Clonorchis sinensis.",
-          "Progressive insomnia characterizes Fatal Familial Insomnia."
-        ]
-      ),
-      mk(7056, 4, "easy", true, HK,
-        "Which nematode is named for adult oral cutting plates that anchor to intestinal villi?",
-        ["Hookworm", "Pin worm", "Whipworm", "Loa loa"],
-        [
-          "Hookworms use oral cutting plates to anchor to the small intestine and suck host blood.",
-          "Pinworm (Enterobius vermicularis) is diagnosed via the perianal adhesive tape test.",
-          "Whipworm (Trichuris trichiura) is named for its tapered buggy-whip body shape.",
-          "Loa loa is the African eyeworm transmitted by Dipteran flies."
-        ]
-      ),
-      mk(7057, 4, "medium", false, HK,
-        "Invasion of human skin by cat or dog hookworm larvae produces a dermatitis called _______.",
-        ["creeping eruption", "ground itch", "Calabar swelling", "river blindness"],
-        [
-          "Animal (cat or dog) hookworm larvae migrate intradermally in humans, producing creeping eruption.",
-          "Ground itch is the localized dermatitis caused by human hookworm skin penetration.",
-          "Calabar swellings are transient angioedematous swellings caused by Loa loa.",
-          "River blindness is ocular onchocerciasis caused by Onchocerca volvulus."
-        ]
-      ),
-      mk(7058, 4, "hard", true, HK,
-        "A barefoot farmer in the tropics develops an itchy rash between the toes, later a cough, and then fatigue with iron-deficiency anemia. Which organism is most likely?",
-        ["Necator americanus", "Ascaris lumbricoides", "Trichuris trichiura", "Enterobius vermicularis"],
-        [
-          "Hookworms (Necator americanus) penetrate bare feet, migrate through the lungs, and cause chronic intestinal blood loss.",
-          "Ascaris lumbricoides is acquired by ingesting eggs rather than percutaneous foot penetration.",
-          "Trichuris trichiura is ingested as eggs and burrows into the colon without pulmonary migration.",
-          "Enterobius vermicularis is ingested as eggs and causes nocturnal perianal itching."
-        ]
-      ),
-      mk(7059, 4, "medium", true, PN,
-        "Pinworm infection is diagnosed with the _______ test.",
-        ["adhesive tape", "skin snip", "blood smear", "bile aspirate"],
-        [
-          "Pressing clear adhesive tape to perianal skin collects sticky Enterobius vermicularis eggs for microscopy.",
-          "Skin snips are used to detect microfilariae of Onchocerca volvulus.",
-          "Blood smears are used for bloodborne parasites like Plasmodium or Wuchereria microfilariae.",
-          "Bile aspirates are not used to diagnose perianal pinworm eggs."
-        ]
-      )
-    ];
-
-    /* =========================================================
-       STATE & PERSISTENCE
-       ========================================================= */
-    const VIEW_KEY = "quizViewMode";
-    const STFU_KEY = "stfuErijah";
-    const MISSED_KEY = "quiz_missed_history";
-
-    let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
-    let highYieldOnly = false;
-    let prioritizeMissed = false;
-    let viewMode = localStorage.getItem(VIEW_KEY) || "all"; // "single" | "all"
-    let isMuted = localStorage.getItem(STFU_KEY) === "1";
-    let unansweredOnlyAllView = false;
-
-    let quizQuestions = [];
-    let userAnswers = {}; // { [q.id]: { selectedIndex, correct } }
-    let round = 1;
-    let currentCardIndex = 0;
-    let popupTimer = null;
-
-    function getMissedHist() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(MISSED_KEY));
-        if (Array.isArray(raw)) {
-          const obj = {};
-          raw.forEach(id => { obj[id] = true; });
-          return obj;
-        }
-        return raw && typeof raw === "object" ? raw : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveMissedHist(histObj) {
-      try {
-        localStorage.setItem(MISSED_KEY, JSON.stringify(histObj));
-      } catch (e) {}
-    }
-
-    function clearMissedHistory() {
-      const hist = {};
-      try {
-        localStorage.removeItem(MISSED_KEY);
-      } catch (e) {}
-      saveMissedHist(hist);
-      renderHome();
-    }
-
-    function fisherYates(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function scrambleQuestion(q) {
-      return {
-        ...q,
-        options: fisherYates(q.options)
-      };
-    }
-
-    /* =========================================================
-       AUDIO & VISUAL POPUP FEEDBACK
-       ========================================================= */
-    const wrongAudio = document.getElementById("wrongAudio");
-    const wrongPopup = document.getElementById("wrongPopup");
-    const stfuBtn = document.getElementById("stfuBtn");
-
-    function syncStfuUI() {
-      stfuBtn.textContent = isMuted ? "Bring Back Erijah" : "STFU Erijah";
-      stfuBtn.classList.toggle("btn-muted-active", isMuted);
-      if (isMuted) {
-        wrongAudio.pause();
-        wrongAudio.currentTime = 0;
-        if (popupTimer) clearTimeout(popupTimer);
-        wrongPopup.style.display = "none";
-      }
-    }
-
-    stfuBtn.addEventListener("click", () => {
-      isMuted = !isMuted;
-      try { localStorage.setItem(STFU_KEY, isMuted ? "1" : "0"); } catch (e) {}
-      syncStfuUI();
-    });
-
-    function triggerWrongFeedback() {
-      if (isMuted) return;
-      try {
-        wrongAudio.src = "Wrong-answer.m4a";
-        wrongAudio.currentTime = 0;
-        wrongAudio.play().catch(() => {
-          wrongAudio.src = "Wrong-answer.mp3";
-          wrongAudio.play().catch(() => {});
-        });
-      } catch (e) {}
-
-      wrongPopup.style.display = "flex";
-      if (popupTimer) clearTimeout(popupTimer);
-      popupTimer = setTimeout(() => {
-        wrongPopup.style.display = "none";
-      }, 2000);
-    }
-
-    /* =========================================================
-       HEADER CONTROLS
-       ========================================================= */
-    const modeBtn = document.getElementById("modeBtn");
-    const unansweredBtn = document.getElementById("unansweredBtn");
-    const menuBtn = document.getElementById("menuBtn");
-
-    function syncModeUI() {
-      modeBtn.textContent = viewMode === "single" ? "View: One by One" : "View: All at Once";
-    }
-
-    modeBtn.addEventListener("click", () => {
-      viewMode = viewMode === "single" ? "all" : "single";
-      try { localStorage.setItem(VIEW_KEY, viewMode); } catch (e) {}
-      if (viewMode === "single") unansweredOnlyAllView = false;
-      syncModeUI();
-      if (!document.getElementById("quizContainer").classList.contains("hidden")) {
-        renderQuiz();
-      } else {
-        renderHome();
-      }
-    });
-
-    unansweredBtn.addEventListener("click", () => {
-      unansweredOnlyAllView = !unansweredOnlyAllView;
-      renderQuiz();
-    });
-
-    menuBtn.addEventListener("click", renderHome);
-
-    function updateHeaderStatus(inQuiz) {
-      const total = quizQuestions.length;
-      const answeredCount = Object.keys(userAnswers).length;
-      const correctCount = Object.values(userAnswers).filter(a => a.correct).length;
-      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
-      const label = round === 1 ? "Score" : `Review ${round - 1}`;
-
-      document.getElementById("scorePill").textContent = `${label}: ${correctCount} / ${total} (${pct}%)`;
-
-      if (!inQuiz) {
-        document.getElementById("progressPill").textContent = "Menu";
-        document.getElementById("progressBar").style.width = "0%";
-        unansweredBtn.classList.add("hidden");
-        return;
-      }
-
-      if (viewMode === "single") {
-        document.getElementById("progressPill").textContent = `Q ${Math.min(currentCardIndex + 1, total)} of ${total}`;
-        unansweredBtn.classList.add("hidden");
-      } else {
-        document.getElementById("progressPill").textContent = `Answered ${answeredCount} of ${total}`;
-        const remaining = total - answeredCount;
-        unansweredBtn.classList.remove("hidden");
-        unansweredBtn.textContent = `Unanswered Only (${remaining})`;
-        unansweredBtn.classList.toggle("btn-accent", unansweredOnlyAllView);
-      }
-
-      const barPct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
-      document.getElementById("progressBar").style.width = `${barPct}%`;
-    }
-
-    /* =========================================================
-       HOME DASHBOARD & MODULE FILTERING
-       ========================================================= */
-    function getFilteredPool() {
-      return questionBank.filter(q => {
-        if (!selectedSubjects.has(q.subjectIndex)) return false;
-        if (highYieldOnly && !q.priority) return false;
-        return true;
-      });
-    }
-
-    function toggleWeekFilter(wk) {
-      const indices = SUBJECTS
-        .map((s, idx) => (s.week === wk ? idx : -1))
-        .filter(idx => idx !== -1);
-      const allSelected = indices.length > 0 && indices.every(idx => selectedSubjects.has(idx));
-      if (allSelected) {
-        indices.forEach(idx => selectedSubjects.delete(idx));
-      } else {
-        indices.forEach(idx => selectedSubjects.add(idx));
-      }
-      renderHome();
-    }
-
-    function toggleHighYield() {
-      highYieldOnly = !highYieldOnly;
-      renderHome();
-    }
-
-    function togglePrioritizeMissed() {
-      prioritizeMissed = !prioritizeMissed;
-      renderHome();
-    }
-
-    function renderHome() {
-      unansweredOnlyAllView = false;
-      quizQuestions = [];
-      userAnswers = {};
-      round = 1;
-      currentCardIndex = 0;
-
-      document.getElementById("homeScreen").classList.remove("hidden");
-      document.getElementById("quizContainer").classList.add("hidden");
-      document.getElementById("summaryCard").classList.add("hidden");
-      updateHeaderStatus(false);
-
-      const home = document.getElementById("homeScreen");
-      home.innerHTML = "";
-
-      const hyFilteredBase = questionBank.filter(q => !highYieldOnly || q.priority);
-      const activePool = getFilteredPool();
-      const hist = getMissedHist();
-      const missedInPoolCount = activePool.filter(q => hist[q.id]).length;
-
-      // 1. Quick Week Filter Row
-      const weekWrapper = document.createElement("div");
-      const weekLabel = document.createElement("div");
-      weekLabel.className = "section-label";
-      weekLabel.textContent = "Quick Week & Bulk Selection";
-      weekWrapper.appendChild(weekLabel);
-
-      const weekRow = document.createElement("div");
-      weekRow.className = "chip-row";
-
-      const uniqueWeeks = [...new Set(SUBJECTS.map(s => s.week))];
-      uniqueWeeks.forEach(wk => {
-        const wkIndices = SUBJECTS
-          .map((s, i) => (s.week === wk ? i : -1))
-          .filter(i => i !== -1);
-        const wkCount = hyFilteredBase.filter(q => wkIndices.includes(q.subjectIndex)).length;
-        const wkActive = wkIndices.length > 0 && wkIndices.every(i => selectedSubjects.has(i));
-
-        const wkChip = document.createElement("button");
-        wkChip.type = "button";
-        wkChip.className = "chip" + (wkActive ? " active" : "");
-        wkChip.textContent = `${wk} Only (${wkCount})`;
-        wkChip.onclick = () => toggleWeekFilter(wk);
-        weekRow.appendChild(wkChip);
-      });
-
-      const allTopicsChip = document.createElement("button");
-      allTopicsChip.type = "button";
-      allTopicsChip.className = "chip" + (selectedSubjects.size === SUBJECTS.length ? " active" : "");
-      allTopicsChip.textContent = `All Topics (${hyFilteredBase.length})`;
-      allTopicsChip.onclick = () => {
-        selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
-        renderHome();
-      };
-      weekRow.appendChild(allTopicsChip);
-
-      const selectAllBtn = document.createElement("button");
-      selectAllBtn.type = "button";
-      selectAllBtn.className = "btn";
-      selectAllBtn.textContent = "Select All";
-      selectAllBtn.onclick = () => {
-        selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
-        renderHome();
-      };
-      weekRow.appendChild(selectAllBtn);
-
-      const clearBtn = document.createElement("button");
-      clearBtn.type = "button";
-      clearBtn.className = "btn";
-      clearBtn.textContent = "Clear";
-      clearBtn.onclick = () => {
-        selectedSubjects.clear();
-        renderHome();
-      };
-      weekRow.appendChild(clearBtn);
-
-      weekWrapper.appendChild(weekRow);
-      home.appendChild(weekWrapper);
-
-      // 2. Clickable Module Chips
-      const modWrapper = document.createElement("div");
-      const modLabel = document.createElement("div");
-      modLabel.className = "section-label";
-      modLabel.textContent = "Select Helminth Modules";
-      modWrapper.appendChild(modLabel);
-
-      const modRow = document.createElement("div");
-      modRow.className = "chip-row";
-
-      SUBJECTS.forEach((sub, idx) => {
-        const count = hyFilteredBase.filter(q => q.subjectIndex === idx).length;
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "chip" + (selectedSubjects.has(idx) ? " active" : "");
-        chip.textContent = `[${sub.week}] ${sub.title} (${count})`;
-        chip.onclick = () => {
-          if (selectedSubjects.has(idx)) {
-            selectedSubjects.delete(idx);
-          } else {
-            selectedSubjects.add(idx);
-          }
-          renderHome();
-        };
-        modRow.appendChild(chip);
-      });
-
-      modWrapper.appendChild(modRow);
-      home.appendChild(modWrapper);
-
-      // 3. Display Mode Pre-Selector
-      const modeWrapper = document.createElement("div");
-      const modeLabel = document.createElement("div");
-      modeLabel.className = "section-label";
-      modeLabel.textContent = "Presentation Mode";
-      modeWrapper.appendChild(modeLabel);
-
-      const modeRow = document.createElement("div");
-      modeRow.className = "chip-row";
-
-      const singleChip = document.createElement("button");
-      singleChip.type = "button";
-      singleChip.className = "chip" + (viewMode === "single" ? " active" : "");
-      singleChip.textContent = "One by One (Card View)";
-      singleChip.onclick = () => {
-        viewMode = "single";
-        try { localStorage.setItem(VIEW_KEY, viewMode); } catch (e) {}
-        syncModeUI();
-        renderHome();
-      };
-
-      const allChip = document.createElement("button");
-      allChip.type = "button";
-      allChip.className = "chip" + (viewMode === "all" ? " active" : "");
-      allChip.textContent = "All at Once (Continuous List)";
-      allChip.onclick = () => {
-        viewMode = "all";
-        try { localStorage.setItem(VIEW_KEY, viewMode); } catch (e) {}
-        syncModeUI();
-        renderHome();
-      };
-
-      modeRow.appendChild(singleChip);
-      modeRow.appendChild(allChip);
-      modeWrapper.appendChild(modeRow);
-      home.appendChild(modeWrapper);
-
-      // 4. Filter, Missed & Clear Controls
-      const filterWrapper = document.createElement("div");
-      const filterLabel = document.createElement("div");
-      filterLabel.className = "section-label";
-      filterLabel.textContent = "Priority & History Filters";
-      filterWrapper.appendChild(filterLabel);
-
-      const filterRow = document.createElement("div");
-      filterRow.className = "chip-row";
-
-      const hyChip = document.createElement("button");
-      hyChip.type = "button";
-      hyChip.className = "chip" + (highYieldOnly ? " active" : "");
-      hyChip.textContent = "★ High Yield Only";
-      hyChip.onclick = toggleHighYield;
-
-      const missedChip = document.createElement("button");
-      missedChip.type = "button";
-      missedChip.className = "chip" + (prioritizeMissed ? " active" : "");
-      missedChip.textContent = `Prioritize Missed (${missedInPoolCount})`;
-      missedChip.onclick = togglePrioritizeMissed;
-
-      const clearHistBtn = document.createElement("button");
-      clearHistBtn.type = "button";
-      clearHistBtn.className = "btn";
-      clearHistBtn.textContent = "Clear Missed History";
-      clearHistBtn.onclick = clearMissedHistory;
-
-      filterRow.appendChild(hyChip);
-      filterRow.appendChild(missedChip);
-      filterRow.appendChild(clearHistBtn);
-      filterWrapper.appendChild(filterRow);
-      home.appendChild(filterWrapper);
-
-      // 5. Live Active Pool Counter
-      const poolBanner = document.createElement("div");
-      poolBanner.className = "pool-banner";
-      const qWord = highYieldOnly ? "high-yield questions" : "questions";
-      poolBanner.textContent = `Active Pool: ${activePool.length} ${qWord} across ${selectedSubjects.size} modules selected.`;
-      home.appendChild(poolBanner);
-
-      // 6. Exam Length Launcher Grid (6 buttons, NO extra Start button)
-      const launchWrapper = document.createElement("div");
-      const launchLabel = document.createElement("div");
-      launchLabel.className = "section-label";
-      launchLabel.textContent = "Launch Session";
-      launchWrapper.appendChild(launchLabel);
-
-      const grid = document.createElement("div");
-      grid.className = "launcher-grid";
-      const totalFiltered = activePool.length;
-      const launchers = [
-        { label: "Quickie (15)", limit: 15, chafing: false },
-        { label: "Foreplay (25)", limit: 25, chafing: false },
-        { label: "Play (35)", limit: 35, chafing: false },
-        { label: "Marathon (50)", limit: 50, chafing: false },
-        { label: "Sweat (100)", limit: 100, chafing: false },
-        { label: `Chafing (All ${totalFiltered})`, limit: totalFiltered, chafing: true }
-      ];
-
-      launchers.forEach(item => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "launcher-btn" + (item.chafing ? " chafing-btn" : "");
-        btn.textContent = item.label;
-        btn.disabled = totalFiltered === 0;
-        btn.onclick = () => launchQuiz(item.limit);
-        grid.appendChild(btn);
-      });
-
-      launchWrapper.appendChild(grid);
-      home.appendChild(launchWrapper);
-    }
-
-    /* =========================================================
-       QUIZ LAUNCH & RENDERING
-       ========================================================= */
-    function launchQuiz(limitOrPool, isReview = false) {
-      let chosen = [];
-
-      if (Array.isArray(limitOrPool)) {
-        chosen = fisherYates(limitOrPool).map(scrambleQuestion);
-      } else {
-        const filtered = getFilteredPool();
-        if (filtered.length === 0) return;
-
-        let pool = fisherYates(filtered);
-        if (prioritizeMissed) {
-          const hist = getMissedHist();
-          pool.sort((a, b) => (hist[b.id] ? 1 : 0) - (hist[a.id] ? 1 : 0));
-        }
-
-        const count = Math.min(limitOrPool, pool.length);
-        chosen = pool.slice(0, count).map(scrambleQuestion);
-      }
-
-      if (!isReview) round = 1;
-      unansweredOnlyAllView = false;
-      userAnswers = {};
-      currentCardIndex = 0;
-      quizQuestions = chosen;
-
-      document.getElementById("homeScreen").classList.add("hidden");
-      document.getElementById("summaryCard").classList.add("hidden");
-      document.getElementById("quizContainer").classList.remove("hidden");
-
-      renderQuiz();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function buildQuestionCard(q, index) {
-      const saved = userAnswers[q.id];
-      const isUnansweredAll = viewMode === "all" && !saved;
-
-      const card = document.createElement("article");
-      card.className = "q-card" + (isUnansweredAll ? " unanswered-highlight" : "");
-      card.id = `card-${q.id}`;
-
-      const meta = document.createElement("div");
-      meta.className = "meta-tags";
-
-      const qBadge = document.createElement("span");
-      qBadge.className = "meta-badge";
-      qBadge.textContent = `Q${index + 1}`;
-      meta.appendChild(qBadge);
-
-      const wkBadge = document.createElement("span");
-      wkBadge.className = "meta-badge";
-      wkBadge.textContent = q.week;
-      meta.appendChild(wkBadge);
-
-      const modBadge = document.createElement("span");
-      modBadge.className = "meta-badge";
-      modBadge.textContent = SUBJECTS[q.subjectIndex].title;
-      meta.appendChild(modBadge);
-
-      const diffBadge = document.createElement("span");
-      diffBadge.className = "meta-badge";
-      diffBadge.textContent = q.difficulty.toUpperCase();
-      meta.appendChild(diffBadge);
-
-      if (q.priority) {
-        const hyBadge = document.createElement("span");
-        hyBadge.className = "meta-badge accent";
-        hyBadge.textContent = "★ High-Yield";
-        meta.appendChild(hyBadge);
-      }
-
-      if (isUnansweredAll) {
-        const unansBadge = document.createElement("span");
-        unansBadge.className = "meta-badge unanswered-badge";
-        unansBadge.textContent = "UNANSWERED";
-        meta.appendChild(unansBadge);
-      }
-
-      card.appendChild(meta);
-
-      const stemEl = document.createElement("div");
-      stemEl.className = "q-stem";
-      stemEl.textContent = q.stem;
-      card.appendChild(stemEl);
-
-      const optsList = document.createElement("div");
-      optsList.className = "options-list";
-      const letters = ["A", "B", "C", "D"];
-
-      q.options.forEach((opt, optIdx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "opt-btn";
-
-        if (saved) {
-          btn.disabled = true;
-          if (opt.correct) {
-            btn.classList.add("correct");
-          } else if (saved.selectedIndex === optIdx) {
-            btn.classList.add("incorrect");
-          } else {
-            btn.classList.add("dimmed");
-          }
-        }
-
-        const letterSpan = document.createElement("span");
-        letterSpan.className = "opt-letter";
-        letterSpan.textContent = `${letters[optIdx]})`;
-
-        const textSpan = document.createElement("span");
-        textSpan.textContent = opt.text;
-
-        btn.appendChild(letterSpan);
-        btn.appendChild(textSpan);
-
-        if (!saved) {
-          btn.onclick = () => selectAnswer(q, optIdx, card);
-        }
-
-        optsList.appendChild(btn);
-      });
-
-      card.appendChild(optsList);
-
-      // Revealed Explanation Box: ONLY Status Banner + A-D Option Rationale List
-      if (saved) {
-        const box = document.createElement("div");
-        box.className = "rationale-box";
-
-        const banner = document.createElement("div");
-        banner.className = "status-banner " + (saved.correct ? "pass" : "fail");
-        banner.textContent = saved.correct ? "Correct!" : "Incorrect.";
-        box.appendChild(banner);
-
-        const list = document.createElement("ul");
-        list.className = "rationale-list";
-
-        q.options.forEach((opt, optIdx) => {
-          const li = document.createElement("li");
-          li.className = opt.correct ? "is-right" : "is-wrong";
-          const statusLabel = opt.correct ? "[CORRECT]" : "[INCORRECT]";
-          const strong = document.createElement("strong");
-          strong.textContent = `${letters[optIdx]}) ${opt.text} ${statusLabel}: `;
-          li.appendChild(strong);
-          li.appendChild(document.createTextNode(opt.why));
-          list.appendChild(li);
-        });
-
-        box.appendChild(list);
-        card.appendChild(box);
-      }
-
-      return card;
-    }
-
-    function selectAnswer(q, optIdx, cardEl) {
-      if (userAnswers[q.id]) return;
-      const chosen = q.options[optIdx];
-      const isCorrect = Boolean(chosen.correct);
-
-      userAnswers[q.id] = {
-        selectedIndex: optIdx,
-        correct: isCorrect
-      };
-
-      const hist = getMissedHist();
-      if (isCorrect) {
-        delete hist[q.id];
-      } else {
-        hist[q.id] = true;
-        triggerWrongFeedback();
-      }
-      saveMissedHist(hist);
-
-      const qIndex = quizQuestions.findIndex(item => item.id === q.id);
-      const updatedCard = buildQuestionCard(q, qIndex);
-      if (viewMode === "all" && unansweredOnlyAllView) {
-        updatedCard.classList.add("hidden");
-      }
-      cardEl.replaceWith(updatedCard);
-
-      updateHeaderStatus(true);
-
-      if (viewMode === "all") {
-        const answeredCount = Object.keys(userAnswers).length;
-        if (answeredCount === quizQuestions.length) {
-          appendAllViewFinishButton();
-        }
-      }
-    }
-
-    function appendAllViewFinishButton() {
-      const container = document.getElementById("quizContainer");
-      if (document.getElementById("allFinishWrap")) return;
-
-      const wrap = document.createElement("div");
-      wrap.id = "allFinishWrap";
-      wrap.style.textAlign = "center";
-      wrap.style.marginTop = "1.5rem";
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn btn-accent";
-      btn.style.padding = "0.75rem 1.4rem";
-      btn.style.fontSize = "0.95rem";
-      btn.textContent = "View Complete Performance Analysis →";
-      btn.onclick = showSummary;
-
-      wrap.appendChild(btn);
-      container.appendChild(wrap);
-    }
-
-    function renderQuiz() {
-      const container = document.getElementById("quizContainer");
-      container.innerHTML = "";
-      updateHeaderStatus(true);
-
-      if (quizQuestions.length === 0) {
-        container.innerHTML = `<div class="q-card">No questions available.</div>`;
-        return;
-      }
-
-      if (viewMode === "all") {
-        let visibleCount = 0;
-        quizQuestions.forEach((q, idx) => {
-          const card = buildQuestionCard(q, idx);
-          if (unansweredOnlyAllView && userAnswers[q.id]) {
-            card.classList.add("hidden");
-          } else {
-            visibleCount++;
-          }
-          container.appendChild(card);
-        });
-
-        if (unansweredOnlyAllView && visibleCount === 0) {
-          const doneNotice = document.createElement("div");
-          doneNotice.className = "q-card";
-          doneNotice.style.textAlign = "center";
-          doneNotice.textContent = "All questions in this session have been answered!";
-          container.appendChild(doneNotice);
-        }
-
-        if (Object.keys(userAnswers).length === quizQuestions.length) {
-          appendAllViewFinishButton();
-        }
-      } else {
-        const q = quizQuestions[currentCardIndex];
-        container.appendChild(buildQuestionCard(q, currentCardIndex));
-
-        const nav = document.createElement("div");
-        nav.className = "card-nav";
-
-        const prevBtn = document.createElement("button");
-        prevBtn.type = "button";
-        prevBtn.className = "btn";
-        prevBtn.textContent = "Previous";
-        prevBtn.disabled = currentCardIndex === 0;
-        prevBtn.onclick = () => {
-          if (currentCardIndex > 0) {
-            currentCardIndex--;
-            renderQuiz();
-          }
-        };
-
-        const isLast = currentCardIndex === quizQuestions.length - 1;
-        const nextBtn = document.createElement("button");
-        nextBtn.type = "button";
-        nextBtn.className = "btn btn-accent";
-        nextBtn.textContent = isLast ? "Finish & Results" : "Next Question →";
-        nextBtn.onclick = () => {
-          if (!isLast) {
-            currentCardIndex++;
-            renderQuiz();
-          } else {
-            showSummary();
-          }
-        };
-
-        nav.appendChild(prevBtn);
-        nav.appendChild(nextBtn);
-        container.appendChild(nav);
-      }
-    }
-
-    /* =========================================================
-       COMPLETION SUMMARY
-       ========================================================= */
-    function showSummary() {
-      unansweredOnlyAllView = false;
-      updateHeaderStatus(false);
-
-      const total = quizQuestions.length;
-      const correctCount = Object.values(userAnswers).filter(a => a.correct).length;
-      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
-
-      const missedPool = quizQuestions
-        .filter(q => !userAnswers[q.id] || !userAnswers[q.id].correct)
-        .map(q => questionBank.find(orig => orig.id === q.id))
-        .filter(Boolean);
-
-      let tierMsg = "";
-      let tierColor = "";
-      if (pct >= 90) {
-        tierMsg = "Absolute Gigachad. You drained that test dry.";
-        tierColor = "#22c55e";
-      } else if (pct >= 70) {
-        tierMsg = "You lasted less than 30 seconds. Time for a rematch.";
-        tierColor = "#ff9900";
-      } else {
-        tierMsg = "You really didn’t fucking know that.";
-        tierColor = "#ef4444";
-      }
-
-      document.getElementById("quizContainer").classList.add("hidden");
-      const summary = document.getElementById("summaryCard");
-      summary.classList.remove("hidden");
-      summary.innerHTML = "";
-
-      const h2 = document.createElement("h2");
-      h2.textContent = round === 1 ? "Session Complete" : `Review Round ${round - 1} Complete`;
-      summary.appendChild(h2);
-
-      const scoreDiv = document.createElement("div");
-      scoreDiv.className = "summary-score";
-      scoreDiv.textContent = `${correctCount} / ${total} (${pct}%)`;
-      summary.appendChild(scoreDiv);
-
-      const tierDiv = document.createElement("div");
-      tierDiv.className = "summary-tier";
-      tierDiv.style.color = tierColor;
-      tierDiv.textContent = tierMsg;
-      summary.appendChild(tierDiv);
-
-      const actions = document.createElement("div");
-      actions.className = "summary-actions";
-
-      const retakeBtn = document.createElement("button");
-      retakeBtn.type = "button";
-      retakeBtn.className = "btn btn-accent";
-      retakeBtn.textContent = "Retake Current Set";
-      retakeBtn.onclick = () => {
-        const sameSet = quizQuestions
-          .map(q => questionBank.find(orig => orig.id === q.id))
-          .filter(Boolean);
-        launchQuiz(sameSet, false);
-      };
-      actions.appendChild(retakeBtn);
-
-      if (missedPool.length > 0) {
-        const reviewBtn = document.createElement("button");
-        reviewBtn.type = "button";
-        reviewBtn.className = "btn";
-        reviewBtn.textContent = `Review Missed (${missedPool.length})`;
-        reviewBtn.onclick = () => {
-          round++;
-          launchQuiz(missedPool, true);
-        };
-        actions.appendChild(reviewBtn);
-      }
-
-      const backMenuBtn = document.createElement("button");
-      backMenuBtn.type = "button";
-      backMenuBtn.className = "btn";
-      backMenuBtn.textContent = "Back to Menu";
-      backMenuBtn.onclick = renderHome;
-      actions.appendChild(backMenuBtn);
-
-      const hubLink = document.createElement("a");
-      hubLink.href = "index.html";
-      hubLink.className = "btn hub-btn";
-      hubLink.textContent = "Back to Hub";
-      actions.appendChild(hubLink);
-
-      summary.appendChild(actions);
-      summary.scrollIntoView({ behavior: "smooth" });
-    }
-
-    // Boot
-    syncStfuUI();
-    syncModeUI();
-    renderHome();
-  </script>
+    h += "</div>";
+  }
+  return h + "</div>";
+}
+function footHTML() {
+  const done = answeredCount() === quizQuestions.length;
+  return done ? '<button class="btn primary" onclick="showSummary()">View Complete Performance Analysis →</button>' : "";
+}
+function renderQuiz() {
+  inSummary = false;
+  if (viewMode === "single") {
+    const n = quizQuestions.length;
+    let h = cardHTML(idx) + '<div class="nav"><button class="btn" onclick="go(-1)"' + (idx === 0 ? " disabled" : "") + ">Previous</button>" +
+      (idx < n - 1 ? '<button class="btn primary" onclick="go(1)">Next Question →</button>' : "") +
+      '<button class="btn" onclick="showSummary()">Finish &amp; Results</button></div>';
+    $("app").innerHTML = h;
+    window.scrollTo(0, 0);
+  } else {
+    let h = "";
+    quizQuestions.forEach((_, i) => { h += cardHTML(i); });
+    $("app").innerHTML = h + '<div id="foot">' + footHTML() + "</div>";
+  }
+  updateHeader();
+}
+function go(d) { idx = Math.max(0, Math.min(quizQuestions.length - 1, idx + d)); renderQuiz(); }
+function answer(i, oi) {
+  if (answers[i]) return;
+  const q = quizQuestions[i], ok = !!q.options[oi].correct;
+  answers[i] = { sel: oi, ok: ok };
+  if (ok) score++; else { hist[q.id] = (hist[q.id] || 0) + 1; lsSet("quiz_missed_history", JSON.stringify(hist)); wrongFeedback(); }
+  if (viewMode === "single") { idx = i; renderQuiz(); window.scrollTo(0, 0); }
+  else {
+    const el = $("card-" + i), t = document.createElement("div");
+    t.innerHTML = cardHTML(i); el.replaceWith(t.firstChild);
+    $("foot").innerHTML = footHTML();
+    updateHeader();
+  }
+}
+function toggleUnanswered() {
+  unansweredOnly = !unansweredOnly;
+  quizQuestions.forEach((_, i) => { const e = $("card-" + i); if (e) e.style.display = (unansweredOnly && answers[i]) ? "none" : ""; });
+  updateHeader();
+}
+function toggleMode() {
+  viewMode = viewMode === "single" ? "all" : "single"; lsSet("quizViewMode", viewMode);
+  renderQuiz();
+  if (viewMode === "all") { const e = $("card-" + idx); if (e) e.scrollIntoView(); }
+}
+
+// ---------- Feedback ----------
+function snd(src, fb) {
+  try {
+    const a = new Audio(src), f = () => { if (fb) snd(fb, null); };
+    a.onerror = f;
+    const p = a.play();
+    if (p && p.catch) p.catch(e => { if (e && e.name === "NotSupportedError") f(); });
+  } catch(e) {}
+}
+function wrongFeedback() {
+  if (stfu) return;
+  snd("Wrong-answer.m4a", "Wrong-answer.mp3");
+  const d = document.createElement("div"); d.className = "popup";
+  const img = document.createElement("img"); img.alt = "";
+  img.onerror = function () { this.onerror = null; this.src = "wrong-answer.png"; };
+  img.src = "Erijah.png";
+  d.appendChild(img); document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2000);
+}
+
+// ---------- Summary ----------
+function showSummary() {
+  inSummary = true; unansweredOnly = false;
+  const n = quizQuestions.length, pct = n ? Math.round(score / n * 100) : 0;
+  const msg = pct >= 90 ? "Absolute Gigachad. You drained that test dry." : pct >= 70 ? "You lasted less than 30 seconds. Time for a rematch." : "You really didn’t fucking know that.";
+  const missed = quizQuestions.filter((q, i) => !answers[i] || !answers[i].ok).length;
+  let h = '<div class="panel" style="text-align:center"><div class="score-big">' + score + " / " + n + '</div><p style="font-size:1.3rem;margin:6px 0">' + pct + '% accuracy</p><p class="muted" style="margin-bottom:18px">' + msg + "</p>";
+  h += '<div class="row" style="justify-content:center"><button class="btn primary" onclick="retakeSet()">Retake Current Set</button>';
+  if (missed) h += '<button class="btn" onclick="reviewMissed()">Review Missed (' + missed + ")</button>";
+  h += '<button class="btn" onclick="goMenu()">Back to Menu</button><a href="index.html" class="btn hub-btn">Back to Hub</a></div></div>';
+  $("app").innerHTML = h; window.scrollTo(0, 0); updateHeader();
+}
+function retakeSet() { launchQuiz(quizQuestions.slice()); }
+function reviewMissed() { launchQuiz(quizQuestions.filter((q, i) => !answers[i] || !answers[i].ok)); }
+
+renderHome();
+</script>
 </body>
 </html>
