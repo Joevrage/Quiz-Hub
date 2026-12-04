@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Subluxation Analysis: Foundations, VSC & Listings (TECH-135)</title>
+  <title>Subluxation Analysis: Foundations, Listings &amp; SOAP (TECH-135)</title>
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     :root {
       --bg: #0f0f0f;
       --card: #1a1a1a;
-      --border: #282828;
+      --border: #2a2a2a;
+      --border-strong: #333333;
       --accent: #ff9900;
       --text: #ffffff;
-      --muted: #888888;
+      --muted: #a0a0a0;
       --correct-bg: #14532d;
       --correct-border: #22c55e;
       --incorrect-bg: #7f1d1d;
       --incorrect-border: #ef4444;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
     body {
       background-color: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -35,25 +36,31 @@
       padding-bottom: 5rem;
     }
 
-    /* Sticky Header */
+    /* Sticky Top Header */
     header {
       position: sticky;
       top: 0;
       z-index: 1000;
       width: 100%;
-      background: rgba(26, 26, 26, 0.96);
+      background: rgba(15, 15, 15, 0.96);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid #333333;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
     }
 
-    .header-row {
-      max-width: 56rem;
+    .header-inner {
+      max-width: 64rem;
       margin: 0 auto;
-      padding: 0.75rem 1rem;
+      padding: 0.7rem 1rem;
       display: flex;
-      flex-direction: row;
+      flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-left {
+      display: flex;
       align-items: center;
       gap: 0.75rem;
     }
@@ -63,19 +70,19 @@
       flex-direction: column;
     }
 
-    .brand > div {
-      font-size: 1.05rem;
+    .brand h1 {
+      font-size: 1rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: #ffffff;
+      color: var(--text);
     }
 
-    .brand span {
+    .brand h1 span {
       color: var(--accent);
     }
 
     .brand small {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
       font-weight: 500;
     }
@@ -83,17 +90,17 @@
     .header-right {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
 
     .pill {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      background: #242424;
-      border: 1px solid #383838;
-      padding: 0.35rem 0.75rem;
+      background: #1e1e1e;
+      border: 1px solid var(--border-strong);
+      padding: 0.35rem 0.7rem;
       border-radius: 9999px;
       color: var(--muted);
       white-space: nowrap;
@@ -101,21 +108,47 @@
 
     .score-pill {
       color: var(--accent);
-      border-color: rgba(255, 153, 0, 0.4);
+      border-color: rgba(255, 153, 0, 0.45);
+    }
+
+    .btn {
+      background: #222222;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: #2a2a2a;
+    }
+
+    .btn.active,
+    .btn.accent-btn {
+      background: var(--accent);
+      color: #000000;
+      border-color: var(--accent);
+    }
+
+    .btn.accent-btn:hover {
+      background: #e68a00;
+      border-color: #e68a00;
     }
 
     .stfu-btn {
-      background: #222222;
-      color: #ffffff;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.82rem;
-      transition: all 0.2s ease;
-      white-space: nowrap;
+      border-color: var(--accent);
     }
 
     .stfu-btn.muted {
@@ -126,23 +159,23 @@
     .progress-track {
       width: 100%;
       height: 3px;
-      background-color: #262626;
+      background: #222222;
     }
 
-    #progress-bar {
+    #progressBar {
       height: 100%;
       width: 0%;
-      background-color: var(--accent);
-      transition: width 0.3s ease;
+      background: var(--accent);
+      transition: width 0.25s ease;
     }
 
-    /* Wrong Answer Overlay */
+    /* Wrong Answer Popup */
     .wrong-popup {
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      z-index: 2000;
+      z-index: 2500;
       pointer-events: none;
       display: flex;
       justify-content: center;
@@ -160,9 +193,8 @@
       border-radius: 12px;
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
       border: 3px solid var(--incorrect-border);
-      display: block;
-      object-fit: contain;
       background: #111111;
+      object-fit: contain;
     }
 
     @keyframes popIn {
@@ -170,168 +202,246 @@
       to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
     }
 
-    /* Main Container */
+    /* Main Layout */
     main {
       width: 100%;
-      max-width: 56rem;
+      max-width: 64rem;
       padding: 1.5rem 1rem;
       display: flex;
       flex-direction: column;
       gap: 1.25rem;
     }
 
-    .banner-card {
-      background-color: var(--card);
+    .panel {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.25rem 1.5rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
-    .banner-card h2 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 0.25rem;
-    }
-
-    .banner-card p {
-      font-size: 0.85rem;
-      color: #a3a3a3;
-      line-height: 1.4;
-    }
-
-    /* Mode Selector & Quickie Bar */
-    .mode-container {
+      padding: 1.35rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       display: flex;
-      justify-content: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 1rem;
     }
 
-    .mode-btn {
-      background: #222222;
-      color: #ffffff;
-      border: 1px solid var(--border);
-      padding: 7px 18px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--accent);
-      color: #000000;
-      border-color: var(--accent);
-    }
-
-    .quickie-options-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: -0.5rem;
-    }
-
-    .quickie-options-bar.hidden {
-      display: none !important;
-    }
-
-    .quickie-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .count-chip {
-      background: #1e1e1e;
-      color: #e5e5e5;
-      border: 1px solid var(--border);
-      padding: 4px 12px;
+    .section-title {
       font-size: 0.78rem;
-      font-weight: 600;
-      border-radius: 9999px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
-    .count-chip.active {
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      background: #222222;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+    }
+
+    .chip.active {
       background: var(--accent);
       color: #000000;
       border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .pool-banner {
+      background: #141414;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .controls-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Exam Length Launcher Grid */
+    .launcher-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .launcher-btn {
+      background: #222222;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 1rem;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .launcher-btn:hover {
+      background: #2b2b2b;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .launcher-btn.chafing-btn {
+      border: 2px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .launcher-btn.chafing-btn:hover {
+      background: var(--accent);
+      color: #000000;
+    }
+
+    .launcher-btn small {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.75;
     }
 
     /* Question Cards */
     .question-card {
-      background-color: var(--card);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      padding: 1.4rem;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
-      gap: 0.9rem;
+      gap: 0.95rem;
+      transition: border-color 0.2s ease;
     }
 
-    .q-meta {
+    .question-card.unanswered-highlight {
+      border-color: rgba(255, 153, 0, 0.45);
+    }
+
+    .phase-banner {
+      background: rgba(255, 153, 0, 0.14);
+      border: 1px solid rgba(255, 153, 0, 0.4);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .card-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .q-number {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(255, 153, 0, 0.12);
+      border: 1px solid rgba(255, 153, 0, 0.3);
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
       align-items: center;
     }
 
-    .q-badge {
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      background: rgba(255, 153, 0, 0.1);
-      border: 1px solid rgba(255, 153, 0, 0.25);
-      padding: 3px 8px;
-      border-radius: 4px;
-    }
-
-    .q-diff {
-      font-size: 0.72rem;
+    .tag {
+      font-size: 0.7rem;
       font-weight: 700;
-      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #242424;
       color: var(--muted);
+      border: 1px solid var(--border-strong);
+      text-transform: uppercase;
     }
 
-    .q-stem {
+    .tag.unanswered-badge {
+      background: rgba(255, 153, 0, 0.16);
+      color: var(--accent);
+      border-color: rgba(255, 153, 0, 0.5);
+    }
+
+    .tag.hy-badge {
+      color: var(--accent);
+      border-color: rgba(255, 153, 0, 0.35);
+    }
+
+    .stem-text {
       font-size: 1.02rem;
       font-weight: 600;
-      line-height: 1.5;
-      color: #ffffff;
+      line-height: 1.52;
+      color: var(--text);
     }
 
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr;
+    .options-list {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      margin-top: 0.25rem;
     }
 
     .option-btn {
-      background-color: #242424;
-      border: 1px solid #383838;
+      width: 100%;
+      text-align: left;
+      background: #232323;
+      border: 1px solid #363636;
       border-radius: 8px;
       padding: 0.85rem 1rem;
       font-size: 0.92rem;
-      color: #e5e5e5;
+      color: var(--text);
       cursor: pointer;
-      text-align: left;
       display: flex;
       align-items: flex-start;
       gap: 0.65rem;
-      line-height: 1.4;
-      transition: background-color 0.15s, border-color 0.15s;
+      line-height: 1.42;
+      transition: all 0.15s ease;
+      font-family: inherit;
     }
 
     .option-btn:hover:not(:disabled) {
-      background-color: #2f2f2f;
+      background: #2c2c2c;
       border-color: var(--accent);
     }
 
@@ -339,32 +449,38 @@
       cursor: default;
     }
 
-    .opt-key {
+    .option-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    .option-btn.correct-choice {
+      background: var(--correct-bg) !important;
+      border-color: var(--correct-border) !important;
+      color: var(--text) !important;
+      opacity: 1 !important;
+      font-weight: 600;
+    }
+
+    .option-btn.incorrect-choice {
+      background: var(--incorrect-bg) !important;
+      border-color: var(--incorrect-border) !important;
+      color: var(--text) !important;
+      opacity: 1 !important;
+    }
+
+    .opt-letter {
       font-weight: 800;
       color: var(--accent);
       min-width: 18px;
     }
 
-    .option-btn.correct-choice {
-      background-color: var(--correct-bg) !important;
-      border-color: var(--correct-border) !important;
-      color: #ffffff !important;
-      font-weight: 600;
-    }
-
-    .option-btn.incorrect-choice {
-      background-color: var(--incorrect-bg) !important;
-      border-color: var(--incorrect-border) !important;
-      color: #ffffff !important;
-    }
-
     /* Explanation Box */
     .explanation-box {
-      margin-top: 0.75rem;
-      padding: 1.1rem 1.25rem;
+      margin-top: 0.5rem;
+      background: #121212;
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background-color: #121212;
+      padding: 1rem 1.15rem;
       display: flex;
       flex-direction: column;
       gap: 0.65rem;
@@ -378,7 +494,7 @@
       font-size: 0.95rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
     }
 
     .status-banner.correct {
@@ -389,207 +505,167 @@
       color: #ef4444;
     }
 
-    .ref-line {
-      font-size: 0.78rem;
-      font-style: italic;
-      color: var(--muted);
-      border-bottom: 1px solid #222222;
-      padding-bottom: 0.4rem;
-    }
-
-    .summary-text {
-      font-size: 0.88rem;
-      color: #dddddd;
-      line-height: 1.45;
-    }
-
     .rationale-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      margin-top: 0.25rem;
+      gap: 0.5rem;
     }
 
     .rationale-list li {
-      font-size: 0.82rem;
-      line-height: 1.4;
-      color: #a3a3a3;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: #cccccc;
     }
 
-    .rationale-list li strong {
-      color: #ffffff;
+    .rationale-tag-ok {
+      color: #22c55e;
+      font-weight: 800;
+    }
+
+    .rationale-tag-no {
+      color: #ef4444;
+      font-weight: 800;
+    }
+
+    /* Single Card Navigation */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+      gap: 0.75rem;
     }
 
     /* Summary Card */
-    .summary-card {
-      background-color: var(--card);
-      border: 1px solid var(--border);
+    .summary-panel {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
       border-radius: 14px;
       padding: 2.25rem 1.5rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
     }
 
-    .summary-card.hidden {
-      display: none !important;
-    }
-
-    .summary-title {
-      font-size: 1.35rem;
+    .summary-panel h2 {
+      font-size: 1.4rem;
       font-weight: 800;
       color: var(--accent);
     }
 
     .summary-score {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
     }
 
     .summary-msg {
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       color: #d4d4d4;
-      max-width: 32rem;
+      max-width: 34rem;
       line-height: 1.45;
     }
 
-    .retake-btn {
-      background-color: var(--accent);
-      color: #000000;
-      border: 1px solid var(--accent);
-      padding: 10px 24px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      border-radius: 6px;
-      cursor: pointer;
-      font-family: inherit;
-      margin: 4px;
-      display: inline-block;
-      text-decoration: none;
-      transition: background-color 0.2s, color 0.2s;
-    }
-
-    .retake-btn:hover {
-      background-color: #cc7a00;
-      border-color: #cc7a00;
-    }
-
-    .retake-btn.hub-btn {
-      background-color: #222222;
-      color: #ffffff;
-      border: 1px solid var(--accent);
-    }
-
-    .retake-btn.hub-btn:hover {
-      background-color: var(--accent);
-      color: #000000;
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
 
-  <!-- Audio Element -->
-  <audio id="wrongAudio" src="Wrong-answer.mp3" preload="auto"></audio>
+  <!-- Audio & Popup Feedback -->
+  <audio id="wrongAudio" preload="auto">
+    <source src="Wrong-answer.m4a" type="audio/mp4">
+    <source src="Wrong-answer.mp3" type="audio/mpeg">
+  </audio>
 
-  <!-- Wrong Answer Pop-up -->
   <div id="wrongPopup" class="wrong-popup hidden">
-    <img id="wrongImage" src="Erijah.png" alt="Wrong Answer">
+    <img id="wrongImage" src="Erijah.png" onerror="this.onerror=null;this.src='wrong-answer.png';" alt="Wrong Answer">
   </div>
 
   <!-- Sticky Header -->
   <header>
-    <div class="header-row">
-      <div class="brand">
-        <div>TECH-135 <span>Subluxation Analysis Quiz Hub</span></div>
-        <small>NBCE Part 1 Board Prep &middot; Rotating Bank</small>
+    <div class="header-inner">
+      <div class="header-left">
+        <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+        <div class="brand">
+          <h1>TECH-135 <span>Subluxation Analysis</span></h1>
+          <small>NBCE Board Prep &middot; Weeks 1–9 Exhaustive Bank</small>
+        </div>
       </div>
       <div class="header-right">
-        <button class="stfu-btn" id="stfuBtn">STFU Erijah</button>
-        <span class="pill" id="answered-display">Answered: 0 / 0</span>
-        <span class="pill score-pill" id="score-display">Score: 0 / 0 (0%)</span>
+        <span class="pill score-pill" id="scorePill">Score: 0 / 0 (0%)</span>
+        <span class="pill" id="progressPill">Menu</span>
+        <button class="btn accent-btn hidden" id="unansweredBtn">Unanswered Only (0)</button>
+        <button class="btn" id="modeBtn">View: One by One</button>
+        <button class="btn stfu-btn" id="stfuBtn">STFU Erijah</button>
+        <button class="btn hidden" id="menuBtn">Back to Menu</button>
       </div>
     </div>
-    <div class="progress-track"><div id="progress-bar"></div></div>
+    <div class="progress-track"><div id="progressBar"></div></div>
   </header>
 
-  <!-- Main Container -->
-  <main>
-    <div class="banner-card">
-      <h2>Comprehensive Subluxation &amp; Listings Board Drill</h2>
-      <p>Source-bound practice module aligned directly with lecture transcripts, VSC components, listing conventions across all spinal regions, and objective SOAP documentation standards.</p>
-    </div>
-
-    <!-- Mode Selector & Quickie Options Bar -->
-    <div class="mode-container" id="modeSelector">
-      <button class="mode-btn active" id="fullQuizBtn">Full Quiz (30 Qs)</button>
-      <button class="mode-btn" id="quickQuizBtn">Quickie Drill</button>
-    </div>
-
-    <div class="quickie-options-bar hidden" id="quickieOptionsBar">
-      <span class="quickie-label">Duration:</span>
-      <button class="count-chip" data-count="10">10 Questions</button>
-      <button class="count-chip active" data-count="20">20 Questions</button>
-      <button class="count-chip" data-count="25">25 Questions</button>
-    </div>
-
-    <!-- Dynamic Questions -->
-    <div id="quiz-container" style="display:flex; flex-direction:column; gap:1.25rem;"></div>
-
-    <!-- Summary Card -->
-    <div class="summary-card hidden" id="summaryCard">
-      <div class="summary-title" id="summaryTitle">Quiz Complete</div>
-      <div class="summary-score" id="summaryScore"></div>
-      <div class="summary-msg" id="summaryMsg"></div>
-      <div>
-        <button class="retake-btn" id="retakeBtn">Retake Quiz</button>
-        <button class="retake-btn" id="reviewBtn" style="display:none">Review Missed</button>
-        <a href="index.html" class="retake-btn hub-btn">Back to Main Page</a>
-      </div>
-    </div>
-  </main>
+  <!-- Main Workspace -->
+  <main id="appContainer"></main>
 
   <script>
+    const SUBJECTS = [
+      { title: "Definitions, History & VSC Model", week: "Wk 1" },
+      { title: "Spinal Listings & Contact Suffixes (C2–L5)", week: "Wk 2" },
+      { title: "Coupled Motion & Lateral Flexion Biomechanics", week: "Wk 3" },
+      { title: "Pelvis, Sacrum, Coccyx & Upper Cervical Listings", week: "Wk 4" },
+      { title: "Region-by-Listing Anatomical Identification", week: "Wk 5" },
+      { title: "Orthopedic & Motion Screening Tests", week: "Wk 6" },
+      { title: "Radiographic Line Analysis & X-Ray Correlation", week: "Wk 7" },
+      { title: "SOAP Documentation & Clinical Analysis Workflow", week: "Wk 8" }
+    ];
+
+    const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
+    const PHASE_LABEL = ['Phase 1: Basics', 'Phase 2: Core Concepts', 'Phase 3: Application / Hard'];
+
     const questionBank = [
       // =========================================================================
-      // QUARTER 1 (Slides 1–5): Definitions, History, Models & Foundations
+      // SUBJECT 0: Definitions, History & VSC Model (Wk 1)
       // =========================================================================
       {
-        id: 1,
-        quarter: 1,
-        slideRef: 4,
+        id: 2001,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-4",
         difficulty: "easy",
         priority: true,
-        stem: "Which of the following definitions represents the official National Board of Chiropractic Examiners (NBCE) standard for a chiropractic subluxation?",
+        stem: "Which definition represents the official licensing board standard for a chiropractic subluxation?",
         options: [
-          { text: "A partial dislocation of articular surfaces lacking neurological consequence", correct: false, why: "This describes a strict medical definition that excludes nervous system involvement. [Slide #4]" },
-          { text: "A bone out of place causing direct physical compression on a peripheral nerve", correct: false, why: "This describes the historical bone-out-of-place model rather than the NBCE standard. [Slide #4]" },
-          { text: "A joint dysfunction that occurs in skeletal joints, affects the nervous system, and may reduce function or contribute to disability", correct: true, why: "This matches the official four-point NBCE board definition. [Slide #4]" },
-          { text: "A structural spinal deformity requiring high-velocity osseous realignment", correct: false, why: "This describes an adjusting technique goal rather than a board subluxation definition. [Slide #4]" }
+          { text: "A partial dislocation of articular surfaces lacking neurological consequence", correct: false, why: "This describes the strict medical dictionary definition that excludes nervous system involvement. [Slide #4]" },
+          { text: "A bone out of place causing direct physical compression on a peripheral nerve", correct: false, why: "This describes the outdated bone-out-of-place model rather than modern board standards. [Slide #4]" },
+          { text: "A joint dysfunction that occurs in skeletal joints, affects the nervous system, and may reduce function or contribute to disability", correct: true, why: "This matches the four-point National Board of Chiropractic Examiners (NBCE) subluxation definition. [Slide #4]" },
+          { text: "A structural spinal deformity requiring high-velocity osseous realignment", correct: false, why: "This describes a biomechanical adjusting objective rather than a board subluxation definition. [Slide #4]" }
         ]
       },
       {
-        id: 2,
-        quarter: 1,
-        slideRef: 5,
+        id: 2002,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-5",
         difficulty: "easy",
         priority: false,
         stem: "The historical 1688 Oxford Dictionary defined a subluxation as a _______, less than a dislocation.",
         options: [
           { text: "sprain", correct: true, why: "Historical medical literature defined a subluxation as a sprain, less than a dislocation. [Slide #5]" },
-          { text: "fracture", correct: false, why: "A fracture indicates structural osseous disruption rather than a subluxation. [Slide #5]" },
+          { text: "fracture", correct: false, why: "A fracture indicates structural osseous discontinuity rather than a subluxation. [Slide #5]" },
           { text: "contusion", correct: false, why: "A contusion is a blunt force soft-tissue injury without articular displacement. [Slide #5]" },
           { text: "herniation", correct: false, why: "A herniation refers specifically to intervertebral disc nucleus displacement. [Slide #5]" }
         ]
       },
       {
-        id: 3,
-        quarter: 1,
-        slideRef: 5,
+        id: 2003,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-5",
         difficulty: "medium",
         priority: true,
         stem: "What core clinical element does the traditional medical definition of subluxation omit that modern chiropractic definitions emphasize?",
@@ -601,23 +677,25 @@
         ]
       },
       {
-        id: 4,
-        quarter: 1,
-        slideRef: 6,
+        id: 2004,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-6",
         difficulty: "medium",
         priority: true,
-        stem: "The Association of Chiropractic Colleges (ACC) consensus definition emphasizes that a chiropractic subluxation is an articular change that directly compromises:",
+        stem: "The consensus definition of chiropractic subluxation emphasizes a complex of functional, structural, and pathological articular changes that directly compromise:",
         options: [
-          { text: "neural integrity and may influence organ system function", correct: true, why: "The ACC consensus definition highlights compromise of neural integrity and organ system function. [Slide #6]" },
-          { text: "articular cartilage thickness through immediate fissuring", correct: false, why: "Cartilage fissuring describes late osteoarthritis rather than the ACC definition. [Slide #6]" },
+          { text: "neural integrity and may influence organ system function", correct: true, why: "The Association of Chiropractic Colleges (ACC) consensus definition highlights compromise of neural integrity and organ system function. [Slide #6]" },
+          { text: "articular cartilage thickness through immediate fissuring", correct: false, why: "Cartilage fissuring describes late osteoarthritis rather than the consensus definition. [Slide #6]" },
           { text: "dural sac patency requiring surgical decompression", correct: false, why: "Subluxations fall within conservative care, not neurosurgical emergencies. [Slide #6]" },
           { text: "microvascular circulation exclusively in paraspinal muscles", correct: false, why: "This focuses too narrowly on isolated soft tissue changes. [Slide #6]" }
         ]
       },
       {
-        id: 5,
-        quarter: 1,
-        slideRef: 7,
+        id: 2005,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-7",
         difficulty: "medium",
         priority: false,
         stem: "The early 3-component theoretical model of subluxation required the presence of misalignment, restriction, and _______.",
@@ -629,58 +707,28 @@
         ]
       },
       {
-        id: 6,
-        quarter: 1,
-        slideRef: 6,
-        difficulty: "hard",
-        priority: false,
-        stem: "In the modern consensus framework, subluxation is conceptualized as a multi-step sequence progressing from joint dysfunction to neurological changes, soft tissue changes, and ultimately:",
-        options: [
-          { text: "inflammation and physiological adaptation", correct: true, why: "The sequence progresses through joint dysfunction, neurological alteration, soft tissue changes, inflammation, and physiological adaptation. [Slide #6]" },
-          { text: "spontaneous hypermobility and capsular rupture", correct: false, why: "Uncorrected joint complexes produce hypomobility and degenerative remodeling rather than capsular tearing. [Slide #6]" },
-          { text: "immediate complete spinal cord transection", correct: false, why: "Subluxation pathophysiology involves chronic conservative dysfunction rather than acute cord transection. [Slide #6]" },
-          { text: "isolated peripheral autonomic nerve atrophy", correct: false, why: "Pathophysiology involves generalized tissue adaptation and trophic remodeling rather than isolated nerve loss. [Slide #6]" }
-        ]
-      },
-      {
-        id: 7,
-        quarter: 1,
-        slideRef: 7,
-        difficulty: "hard",
-        priority: true,
-        stem: "Why does modern chiropractic education emphasize the 5-component Vertebral Subluxation Complex (VSC) model over historical models?",
-        options: [
-          { text: "It provides quantifiable clinical findings that can be documented across examination categories", correct: true, why: "The 5-component model allows clinicians to quantify and document physical examination findings. [Slide #7]" },
-          { text: "It proves that osseous misalignment is the sole primary cause of visceral disease", correct: false, why: "The model rejects monocausal theories in favor of an interacting multifactorial complex. [Slide #7]" },
-          { text: "It eliminates the need for physical palpation by relying entirely on patient symptoms", correct: false, why: "The model relies heavily on objective physical palpation and testing rather than subjective pain. [Slide #7]" },
-          { text: "It restricts chiropractic examination to radiographic analysis alone", correct: false, why: "The model integrates motion, tissue texture, neurology, and radiographic findings. [Slide #7]" }
-        ]
-      },
-
-      // =========================================================================
-      // QUARTER 2 (Slides 6–10): The 5-Component VSC Model & Clinical Findings
-      // =========================================================================
-      {
-        id: 8,
-        quarter: 2,
-        slideRef: 8,
+        id: 2006,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-8",
         difficulty: "easy",
         priority: true,
-        stem: "Within the 5-component VSC model, which component evaluates joint hypomobility, fixation, and loss of end-play springiness?",
+        stem: "Within the 5-component Vertebral Subluxation Complex model, which component evaluates joint hypomobility, fixation, and loss of end-play springiness?",
         options: [
-          { text: "Kinesiopathology", correct: true, why: "Kinesiopathology encompasses altered joint biomechanics, hypomobility, and loss of end-play springiness. [Slide #8]" },
+          { text: "Kinesiopathology", correct: true, why: "Kinesiopathology encompasses altered joint biomechanics, hypomobility, posture, and loss of end-play springiness. [Slide #8]" },
           { text: "Neuropathology", correct: false, why: "Neuropathology focuses on neural compression, facilitation, and nerve conduction alterations. [Slide #8]" },
           { text: "Myopathology", correct: false, why: "Myopathology pertains to hypertonicity, spasm, and altered muscular tone. [Slide #8]" },
           { text: "Histopathology", correct: false, why: "Histopathology encompasses cellular inflammation, vascular permeability, and local edema. [Slide #8]" }
         ]
       },
       {
-        id: 9,
-        quarter: 2,
-        slideRef: 10,
+        id: 2007,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-10",
         difficulty: "easy",
         priority: true,
-        stem: "The concept of a facilitated spinal segment or nerve compression lesion is classified under _______ in the VSC model.",
+        stem: "The concept of a facilitated spinal segment or nerve compression lesion is classified under _______ in the 5-component subluxation model.",
         options: [
           { text: "neuropathology", correct: true, why: "Facilitated segments and compressive neural lesions represent neuropathology. [Slide #10]" },
           { text: "histopathology", correct: false, why: "Histopathology governs cellular exudates, fluid accumulation, and local edema. [Slide #10]" },
@@ -689,26 +737,28 @@
         ]
       },
       {
-        id: 10,
-        quarter: 2,
-        slideRef: 9,
+        id: 2008,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-9",
         difficulty: "medium",
         priority: true,
-        stem: "A practitioner identifies paraspinal muscle hypertonicity and acute paraspinal spasm. This clinical finding corresponds to which VSC component?",
+        stem: "A practitioner identifies paraspinal muscle hypertonicity and acute muscle spasm. This clinical finding corresponds to which subluxation component?",
         options: [
-          { text: "Myopathology", correct: true, why: "Muscular tone alterations including paraspinal spasm and hypertonicity fall under myopathology. [Slide #9]" },
+          { text: "Myopathology", correct: true, why: "Muscular tone alterations including paraspinal spasm, hypertonicity, and hypotonicity fall under myopathology. [Slide #9]" },
           { text: "Kinesiopathology", correct: false, why: "Kinesiopathology is restricted to joint motion restriction and positional alignment. [Slide #9]" },
           { text: "Histopathology", correct: false, why: "Histopathology evaluates tissue fluid changes, swelling, and biochemical mediators. [Slide #9]" },
           { text: "Pathophysiology", correct: false, why: "Pathophysiology reflects long-term structural osseous and trophic degeneration. [Slide #9]" }
         ]
       },
       {
-        id: 11,
-        quarter: 2,
-        slideRef: 11,
+        id: 2009,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-11",
         difficulty: "medium",
         priority: true,
-        stem: "Palpable local fluid accumulation, boggy edema, and localized inflammatory heat adjacent to a joint unit fall under which VSC component?",
+        stem: "Palpable local fluid accumulation, boggy edema, and localized inflammatory heat adjacent to a joint unit fall under which subluxation component?",
         options: [
           { text: "Histopathology", correct: true, why: "Fluid edema, vascular congestion, and localized inflammation fall under histopathology. [Slide #11]" },
           { text: "Kinesiopathology", correct: false, why: "Kinesiopathology represents functional motion aberrations and joint fixation. [Slide #11]" },
@@ -717,42 +767,30 @@
         ]
       },
       {
-        id: 12,
-        quarter: 2,
-        slideRef: 10,
-        difficulty: "medium",
-        priority: false,
-        stem: "Paraspinal dual-probe heat instrumentation (such as a Nervoscope) detects which physiological phenomenon during spinal examination?",
-        options: [
-          { text: "Cutaneous temperature differentials caused by local vasomotor and inflammatory changes", correct: true, why: "Instrumentation detects skin temperature differentials caused by vasomotor and inflammatory alterations at the nerve level. [Slide #10]" },
-          { text: "Direct electrical action potentials firing across the supraspinous ligament", correct: false, why: "Ligaments do not generate action potentials, which are recorded via EMG. [Slide #10]" },
-          { text: "Acoustic crepitus produced by zygapophyseal joint vacuum phenomenon", correct: false, why: "Vacuum phenomenon is visualized on radiographs or heard as joint cavitation, not thermal readings. [Slide #10]" },
-          { text: "Static friction coefficients between superficial fascial layers", correct: false, why: "Thermal instrumentation measures infrared heat emission, not biomechanical fascial glide. [Slide #10]" }
-        ]
-      },
-      {
-        id: 13,
-        quarter: 2,
-        slideRef: 12,
+        id: 2010,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-12",
         difficulty: "hard",
         priority: true,
-        stem: "A chronic subluxation presenting with extensive disc desiccation, subchondral sclerosis, and osteophytosis is categorized under which VSC component?",
+        stem: "A chronic subluxation presenting with extensive disc desiccation, subchondral sclerosis, osteophytosis, and end-organ trophic degeneration is categorized under which component?",
         options: [
-          { text: "Pathophysiology", correct: true, why: "Disc desiccation, subchondral sclerosis, and endplate remodeling represent end-stage pathophysiological degeneration. [Slide #12]" },
+          { text: "Pathophysiology", correct: true, why: "Disc desiccation, subchondral sclerosis, endplate remodeling, and chronic end-organ changes represent pathophysiology. [Slide #12]" },
           { text: "Histopathology", correct: false, why: "Histopathology refers to immediate cellular exudates, fluid accumulation, and local heat. [Slide #12]" },
           { text: "Myopathology", correct: false, why: "Myopathology represents muscle reactivity including spasm and atrophy. [Slide #12]" },
           { text: "Neuropathology", correct: false, why: "Neuropathology evaluates nerve facilitation, reflex abnormalities, and compressive lesions. [Slide #12]" }
         ]
       },
       {
-        id: 14,
-        quarter: 2,
-        slideRef: 10,
-        difficulty: "hard",
+        id: 2011,
+        subjectIndex: 0,
+        week: "Wk 1",
+        slideRef: "Slide-10",
+        difficulty: "medium",
         priority: false,
-        stem: "Testing deep tendon reflexes, sensory pinwheel response, and light touch perception primarily assesses which VSC component?",
+        stem: "Testing deep tendon reflexes, two-point discrimination, pinwheel response, and light touch perception primarily assesses which subluxation component?",
         options: [
-          { text: "Neuropathology", correct: true, why: "Reflexes, pinwheel sensory changes, and light touch quantify altered neural conduction within neuropathology. [Slide #10]" },
+          { text: "Neuropathology", correct: true, why: "Reflexes, two-point discrimination, pinwheel sensory changes, and light touch quantify altered neural conduction within neuropathology. [Slide #10]" },
           { text: "Kinesiopathology", correct: false, why: "Sensory testing evaluates neural pathways rather than articular kinematics or joint play. [Slide #10]" },
           { text: "Histopathology", correct: false, why: "Sensory changes reflect neural function rather than cellular inflammatory fluid. [Slide #10]" },
           { text: "Pathophysiology", correct: false, why: "Reflex testing detects functional conduction changes rather than end-stage structural bony decay. [Slide #10]" }
@@ -760,26 +798,13 @@
       },
 
       // =========================================================================
-      // QUARTER 3 (Slides 11–15): SOAP Rules, Palmer-Gonstead C2–L5 & Diversified
+      // SUBJECT 1: Spinal Listings & Contact Suffixes C2–L5 (Wk 2)
       // =========================================================================
       {
-        id: 15,
-        quarter: 3,
-        slideRef: 13,
-        difficulty: "easy",
-        priority: true,
-        stem: "To properly document a subluxation in patient records, a clinician must demonstrate findings from at least _______ distinct examination categories.",
-        options: [
-          { text: "three", correct: true, why: "Clinical documentation standards require a minimum of three findings from different analytical categories. [Slide #13]" },
-          { text: "one", correct: false, why: "A single clinical finding is insufficient to justify a subluxation diagnosis. [Slide #13]" },
-          { text: "five", correct: false, why: "A clinician is not required to document all five VSC components at every single encounter. [Slide #13]" },
-          { text: "six", correct: false, why: "Six independent categories exceeds standard clinical and regulatory documentation criteria. [Slide #13]" }
-        ]
-      },
-      {
-        id: 16,
-        quarter: 3,
-        slideRef: 14,
+        id: 2012,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-14",
         difficulty: "easy",
         priority: true,
         stem: "What is the universal anatomical reference landmark for all Palmer-Gonstead spinal listings from C2 through L5?",
@@ -791,237 +816,1187 @@
         ]
       },
       {
-        id: 17,
-        quarter: 3,
-        slideRef: 15,
+        id: 2013,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
         difficulty: "medium",
         priority: true,
-        stem: "When adjusting a thoracic rotary listing such as T6 PRI, the doctor contacts the transverse process on the side of the open wedge, denoted with the suffix _______.",
+        stem: "When adjusting a thoracic rotary listing such as T6 PRI, the clinician contacts the transverse process on the side of the open wedge, denoted with the suffix _______.",
         options: [
-          { text: "-t", correct: true, why: "Thoracic rotary listings contact the transverse process on the side of the wedge, denoted by '-t' (e.g., PRI-t). [Slide #15]" },
+          { text: "-t", correct: true, why: "Thoracic rotary listings contact the transverse process on the side of the open wedge, denoted by '-t' (PRI-t). [Slide #15]" },
           { text: "-m", correct: false, why: "The suffix '-m' designates a mammillary process contact utilized exclusively in the lumbar spine. [Slide #15]" },
           { text: "-la", correct: false, why: "The suffix '-la' designates a lamina contact utilized exclusively in the cervical spine. [Slide #15]" },
-          { text: "-sp", correct: false, why: "Spinous process contacts are used for simple listings (PRS/PLS) and do not use a '-sp' suffix. [Slide #15]" }
+          { text: "-sp", correct: false, why: "Spinous process contacts are used for simple listings and do not use a '-sp' suffix. [Slide #15]" }
         ]
       },
       {
-        id: 18,
-        quarter: 3,
-        slideRef: 15,
+        id: 2014,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
         difficulty: "medium",
         priority: true,
-        stem: "When adjusting an L4 PLI listing, what specific contact point is selected on the side of the wedge, and what suffix is appended?",
+        stem: "When adjusting an L4 PLI listing, what specific contact point is selected on the side of the open wedge, and what suffix is appended?",
         options: [
-          { text: "Mammillary process; -m", correct: true, why: "Lumbar rotary listings utilize the mammillary process on the open wedge side, suffixed with '-m'. [Slide #15]" },
+          { text: "Mammillary process; -m", correct: true, why: "Lumbar rotary listings utilize the mammillary process on the open wedge side, suffixed with '-m' (PLI-m). [Slide #15]" },
           { text: "Lamina; -la", correct: false, why: "Lamina contacts with '-la' are specific to cervical rotary listings. [Slide #15]" },
           { text: "Transverse process; -t", correct: false, why: "Transverse process contacts with '-t' are used in the thoracic spine. [Slide #15]" },
           { text: "Spinous process; -sp", correct: false, why: "Simple listings contact the spinous process; rotary listings contact regional lateral structures. [Slide #15]" }
         ]
       },
       {
-        id: 19,
-        quarter: 3,
-        slideRef: 15,
+        id: 2015,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
         difficulty: "medium",
         priority: true,
-        stem: "During cervical spine evaluation (C2–C7), a Palmer-Gonstead listing of PL translates to which Diversified listing?",
+        stem: "During cervical spine evaluation from C2 through C7, a Palmer-Gonstead listing of PL translates to which Diversified listing?",
         options: [
-          { text: "Body Right", correct: true, why: "Spinous left means the vertebral body has rotated posterior on the right, which Diversified lists as Body Right. [Slide #15]" },
-          { text: "Body Left", correct: false, why: "Body Left corresponds to a spinous right (PR) listing. [Slide #15]" },
+          { text: "Body Right", correct: true, why: "Spinous left (PL) means the vertebral body has rotated posterior on the right, which Diversified lists as Body Right (BR). [Slide #15]" },
+          { text: "Body Left", correct: false, why: "Body Left (BL) corresponds to a spinous right (PR) listing. [Slide #15]" },
           { text: "Body Superior", correct: false, why: "Diversified cervical listings do not use a Body Superior designation. [Slide #15]" },
           { text: "Body Anterior", correct: false, why: "Vertebral listings C2–L5 are listed for posteriority, not primary anteriority. [Slide #15]" }
         ]
       },
       {
-        id: 20,
-        quarter: 3,
-        slideRef: 15,
+        id: 2016,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
         difficulty: "hard",
         priority: true,
         stem: "In the Diversified cervical system, a listing of Body Left corresponds to reduced _______ rotation.",
         options: [
-          { text: "right", correct: true, why: "Body Left equals spinous right (PR), meaning the vertebra cannot turn back to the right (reduced right rotation). [Slide #15]" },
+          { text: "right", correct: true, why: "Body Left (BL) equals spinous right (PR), meaning the vertebra cannot turn back to the right (reduced right rotation). [Slide #15]" },
           { text: "left", correct: false, why: "Body Left is equivalent to spinous right (PR), which restricts right rotation, not left rotation. [Slide #15]" },
           { text: "bilateral axial", correct: false, why: "Asymmetrical rotational subluxations restrict one specific rotational direction. [Slide #15]" },
           { text: "circumductory", correct: false, why: "Spinal coupling does not create generalized circumduction restriction. [Slide #15]" }
         ]
       },
       {
-        id: 21,
-        quarter: 3,
-        slideRef: 15,
+        id: 2017,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
         difficulty: "hard",
         priority: true,
         stem: "Motion palpation of L3 reveals reduced extension, reduced left rotation, and reduced right lateral flexion. What is the corresponding listing?",
         options: [
-          { text: "PLI", correct: true, why: "Reduced extension = P; reduced left rotation = spinous left (PL); reduced right lateral flexion = wedge on the right/inferior (PLI). [Slide #15]" },
+          { text: "PLI", correct: true, why: "Reduced extension = P; reduced left rotation = spinous left (PL); reduced right lateral flexion = wedge on the opposite/right side (PLI). [Slide #15]" },
           { text: "PLS", correct: false, why: "PLS features wedging on the same side as spinous rotation, causing reduced left lateral flexion. [Slide #15]" },
           { text: "PRS", correct: false, why: "PRS restricts right rotation and right lateral flexion. [Slide #15]" },
           { text: "PRI", correct: false, why: "PRI restricts right rotation and left lateral flexion. [Slide #15]" }
         ]
       },
       {
-        id: 22,
-        quarter: 3,
-        slideRef: 13,
-        difficulty: "hard",
-        priority: false,
-        stem: "When establishing the objective portion of a SOAP note, how is motion palpation restriction across three planes counted?",
+        id: 2018,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
+        difficulty: "medium",
+        priority: true,
+        stem: "A PLS listing in the lumbar spine produces which combination of segmental motion restrictions?",
         options: [
-          { text: "As a single objective finding toward the three-category requirement", correct: true, why: "Motion palpation findings across multiple planes count collectively as one category finding, not three. [Slide #13]" },
-          { text: "As three independent objective findings satisfying the complete SOAP threshold", correct: false, why: "Counting multiple planes from one test violates the requirement for three distinct examination categories. [Slide #13]" },
-          { text: "As two functional findings if lateral flexion and rotation are coupled", correct: false, why: "Coupled motions are biomechanically linked and still count as a single motion palpation category. [Slide #13]" },
-          { text: "As an unquantified qualitative finding requiring immediate radiographic validation", correct: false, why: "Motion palpation is a valid objective category and does not require mandatory immediate radiography. [Slide #13]" }
+          { text: "Reduced extension, reduced left rotation, reduced left lateral flexion", correct: true, why: "P = reduced extension, L = reduced left rotation, S = wedge on the same side as the spinous, restricting left lateral flexion. [Slide #15]" },
+          { text: "Reduced extension, reduced right rotation, reduced right lateral flexion", correct: false, why: "That combination describes a PRS listing. [Slide #15]" },
+          { text: "Reduced extension, reduced left rotation, reduced right lateral flexion", correct: false, why: "That combination describes a PLI listing. [Slide #15]" },
+          { text: "Reduced flexion, reduced left rotation, reduced left lateral flexion", correct: false, why: "Posteriority (P) restricts extension rather than flexion. [Slide #15]" }
+        ]
+      },
+      {
+        id: 2019,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
+        difficulty: "medium",
+        priority: true,
+        stem: "A PRI listing produces which combination of segmental motion restrictions?",
+        options: [
+          { text: "Reduced extension, reduced right rotation, reduced left lateral flexion", correct: true, why: "The spinous is right (restricting right rotation), and inferior (I) places the wedge on the opposite left side (restricting left lateral flexion). [Slide #15]" },
+          { text: "Reduced extension, reduced right rotation, reduced right lateral flexion", correct: false, why: "That combination describes a PRS listing. [Slide #15]" },
+          { text: "Reduced extension, reduced left rotation, reduced left lateral flexion", correct: false, why: "That combination describes a PLS listing. [Slide #15]" },
+          { text: "Reduced flexion, reduced right rotation, reduced left lateral flexion", correct: false, why: "Posteriority (P) indicates reduced extension. [Slide #15]" }
+        ]
+      },
+      {
+        id: 2020,
+        subjectIndex: 1,
+        week: "Wk 2",
+        slideRef: "Slide-15",
+        difficulty: "medium",
+        priority: true,
+        stem: "What biomechanical rule reliably predicts the rotational and lateral bending restrictions of a C2–L5 segmental listing?",
+        options: [
+          { text: "The side the segment is already rotated or wedged toward is the side it cannot return from", correct: true, why: "Rotation restriction matches the spinous side; S places the wedge on the spinous side, while I places the wedge on the opposite side. [Slide #15]" },
+          { text: "Rotational restriction is always on the side opposite the spinous process", correct: false, why: "Rotational restriction is always on the same side as the spinous process. [Slide #15]" },
+          { text: "Lateral flexion is always restricted bilaterally regardless of wedging", correct: false, why: "Unilateral wedging restricts lateral flexion exclusively toward the open wedge side. [Slide #15]" },
+          { text: "Extension is unrestricted whenever inferior wedging is present", correct: false, why: "Posteriority (P) restricts extension across all P, PR/PL, PRS/PLS, and PRI/PLI listings. [Slide #15]" }
         ]
       },
 
       // =========================================================================
-      // QUARTER 4 (Slides 16–18): Pelvis, Sacrum, Coccyx & Upper Cervical
+      // SUBJECT 2: Coupled Motion & Lateral Flexion Biomechanics (Wk 3)
       // =========================================================================
       {
-        id: 23,
-        quarter: 4,
-        slideRef: 16,
-        difficulty: "easy",
+        id: 2021,
+        subjectIndex: 2,
+        week: "Wk 3",
+        slideRef: "Lecture Transcript",
+        difficulty: "hard",
         priority: true,
-        stem: "What is the primary anatomical reference landmark used to formulate all ilium (innominate) subluxation listings?",
+        stem: "During lateral flexion of the CERVICAL spine from C2 through C7, toward which side does the spinous process swing?",
         options: [
-          { text: "Posterior superior iliac spine (PSIS)", correct: true, why: "The PSIS serves as the universal reference landmark for ilium listings (PI, AS, IN, EX). [Slide #16]" },
-          { text: "Anterior superior iliac spine (ASIS)", correct: false, why: "ASIS is referenced during postural analysis but is not the primary listing landmark. [Slide #16]" },
-          { text: "Ischial tuberosity", correct: false, why: "The ischial tuberosity is used during leg check procedures, not as the primary listing marker. [Slide #16]" },
-          { text: "Sacral ala", correct: false, why: "The sacral ala is the reference point for sacral SI joint listings, not ilium listings. [Slide #16]" }
+          { text: "The convex side", correct: true, why: "In the cervical spine, the spinous swings to the convex side (opposite the direction of lateral bend) during lateral flexion. [Lecture Transcript]" },
+          { text: "The concave side", correct: false, why: "Swinging to the concave side is the lumbar pattern; the cervical spine rotates toward the convexity. [Lecture Transcript]" },
+          { text: "It remains strictly midline without coupled rotation", correct: false, why: "Lateral flexion is coupled with spinous rotation in every spinal region. [Lecture Transcript]" },
+          { text: "It swings to the concave side exclusively in C5–C7", correct: false, why: "The convex pattern holds continuously throughout C2–C7 and into the upper thoracics. [Lecture Transcript]" }
         ]
       },
       {
-        id: 24,
-        quarter: 4,
-        slideRef: 16,
+        id: 2022,
+        subjectIndex: 2,
+        week: "Wk 3",
+        slideRef: "Lecture Transcript",
+        difficulty: "hard",
+        priority: true,
+        stem: "During lateral flexion of the LUMBAR spine, toward which side does the spinous process swing?",
+        options: [
+          { text: "The concave side", correct: true, why: "In the lumbar spine, the spinous swings to the concave side (the same side as the lateral bend). [Lecture Transcript]" },
+          { text: "The convex side", correct: false, why: "Swinging to the convex side is the cervical pattern; the lumbar spine rotates toward the concavity. [Lecture Transcript]" },
+          { text: "It does not move because lumbar facets block coupled rotation", correct: false, why: "Lumbar lateral flexion is coupled with spinous rotation toward the concavity. [Lecture Transcript]" },
+          { text: "It swings to the convex side exclusively at L5", correct: false, why: "The concave pattern applies throughout L1–L5. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2023,
+        subjectIndex: 2,
+        week: "Wk 3",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "A patient laterally flexes the neck to the left. Which statement accurately describes the arc and spinous process motion?",
+        options: [
+          { text: "The left side is concave, and the spinous processes swing toward the right side", correct: true, why: "Bending left makes the left side concave and the right side convex; cervical spinouses swing to the convex (right) side. [Lecture Transcript]" },
+          { text: "The left side is convex, and the spinous processes swing left", correct: false, why: "The side of the bend is concave, not convex. [Lecture Transcript]" },
+          { text: "The left side is concave, and the spinous processes swing left", correct: false, why: "That describes the lumbar pattern; cervical spinouses go to the convex side. [Lecture Transcript]" },
+          { text: "The spinous processes remain stationary while only the vertebral bodies translate", correct: false, why: "Coupled motion displaces the spinous processes predictably in every spinal region. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2024,
+        subjectIndex: 2,
+        week: "Wk 3",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "A patient bends to the left through the lumbar spine. Which statement accurately describes the coupled spinous motion?",
+        options: [
+          { text: "The left side is concave, and the spinous processes swing to the left", correct: true, why: "Lumbar spinouses swing to the concave side, which is the same side as the lateral bend (left). [Lecture Transcript]" },
+          { text: "The left side is concave, and the spinous processes swing to the right", correct: false, why: "That describes the cervical pattern. [Lecture Transcript]" },
+          { text: "The left side is convex, and the spinous processes swing to the left", correct: false, why: "The side of the lateral bend is concave, not convex. [Lecture Transcript]" },
+          { text: "The spinous processes swing right because an open wedge forms on the right", correct: false, why: "Regional facet orientation governs normal coupled motion direction, not static wedging. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2025,
+        subjectIndex: 2,
+        week: "Wk 3",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: false,
+        stem: "Which regional pattern of spinous coupling during lateral flexion across the entire vertebral column is correct?",
+        options: [
+          { text: "Cervical and upper thoracic swing convex; lumbar and lower thoracic swing concave", correct: true, why: "The upper thoracic spine acts like the cervical spine down to roughly T7 before transitioning to the lumbar concave pattern. [Lecture Transcript]" },
+          { text: "Cervical swings concave; lumbar swings convex", correct: false, why: "This reverses the coupled biomechanics of both regions. [Lecture Transcript]" },
+          { text: "All spinal regions swing toward the convex side", correct: false, why: "The lumbar and lower thoracic spine rotate toward the concavity. [Lecture Transcript]" },
+          { text: "All spinal regions swing toward the concave side", correct: false, why: "The cervical and upper thoracic spine rotate toward the convexity. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2026,
+        subjectIndex: 2,
+        week: "Wk 3",
+        slideRef: "Lecture Transcript",
+        difficulty: "hard",
+        priority: true,
+        stem: "During cervical lateral flexion palpation at C5, the spinous pushes into your finger on the left during right bending, but fails to push right during left bending. What does this indicate?",
+        options: [
+          { text: "Reduced left lateral flexion because the spinous failed to swing to the convex side", correct: true, why: "When bending left, the cervical spinous must swing right (convex); failure to move indicates reduced left lateral flexion and a left wedge. [Lecture Transcript]" },
+          { text: "Reduced right lateral flexion because the spinous swung left", correct: false, why: "Right lateral flexion produced normal convex spinous movement to the left. [Lecture Transcript]" },
+          { text: "Isolated loss of segmental extension without lateral wedging", correct: false, why: "Lateral bending palpation tests coronal plane wedging, not sagittal extension. [Lecture Transcript]" },
+          { text: "Normal biomechanics because cervical spinouses swing to the concave side", correct: false, why: "Cervical spinouses swing to the convex side, not the concave side. [Lecture Transcript]" }
+        ]
+      },
+
+      // =========================================================================
+      // SUBJECT 3: Pelvis, Sacrum, Coccyx & Upper Cervical Listings (Wk 4)
+      // =========================================================================
+      {
+        id: 2027,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-16",
+        difficulty: "easy",
+        priority: true,
+        stem: "What is the primary anatomical reference landmark used to formulate all ilium subluxation listings?",
+        options: [
+          { text: "Posterior superior iliac spine", correct: true, why: "The posterior superior iliac spine (PSIS) serves as the universal reference landmark for ilium listings (PI, AS, IN, EX). [Slide #16]" },
+          { text: "Anterior superior iliac spine", correct: false, why: "The anterior superior iliac spine (ASIS) is used in postural analysis, not as the listing reference point. [Slide #16]" },
+          { text: "Ischial tuberosity", correct: false, why: "The ischial tuberosity is referenced during leg check procedures, not as the primary listing marker. [Slide #16]" },
+          { text: "Sacral ala", correct: false, why: "The sacral ala is the reference point for sacral sacroiliac (SI) joint listings, not ilium listings. [Slide #16]" }
+        ]
+      },
+      {
+        id: 2028,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-16",
         difficulty: "easy",
         priority: true,
         stem: "When the sacrum subluxates relative to L5 at the disc level, what is the anatomical reference point and corresponding listing?",
         options: [
-          { text: "Sacral base; Base Posterior (BP)", correct: true, why: "L5-S1 subluxation references the sacral base, designated Base Posterior (BP) when rocked posterior. [Slide #16]" },
-          { text: "Sacral apex; Apex Posterior (AP)", correct: false, why: "The sacral apex is not the primary listing landmark for lumbosacral disc articulations. [Slide #16]" },
-          { text: "Sacral ala; P-R", correct: false, why: "The sacral ala is the reference point for SI joint subluxations rather than the L5 disc. [Slide #16]" },
-          { text: "PSIS; BP", correct: false, why: "The PSIS is the reference landmark for ilium listings rather than sacral listings. [Slide #16]" }
+          { text: "Sacral base; Base Posterior", correct: true, why: "L5–S1 subluxation references the sacral base, designated Base Posterior (BP) when rocked posteriorly. [Slide #16]" },
+          { text: "Sacral apex; Apex Posterior", correct: false, why: "The sacral apex is not the primary listing landmark for lumbosacral disc articulations. [Slide #16]" },
+          { text: "Sacral ala; P-R", correct: false, why: "The sacral ala is the reference point for sacroiliac joint subluxations rather than the L5 disc. [Slide #16]" },
+          { text: "Posterior superior iliac spine; BP", correct: false, why: "The PSIS is the reference landmark for ilium listings rather than sacral listings. [Slide #16]" }
         ]
       },
       {
-        id: 25,
-        quarter: 4,
-        slideRef: 17,
+        id: 2029,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-17",
         difficulty: "easy",
         priority: false,
-        stem: "Which of the following represents the recognized clinical subluxation listings for the coccyx?",
+        stem: "Which set represents the recognized clinical subluxation listings for the coccyx?",
         options: [
-          { text: "A, A-R, A-L", correct: true, why: "The coccyx misaligns anteriorly and is listed as A, A-R, or A-L. [Slide #17]" },
+          { text: "A, A-R, A-L", correct: true, why: "The coccyx misaligns anteriorly and is listed as Anterior (A), Anterior-Right (A-R), or Anterior-Left (A-L). [Slide #17]" },
           { text: "P, P-R, P-L", correct: false, why: "The coccyx misaligns anteriorly; posterior coccyx listings are not recognized. [Slide #17]" },
           { text: "PI, AS, EX, IN", correct: false, why: "These represent ilium listings referencing the PSIS. [Slide #17]" },
-          { text: "BP, BL, BR", correct: false, why: "BP is sacral base posterior; BL/BR are Diversified cervical body listings. [Slide #17]" }
+          { text: "BP, BL, BR", correct: false, why: "BP is sacral base posterior; BL and BR are Diversified cervical body listings. [Slide #17]" }
         ]
       },
       {
-        id: 26,
-        quarter: 4,
-        slideRef: 18,
+        id: 2030,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-18",
         difficulty: "easy",
         priority: true,
-        stem: "Why are all Palmer atlas (C1) listings prefixed with an 'A' (Anterior) rather than a 'P' (Posterior)?",
+        stem: "Why are all Palmer atlas listings prefixed with an 'A' rather than a 'P'?",
         options: [
-          { text: "Posterior subluxation of C1 is structurally prevented by the dens and transverse ligament unless fractured or ruptured", correct: true, why: "C1 cannot translate posteriorly on C2 without dens fracture or transverse ligament rupture. [Slide #18]" },
+          { text: "Posterior subluxation of C1 is structurally prevented by the dens and transverse ligament unless fractured or ruptured", correct: true, why: "C1 cannot translate posteriorly on C2 without odontoid (dens) fracture or transverse ligament rupture. [Slide #18]" },
           { text: "The posterior arch of the atlas consists entirely of cartilaginous tissue that cannot be palpated", correct: false, why: "The posterior arch is fully ossified bone and easily palpated paraspinally. [Slide #18]" },
           { text: "The superior articular facets face exclusively anteriorly and lock posterior translation", correct: false, why: "Facet orientation alone does not prevent posterior shift; the odontoid process does. [Slide #18]" },
           { text: "The prefix 'A' was arbitrarily chosen to avoid listing confusion with pelvic listings", correct: false, why: "The listing convention is rooted directly in upper cervical anatomical stability. [Slide #18]" }
         ]
       },
       {
-        id: 27,
-        quarter: 4,
-        slideRef: 16,
+        id: 2031,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-16",
         difficulty: "medium",
         priority: true,
         stem: "A sacral subluxation at the right sacroiliac joint involving posterior rotation of the ala is formally documented as _______ to distinguish it from a vertebral listing.",
         options: [
-          { text: "P-R", correct: true, why: "Sacral SI joint listings require a hyphen (P-R or P-L) to prevent confusion with vertebral spinous listings. [Slide #16]" },
-          { text: "PR", correct: false, why: "Without a hyphen, PR indicates a vertebral segment with the spinous rotated right. [Slide #16]" },
+          { text: "P-R", correct: true, why: "Sacral sacroiliac (SI) joint listings require a hyphen (P-R or P-L) to prevent confusion with vertebral spinous listings. [Slide #16]" },
+          { text: "PR", correct: false, why: "Without a hyphen, PR indicates a vertebral segment from C2–L5 with the spinous rotated right. [Slide #16]" },
           { text: "BR", correct: false, why: "BR is Diversified nomenclature denoting vertebral Body Right. [Slide #16]" },
           { text: "BP", correct: false, why: "BP designates a Base Posterior sacrum at the lumbosacral disc, not an SI joint rotation. [Slide #16]" }
         ]
       },
       {
-        id: 28,
-        quarter: 4,
-        slideRef: 17,
+        id: 2032,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-16",
         difficulty: "hard",
-        priority: true,
-        stem: "On a lateral lumbar radiograph, L4 and L5 remain in normal alignment with each other, but the sacral base is posterior relative to both. This presentation indicates:",
+        priority: false,
+        stem: "Which compound ilium pair represents 'married' pelvic listings that share mutually reinforcing biomechanical effects on leg length?",
         options: [
-          { text: "Base Posterior (BP) sacrum", correct: true, why: "When L4 and L5 maintain normal alignment while the sacral base sits posterior, it represents a BP sacrum. [Slide #17]" },
-          { text: "True anterior spondylolisthesis of L5", correct: false, why: "In a true spondylolisthesis, L5 slips anteriorly relative to both the sacrum below and L4 above. [Slide #17]" },
-          { text: "Isolated AS ilium subluxation", correct: false, why: "AS ilium describes innominate rotation rather than midline sacral displacement. [Slide #17]" },
-          { text: "Posterior retrolisthesis of L4 on L5", correct: false, why: "L4 and L5 remain aligned with each other, ruling out an isolated L4 retrolisthesis. [Slide #17]" }
+          { text: "PIEx and ASIN", correct: true, why: "PIEx and ASIN are married listings because their component vector shifts reinforce matching functional leg length changes. [Slide #16]" },
+          { text: "PIIN and ASEx", correct: false, why: "PIIN and ASEx are unmarried combinations with conflicting functional biomechanical vectors. [Slide #16]" },
+          { text: "PIIN and PIEx", correct: false, why: "This pairs opposing internal and external transverse rotational mechanics. [Slide #16]" },
+          { text: "ASEx and ASIN", correct: false, why: "This groups contradictory transverse plane rotational vectors. [Slide #16]" }
         ]
       },
       {
-        id: 29,
-        quarter: 4,
-        slideRef: 18,
+        id: 2033,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-18",
         difficulty: "hard",
         priority: true,
-        stem: "If the atlas listing is ASRP and occiput laterality is right superior (PS-RS), what is the complete occiput listing?",
+        stem: "If the atlas listing is ASRP and occiput laterality is right superior, what is the complete occiput listing?",
         options: [
           { text: "PS-RS-RA", correct: true, why: "Occiput rotation is opposite the atlas on the side of laterality: atlas right posterior (RP) dictates occiput right anterior (RA). [Slide #18]" },
           { text: "PS-RS-RP", correct: false, why: "Occiput rotation opposes atlas rotation on the side of laterality; it cannot match atlas posteriority. [Slide #18]" },
           { text: "PS-LS-LA", correct: false, why: "Laterality was established as right superior (RS), so it cannot be listed as left superior (LS). [Slide #18]" },
-          { text: "PS-RS-LA", correct: false, why: "The rotational component must remain on the established side of laterality (RS must pair with R rotation). [Slide #18]" }
+          { text: "PS-RS-LA", correct: false, why: "The rotational component must remain on the established side of laterality (RS pairs with R rotation). [Slide #18]" }
         ]
       },
       {
-        id: 30,
-        quarter: 4,
-        slideRef: 16,
+        id: 2034,
+        subjectIndex: 3,
+        week: "Wk 4",
+        slideRef: "Slide-18",
+        difficulty: "medium",
+        priority: true,
+        stem: "Which components of an atlas listing are derived from radiography versus palpation or challenge?",
+        options: [
+          { text: "Superior/inferior tilt from lateral X-ray; laterality and rotation from palpation or challenge", correct: true, why: "AS/AI tilt is read from the lateral cervical X-ray, while R/L laterality and A/P rotation are determined via palpation or challenge. [Slide #18]" },
+          { text: "All four components are derived exclusively from motion palpation", correct: false, why: "Superior versus inferior atlas tilt (AS vs. AI) is derived from lateral radiography. [Slide #18]" },
+          { text: "All four components are derived exclusively from prone leg checks", correct: false, why: "Leg checks assist challenge testing for laterality and rotation, not vertical tilt. [Slide #18]" },
+          { text: "Anterior/posterior prefix is determined by lateral flexion X-ray", correct: false, why: "Every atlas listing starts with 'A' due to odontoid anatomy, while rotation is the final letter. [Slide #18]" }
+        ]
+      },
+
+      // =========================================================================
+      // SUBJECT 4: Region-by-Listing Anatomical Identification (Wk 5)
+      // =========================================================================
+      {
+        id: 2035,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "A patient chart contains the listing PIEx. Which anatomical bone or region does this listing evaluate?",
+        options: [
+          { text: "Ilium", correct: true, why: "Listings combining posterior-inferior (PI) and external (Ex) malposition reference the PSIS of the ilium (innominate). [Lecture Transcript]" },
+          { text: "Sacrum", correct: false, why: "Sacral listings use Base Posterior (BP) or hyphenated ala notations (P-R, P-L). [Lecture Transcript]" },
+          { text: "Atlas", correct: false, why: "Atlas (C1) listings always begin with 'A' (AS, AI, ASRP, ASLP). [Lecture Transcript]" },
+          { text: "Occiput", correct: false, why: "Occiput (C0) listings utilize double-hyphenated notation (PS-RS-RA). [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2036,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "The listing ASIN specifically describes a subluxation of which anatomical structure?",
+        options: [
+          { text: "Ilium", correct: true, why: "Anterior-superior (AS) and internal (IN) are compound listings referencing the PSIS of the ilium. [Lecture Transcript]" },
+          { text: "Occiput", correct: false, why: "Occiput listings use hyphenated condylar notation such as PS-RS or PS-LS. [Lecture Transcript]" },
+          { text: "Vertebral body of C2–C7", correct: false, why: "Cervical body listings are written as Body Right (BR) or Body Left (BL). [Lecture Transcript]" },
+          { text: "Sacrum at the L5 disc", correct: false, why: "Lumbosacral sacral listings are written as Base Posterior (BP). [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2037,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "A patient examination record notes a subluxation listing of BP. Which anatomical region and articulation does this identify?",
+        options: [
+          { text: "Sacral base subluxated relative to L5", correct: true, why: "BP stands for Base Posterior and indicates a disc-level subluxation of the sacrum relative to L5. [Lecture Transcript]" },
+          { text: "Atlas subluxated relative to C2", correct: false, why: "Atlas listings always begin with 'A' (Anterior). [Lecture Transcript]" },
+          { text: "Innominate subluxated relative to the femur", correct: false, why: "Ilium listings use PI, AS, IN, and EX referencing the PSIS. [Lecture Transcript]" },
+          { text: "Occiput subluxated relative to the atlas", correct: false, why: "Occiput listings use PS-RS or PS-LS formats. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2038,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "Which listing denotes a rotated sacrum at the sacroiliac joint rather than a spinal segmental vertebra?",
+        options: [
+          { text: "P-R", correct: true, why: "The hyphen in P-R (or P-L) is mandatory to denote posterior rotation of the sacral ala at the SI joint. [Lecture Transcript]" },
+          { text: "PR", correct: false, why: "Without a hyphen, PR denotes a vertebral segment from C2–L5 with spinous right. [Lecture Transcript]" },
+          { text: "Body Right", correct: false, why: "Body Right denotes a Diversified cervical listing from C2–C7. [Lecture Transcript]" },
+          { text: "PI", correct: false, why: "PI denotes a posterior-inferior ilium referencing the PSIS. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2039,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "An examination note records the listing PLS without a specific vertebral number. Which anatomical region can this listing represent?",
+        options: [
+          { text: "Any vertebral motor unit from C2 through L5", correct: true, why: "Palmer-Gonstead spinous process listings (P, PR/PL, PRS/PLS, PRI/PLI) apply continuously from C2 down through L5. [Lecture Transcript]" },
+          { text: "Occiput articulating with C1", correct: false, why: "Occiput listings use hyphenated formats like PS-LS-LP. [Lecture Transcript]" },
+          { text: "Sacrum articulating at the sacroiliac joint", correct: false, why: "Sacral SI joint listings use P-R or P-L with a mandatory hyphen. [Lecture Transcript]" },
+          { text: "Ilium articulating at the pubic symphysis", correct: false, why: "Ilium listings use PI, AS, IN, or EX. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2040,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "A practitioner records a listing of PRI-m. Which specific spinal region is being addressed?",
+        options: [
+          { text: "Lumbar spine", correct: true, why: "The suffix '-m' designates a mammillary process contact point, which is specific to lumbar rotary listings. [Lecture Transcript]" },
+          { text: "Cervical spine", correct: false, why: "Cervical rotary contacts utilize the lamina and carry the '-la' suffix. [Lecture Transcript]" },
+          { text: "Thoracic spine", correct: false, why: "Thoracic rotary contacts utilize the transverse process and carry the '-t' suffix. [Lecture Transcript]" },
+          { text: "Pelvis", correct: false, why: "Pelvic listings use PI/AS/IN/EX or sacral BP/P-R/P-L notations. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2041,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "A listing written as Body Right belongs exclusively to which anatomical region?",
+        options: [
+          { text: "Cervical spine C2–C7", correct: true, why: "The Diversified body-reference listing system (Body Right / Body Left) applies strictly to C2–C7. [Lecture Transcript]" },
+          { text: "Occiput", correct: false, why: "Occiput listings use hyphenated condylar notation (PS-RS-RA). [Lecture Transcript]" },
+          { text: "Lumbar spine L1–L5", correct: false, why: "Lumbar segments use Palmer-Gonstead spinous listings rather than Diversified body listings. [Lecture Transcript]" },
+          { text: "Pelvic girdle", correct: false, why: "Pelvic listings reference the PSIS, sacral base, or sacral ala. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2042,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "Which listing represents a vertebral body rotational malposition in the C2–C7 cervical spine rather than a spinous process listing?",
+        options: [
+          { text: "Body Left", correct: true, why: "Diversified cervical listings (Body Left / BL) reference the vertebral body rather than the spinous process. [Lecture Transcript]" },
+          { text: "PLS", correct: false, why: "PLS references the spinous process in the Palmer-Gonstead system. [Lecture Transcript]" },
+          { text: "ASLP", correct: false, why: "ASLP is a four-letter Palmer listing unique to the C1 atlas. [Lecture Transcript]" },
+          { text: "P-L", correct: false, why: "P-L denotes posterior-left sacral rotation at the sacroiliac joint. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2043,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "A patient listing is written as ASRP. Which bone does this listing identify?",
+        options: [
+          { text: "Atlas", correct: true, why: "All Palmer atlas (C1) listings begin with 'A' (Anterior arch) followed by tilt, laterality, and rotation (ASRP). [Lecture Transcript]" },
+          { text: "Occiput", correct: false, why: "Occiput listings use hyphenated formats such as PS-RS-RA. [Lecture Transcript]" },
+          { text: "Axis", correct: false, why: "Axis (C2) uses standard spinous listings (PR, PL, PRS, PLS, PRI, PLI) or Body Right/Left. [Lecture Transcript]" },
+          { text: "Sacrum", correct: false, why: "Sacral listings are written as BP, P-R, or P-L. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2044,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "The listing ASLA describes a subluxation of which anatomical segment?",
+        options: [
+          { text: "C1", correct: true, why: "ASLA designates Anterior-Superior-Left-Anterior, a four-letter Palmer listing format unique to the C1 atlas. [Lecture Transcript]" },
+          { text: "C0", correct: false, why: "C0 (occiput) uses hyphenated notation such as PS-LS-LA. [Lecture Transcript]" },
+          { text: "L5", correct: false, why: "L5 uses spinous listings such as PLI-m or PRS. [Lecture Transcript]" },
+          { text: "Coccyx", correct: false, why: "Coccyx listings are written as A, A-R, or A-L. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2045,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "A chart listing reads PS-RS-RA. What part of the body does this listing evaluate?",
+        options: [
+          { text: "Occiput", correct: true, why: "Occiput (C0) listings evaluate condylar displacement using double-hyphenated notation (PS-RS-RA). [Lecture Transcript]" },
+          { text: "Sacral base", correct: false, why: "Sacral base subluxations are listed as Base Posterior (BP). [Lecture Transcript]" },
+          { text: "Atlas", correct: false, why: "Atlas (C1) listings are unhyphenated four-letter codes beginning with 'A' (ASRA). [Lecture Transcript]" },
+          { text: "Pelvic innominate", correct: false, why: "Innominate listings use PI, AS, IN, and EX. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2046,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "The listing PS-LS specifically designates a subluxation of which structure?",
+        options: [
+          { text: "Occiput", correct: true, why: "PS-LS indicates an Occiput rocked Posterior-Superior on lateral X-ray with Left-Superior condyle laterality. [Lecture Transcript]" },
+          { text: "Atlas", correct: false, why: "Atlas laterality without rotation would be written as ASL. [Lecture Transcript]" },
+          { text: "Sacrum at the SI joint", correct: false, why: "Sacral SI joint rotation is listed as P-L. [Lecture Transcript]" },
+          { text: "Lumbar spine", correct: false, why: "Lumbar listings use unhyphenated spinous nomenclature such as PLS. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2047,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: false,
+        stem: "Which anatomical structure is evaluated when an examiner records a subluxation listing of A-L?",
+        options: [
+          { text: "Coccyx", correct: true, why: "Coccygeal subluxations misalign anteriorly and are documented as A, A-R, or A-L. [Lecture Transcript]" },
+          { text: "Atlas", correct: false, why: "Atlas listings begin with AS or AI rather than A-L. [Lecture Transcript]" },
+          { text: "Sacrum", correct: false, why: "Sacral SI joint listings misalign posteriorly and are written as P-L. [Lecture Transcript]" },
+          { text: "C7 lamina", correct: false, why: "C7 rotary lamina contacts carry the '-la' suffix (e.g., PLI-la). [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2048,
+        subjectIndex: 4,
+        week: "Wk 5",
+        slideRef: "Lecture Transcript",
         difficulty: "medium",
         priority: false,
-        stem: "During a seated Delahaye or seated flexion test in lab, restriction is identified at the right SI joint. What does this finding specifically indicate?",
+        stem: "If an examiner records a standalone listing of 'A', which structure in the pelvic basin has subluxated directly anterior?",
         options: [
-          { text: "Reduced range of motion and joint hypomobility without isolating a listing", correct: true, why: "The seated Delahaye test identifies hypomobility/restriction at the SI joint, but does not identify a specific listing. [Slide #16]" },
-          { text: "Definitive confirmation of an isolated PI ilium listing", correct: false, why: "The test establishes restriction only; identifying a PI requires static edema and landmark palpation. [Slide #16]" },
-          { text: "Structural leg length deficiency requiring an immediate heel lift", correct: false, why: "A seated screening test detects joint hypomobility, not anatomical bone length discrepancy. [Slide #16]" },
-          { text: "An absolute contraindication to side posture adjusting", correct: false, why: "Joint hypomobility is a primary indication for chiropractic adjusting, not a contraindication. [Slide #16]" }
+          { text: "Coccyx", correct: true, why: "The coccyx subluxates anteriorly and is designated simply as 'A' when no lateral rotation (A-R or A-L) is present. [Lecture Transcript]" },
+          { text: "Ilium", correct: false, why: "Anterior-superior ilium rotation is written as AS. [Lecture Transcript]" },
+          { text: "Sacral base", correct: false, why: "Sacral base subluxation at L5 is written as BP. [Lecture Transcript]" },
+          { text: "Pubic bone", correct: false, why: "Pubic symphysis subluxations are not denoted by a standalone 'A' listing. [Lecture Transcript]" }
+        ]
+      },
+
+      // =========================================================================
+      // SUBJECT 5: Orthopedic & Motion Screening Tests (Wk 6)
+      // =========================================================================
+      {
+        id: 2049,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "easy",
+        priority: true,
+        stem: "An Anatomical Leg Length Inequality test is performed prior to prone leg checks in order to determine whether a short leg is:",
+        options: [
+          { text: "structural versus functional", correct: true, why: "The ALLI test screens for anatomical bone length differences (structural) versus pelvic-induced functional short legs. [Lecture Transcript]" },
+          { text: "caused by a PI ilium versus an AS ilium", correct: false, why: "The ALLI test screens bone lengths and does not yield an innominate listing. [Lecture Transcript]" },
+          { text: "related to atlas laterality versus occiput rotation", correct: false, why: "Upper cervical challenge tests assess C1 and C0, not lower extremity bone length. [Lecture Transcript]" },
+          { text: "positive or negative on seated flexion", correct: false, why: "Seated flexion evaluates sacroiliac joint mobility rather than anatomical tibia/femur length. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2050,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "During the Anatomical Leg Length Inequality test with knees flexed and heels level, a lower knee viewed from the foot of the table suggests a short _______, whereas a lower knee viewed from the side suggests a short _______.",
+        options: [
+          { text: "tibia; femur", correct: true, why: "Viewed head-on from the foot of the table, a lower knee indicates a short tibia; viewed laterally, it indicates a short femur. [Lecture Transcript]" },
+          { text: "femur; tibia", correct: false, why: "This reverses the anatomical interpretation of the two viewing angles. [Lecture Transcript]" },
+          { text: "ilium; sacrum", correct: false, why: "The test isolates tibia and femur bone lengths rather than pelvic girdle alignment. [Lecture Transcript]" },
+          { text: "tibia; sacrum", correct: false, why: "Only the tibia and femur are compared in this supine knee-flexion screen. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2051,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "On the Deerfield test, a patient's prone short leg becomes equal or longer when the knees are flexed to 90 degrees. How is this documented and what does it suggest?",
+        options: [
+          { text: "Positive Deerfield on that side, suggesting a possible ipsilateral PI ilium", correct: true, why: "A short leg that lengthens or levels at 90 degrees is a positive Deerfield, screening for a possible ipsilateral PI ilium. [Lecture Transcript]" },
+          { text: "Negative Deerfield, confirming an isolated AS ilium", correct: false, why: "Equalizing or lengthening at 90 degrees constitutes a positive finding, not negative. [Lecture Transcript]" },
+          { text: "Positive Deerfield, definitively confirming the final listing without palpation", correct: false, why: "Deerfield is a screening tool only and must be corroborated with palpation and visualization. [Lecture Transcript]" },
+          { text: "Positive left cervical syndrome requiring cervical lamina contact", correct: false, why: "Cervical syndrome involves active head rotation rather than knee flexion. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2052,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "A prone patient has a short right leg, and turning the head to the left levels the legs. What is documented, and which side of the cervical spine is palpated for a prominent lamina?",
+        options: [
+          { text: "Positive left cervical syndrome; palpate the right side", correct: true, why: "Cervical syndrome is named for the head-turn direction (left), and the prominent lamina is palpated on the opposite (right) side. [Lecture Transcript]" },
+          { text: "Positive right cervical syndrome; palpate the left side", correct: false, why: "The syndrome is named for the direction the patient turns their head (left). [Lecture Transcript]" },
+          { text: "Positive left cervical syndrome; palpate the left side", correct: false, why: "The prominent lamina appears on the side opposite the head rotation. [Lecture Transcript]" },
+          { text: "Positive Deerfield; palpate the sacral base", correct: false, why: "Deerfield tests pelvic leg change with knee flexion rather than head rotation. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2053,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "During an Atlas challenge, pushing lateral-to-medial on the right transverse process levels the short leg, and pushing anterior-to-posterior on the right also levels the leg. What is the listing?",
+        options: [
+          { text: "ASRP", correct: true, why: "Right-to-left improvement establishes right laterality (ASR), and A-to-P correction confirms posterior rotation (ASRP). [Lecture Transcript]" },
+          { text: "ASRA", correct: false, why: "ASRA would improve with a posterior-to-anterior (P-to-A) challenge vector. [Lecture Transcript]" },
+          { text: "ASLP", correct: false, why: "Improvement with right-to-left pressure establishes right laterality, not left. [Lecture Transcript]" },
+          { text: "AIRP", correct: false, why: "Superior versus inferior tilt (AS vs. AI) is determined by lateral radiography, not challenge testing. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2054,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "hard",
+        priority: true,
+        stem: "On the Dvorak test, cervical rotation in extension is restricted to the right while rotation in flexion is unrestricted. Where is the primary dysfunction located?",
+        options: [
+          { text: "Lower cervical or cervicothoracic junction", correct: true, why: "Extension locks and tests the lower cervical segments, whereas flexion isolates the upper cervical (C1–C2) complex. [Lecture Transcript]" },
+          { text: "Atlantoaxial joint", correct: false, why: "Upper cervical C1–C2 restriction would present during cervical flexion rotation. [Lecture Transcript]" },
+          { text: "Sacroiliac articulation", correct: false, why: "Dvorak tests regional cervical rotation rather than pelvic mechanics. [Lecture Transcript]" },
+          { text: "Lumbosacral junction", correct: false, why: "Dvorak is strictly a cervical regional screening test. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2055,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "What specific clinical finding do the seated Gillet and knee flare tests identify in the pelvis?",
+        options: [
+          { text: "Hypomobility and joint restriction of the sacroiliac joint without isolating a listing", correct: true, why: "Seated Gillet and knee flare tests demonstrate SI joint restriction/hypomobility, requiring further palpation to derive a listing. [Lecture Transcript]" },
+          { text: "Definitive confirmation of an isolated PI ilium listing", correct: false, why: "These screening tests do not differentiate between PI, AS, or sacral listings. [Lecture Transcript]" },
+          { text: "Structural anatomical leg length deficiency requiring a heel lift", correct: false, why: "Anatomical bone length discrepancy is evaluated by the ALLI test or radiography. [Lecture Transcript]" },
+          { text: "Upper cervical atlas laterality and rotational malposition", correct: false, why: "Atlas mechanics are evaluated by upper cervical palpation and challenge tests. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2056,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "During a seated Gillet test, the clinician's thumb that rises higher or farther during forward trunk flexion indicates:",
+        options: [
+          { text: "the restricted sacroiliac joint on that side", correct: true, why: "Because the restricted SI joint fails to unlock, the sacrum pulls the ipsilateral ilium upward, causing that thumb to rise farther. [Lecture Transcript]" },
+          { text: "the hypermobile sacroiliac joint on that side", correct: false, why: "The higher-rising thumb marks the fixated, hypomobile joint rather than normal mobility. [Lecture Transcript]" },
+          { text: "a positive cervical syndrome", correct: false, why: "Cervical syndrome involves prone leg length changes with active head rotation. [Lecture Transcript]" },
+          { text: "an isolated base posterior sacrum", correct: false, why: "Base posterior sacrum is evaluated at the L5–S1 articulation during spinal extension. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2057,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "During seated ilium motion palpation, poor motion into extension supports a _______ listing, whereas poor motion into flexion supports an _______ listing.",
+        options: [
+          { text: "PI; AS", correct: true, why: "An AS ilium is already flexed and resists extension, whereas a PI ilium is already extended and resists flexion. [Lecture Transcript]" },
+          { text: "AS; PI", correct: false, why: "This reverses the directional motion restriction of anterior-superior and posterior-inferior ilia. [Lecture Transcript]" },
+          { text: "IN; EX", correct: false, why: "Internal and external ilium restrictions are evaluated via lateral bending rather than flexion/extension. [Lecture Transcript]" },
+          { text: "EX; IN", correct: false, why: "Transverse plane innominate listings are not isolated by pure sagittal flexion and extension. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2058,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "medium",
+        priority: true,
+        stem: "When performing posterior-to-anterior central vertebral pressure, how must the clinician direct the testing force?",
+        options: [
+          { text: "Along the regional disc plane line, adjusting the inferior-to-superior or superior-to-inferior vector", correct: true, why: "Pushing straight anterior regardless of regional facet and disc angles creates false restrictions, especially in the mid-thoracic spine. [Lecture Transcript]" },
+          { text: "Straight posterior-to-anterior perpendicular to the table in every region", correct: false, why: "Ignoring regional disc plane inclination yields false-positive fixation findings. [Lecture Transcript]" },
+          { text: "Exclusively over the lateral tips of the transverse processes", correct: false, why: "Central vertebral pressure (CVP) is applied directly over the spinous process. [Lecture Transcript]" },
+          { text: "With maximal downward force to provoke sharp radicular pain", correct: false, why: "Gentle springing pressure is used to assess joint play without aggravating acute tissue. [Lecture Transcript]" }
+        ]
+      },
+      {
+        id: 2059,
+        subjectIndex: 5,
+        week: "Wk 6",
+        slideRef: "Lecture Transcript",
+        difficulty: "hard",
+        priority: true,
+        stem: "A low back pain patient exhibits a positive left Deerfield test, a negative sacroiliac fluid motion test, and positive central vertebral pressure at L2. What is the best clinical next step?",
+        options: [
+          { text: "Focus static and motion palpation on L2 rather than the sacroiliac joint", correct: true, why: "A negative SI fluid motion test rules out SI fixation despite the positive Deerfield screen, directing attention to L2. [Lecture Transcript]" },
+          { text: "Immediately adjust the left PI ilium based solely on the Deerfield screen", correct: false, why: "A single positive leg screen without corroborating SI restriction does not justify an adjustment. [Lecture Transcript]" },
+          { text: "Adjust both L2 and the left ilium without further segmental palpation", correct: false, why: "Every adjusted segment requires three corroborating findings from distinct examination categories. [Lecture Transcript]" },
+          { text: "Diagnose a Base Posterior sacrum based on the positive L2 spring test", correct: false, why: "Central pressure restriction at L2 localizes dysfunction to the upper lumbar spine, not S1. [Lecture Transcript]" }
+        ]
+      },
+
+      // =========================================================================
+      // SUBJECT 6: Radiographic Line Analysis & X-Ray Correlation (Wk 7)
+      // =========================================================================
+      {
+        id: 2060,
+        subjectIndex: 6,
+        week: "Wk 7",
+        slideRef: "Slide-17",
+        difficulty: "medium",
+        priority: true,
+        stem: "On an anteroposterior radiograph, how is vertebral spinous rotation determined, and why is this method more reliable than viewing the spinous tip alone?",
+        options: [
+          { text: "Pedicle shadows; the larger shadow lies opposite spinous rotation, and spinous processes frequently deviate congenitally", correct: true, why: "Pedicle symmetry reliably measures vertebral rotation because the larger pedicle shadow matches body rotation while spinous tips often deviate. [Slide #17]" },
+          { text: "Pedicle shadows; the larger shadow lies on the same side as spinous rotation", correct: false, why: "The larger, wider pedicle shadow appears on the side of posterior body rotation, opposite the spinous process. [Slide #17]" },
+          { text: "Intervertebral endplate lines; converging lines indicate spinous rotation", correct: false, why: "Endplate convergence and divergence measure lateral wedging (S or I), not axial rotation. [Slide #17]" },
+          { text: "Lateral flexion views; posterior body translation measures axial rotation", correct: false, why: "Axial rotation is assessed on the AP projection rather than the lateral view. [Slide #17]" }
+        ]
+      },
+      {
+        id: 2061,
+        subjectIndex: 6,
+        week: "Wk 7",
+        slideRef: "Slide-17",
+        difficulty: "medium",
+        priority: true,
+        stem: "On an anteroposterior radiograph, drawn endplate lines between two adjacent vertebrae diverge on the left. What does this finding indicate?",
+        options: [
+          { text: "An open disc wedge on the left side", correct: true, why: "Diverging endplate lines mark the open side of the disc wedge, establishing the S or I component of the listing. [Slide #17]" },
+          { text: "An open disc wedge on the right side", correct: false, why: "Lines converge on the closed side and diverge on the open wedge side (left). [Slide #17]" },
+          { text: "Segmental posteriority", correct: false, why: "Posteriority (P) is evaluated on the lateral radiographic projection. [Slide #17]" },
+          { text: "Spinous rotation to the right", correct: false, why: "Axial rotation is measured via pedicle shadow asymmetry rather than endplate divergence. [Slide #17]" }
+        ]
+      },
+      {
+        id: 2062,
+        subjectIndex: 6,
+        week: "Wk 7",
+        slideRef: "Slide-17",
+        difficulty: "medium",
+        priority: true,
+        stem: "On a lateral spinal radiograph, drawn vertebral endplate lines that diverge anteriorly indicate:",
+        options: [
+          { text: "posteriority of the superior vertebra", correct: true, why: "Anterior divergence of endplate lines on the lateral view indicates the segment has rocked posterior and inferior (P). [Slide #17]" },
+          { text: "true anterior spondylolisthesis", correct: false, why: "Spondylolisthesis is a forward translation of the entire vertebral body relative to both adjacent segments. [Slide #17]" },
+          { text: "left lateral wedging", correct: false, why: "Lateral wedging is evaluated on the anteroposterior radiograph. [Slide #17]" },
+          { text: "pedicle asymmetry", correct: false, why: "Pedicle shadow symmetry is evaluated on the anteroposterior projection. [Slide #17]" }
+        ]
+      },
+      {
+        id: 2063,
+        subjectIndex: 6,
+        week: "Wk 7",
+        slideRef: "Slide-17",
+        difficulty: "hard",
+        priority: true,
+        stem: "On a lateral lumbar radiograph, how do you distinguish a true L5 spondylolisthesis from a Base Posterior sacrum?",
+        options: [
+          { text: "Compare L5 to both L4 and S1: in spondylolisthesis, L5 sits anterior to both; in Base Posterior sacrum, L4 and L5 align while S1 sits posterior", correct: true, why: "Evaluating L5 against both L4 above and S1 below prevents misdiagnosing a posteriorly rocked sacral base as an L5 slip. [Slide #17]" },
+          { text: "Compare only the anterior margin of L5 to the sacral promontory", correct: false, why: "Comparing L5 solely to S1 creates an identical step-off appearance in both conditions. [Slide #17]" },
+          { text: "Rely on the presence of acute radicular leg pain", correct: false, why: "Symptom presentation cannot radiographically differentiate spondylolisthesis from a Base Posterior sacrum. [Slide #17]" },
+          { text: "Palpate the L5 spinous process for superficial boggy edema", correct: false, why: "Static edema occurs in both conditions and cannot distinguish bony alignment. [Slide #17]" }
+        ]
+      },
+
+      // =========================================================================
+      // SUBJECT 7: SOAP Documentation & Clinical Analysis Workflow (Wk 8)
+      // =========================================================================
+      {
+        id: 2064,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "easy",
+        priority: true,
+        stem: "To properly document a subluxation in patient records, a clinician must demonstrate findings from at least _______ distinct examination categories.",
+        options: [
+          { text: "three", correct: true, why: "Clinical documentation standards require a minimum of three findings from different analytical categories. [Slide #13]" },
+          { text: "one", correct: false, why: "A single clinical finding is insufficient to justify a subluxation diagnosis. [Slide #13]" },
+          { text: "five", correct: false, why: "A clinician is not required to document all five subluxation components at every single encounter. [Slide #13]" },
+          { text: "six", correct: false, why: "Six independent categories exceeds standard clinical documentation criteria. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2065,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "easy",
+        priority: true,
+        stem: "What information belongs in the Subjective section of a technique-class SOAP note?",
+        options: [
+          { text: "The patient's reported pain location, numerical pain rating, and response to the previous adjustment in quotes", correct: true, why: "Subjective records the patient's own experience and quoted statements separate from the clinician's objective analysis. [Slide #13]" },
+          { text: "The specific vertebral segments and listings planned for adjustment", correct: false, why: "Segments, listings, and adjusting techniques belong in the Plan section. [Slide #13]" },
+          { text: "Visualization, static palpation, and motion palpation findings", correct: false, why: "Clinician examination findings belong in the Objective section. [Slide #13]" },
+          { text: "Regional diagnostic statements with descriptive severity modifiers", correct: false, why: "Regional diagnoses and severity modifiers belong in the Assessment section. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2066,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "Which Subjective line of questioning is appropriate for a routine follow-up visit rather than a new patient intake?",
+        options: [
+          { text: "Current pain location, 0–10 pain scale rating, and response to the last adjustment", correct: true, why: "Routine follow-up notes remain concise; full OPQRST history is reserved for new patients or new injuries. [Slide #13]" },
+          { text: "Complete OPQRST history and multi-generational family medical history", correct: false, why: "Full OPQRST questioning is unnecessary on every routine follow-up encounter. [Slide #13]" },
+          { text: "Long-term billing schedules and multi-phase care plan projections", correct: false, why: "Administrative care plans are excluded from routine technique SOAP documentation. [Slide #13]" },
+          { text: "Omission of all patient questions whenever objective palpation is positive", correct: false, why: "Every SOAP note requires a documented Subjective section. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2067,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "A patient reports a pain level of 4 out of 10. Which descriptive severity modifier belongs in the Assessment?",
+        options: [
+          { text: "Slight", correct: true, why: "Standard pain scale modifiers are minimal (1–2), slight (3–4), moderate (5–7), and severe (8–10). [Slide #13]" },
+          { text: "Minimal", correct: false, why: "Minimal corresponds to a numerical rating of 1–2 out of 10. [Slide #13]" },
+          { text: "Moderate", correct: false, why: "Moderate corresponds to a numerical rating of 5–7 out of 10. [Slide #13]" },
+          { text: "Severe", correct: false, why: "Severe corresponds to a numerical rating of 8–10 out of 10. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2068,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "A patient reports 6 out of 10 low back pain. Which severity modifier is documented in the Assessment?",
+        options: [
+          { text: "Moderate", correct: true, why: "A numerical visual analog rating of 5–7 corresponds to the 'moderate' severity modifier. [Slide #13]" },
+          { text: "Slight", correct: false, why: "Slight corresponds to a rating of 3–4 out of 10. [Slide #13]" },
+          { text: "Severe", correct: false, why: "Severe corresponds to a rating of 8–10 out of 10. [Slide #13]" },
+          { text: "Minimal", correct: false, why: "Minimal corresponds to a rating of 1–2 out of 10. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2069,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "What content belongs in the Assessment section of a SOAP note?",
+        options: [
+          { text: "The affected spinal region and pain severity modifier without the specific segment listing", correct: true, why: "The Assessment identifies the region of subluxation and severity modifier; specific segments and listings belong in the Plan. [Slide #13]" },
+          { text: "The exact vertebral segment and listing such as T5 PRI", correct: false, why: "Specific segmental listings are recorded in the Plan section. [Slide #13]" },
+          { text: "The adjusting technique, patient position, and doctor contact", correct: false, why: "Procedural adjusting details belong in the Plan section. [Slide #13]" },
+          { text: "Raw orthopedic test results and static palpation findings", correct: false, why: "Examination findings belong in the Objective section. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2070,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "What content belongs in the Plan section of a technique SOAP note?",
+        options: [
+          { text: "Technique, segment and listing, patient position, doctor contact setup, and follow-up instructions", correct: true, why: "The Plan specifies technique, level, listing, patient positioning, contact setup, and next visit timing. [Slide #13]" },
+          { text: "The numerical pain rating and descriptive severity modifier", correct: false, why: "Numerical pain belongs in Subjective and the descriptive modifier belongs in Assessment. [Slide #13]" },
+          { text: "Postural visualization and paraspinal static palpation findings", correct: false, why: "Visualization and palpation belong in the Objective section. [Slide #13]" },
+          { text: "Direct quotes from the patient describing symptom onset", correct: false, why: "Patient statements belong in the Subjective section. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2071,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "hard",
+        priority: true,
+        stem: "A clinician documents a positive Deerfield test, a positive seated Gillet test, and a positive sacroiliac fluid motion test. How many objective categories have been satisfied?",
+        options: [
+          { text: "One category", correct: true, why: "All three findings fall under orthopedic/motion testing; the three-finding rule requires three distinct examination categories. [Slide #13]" },
+          { text: "Three categories", correct: false, why: "Multiple tests within the same category count collectively as one category. [Slide #13]" },
+          { text: "Two categories", correct: false, why: "All three procedures are classified as orthopedic/motion tests within a single category. [Slide #13]" },
+          { text: "Zero categories", correct: false, why: "Orthopedic and motion tests are a valid objective category, though two additional categories are still required. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2072,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "A clinician documents boggy edema at T5, point tenderness at T5, and hypertonic paraspinal muscles from T4–T6. How many objective categories does this represent?",
+        options: [
+          { text: "One category", correct: true, why: "Edema, point tenderness, and muscle hypertonicity are all static palpation findings, counting as one category. [Slide #13]" },
+          { text: "Three categories", correct: false, why: "Three findings obtained via static palpation count as only one objective category. [Slide #13]" },
+          { text: "Two categories", correct: false, why: "All three signs are gathered through static tissue palpation. [Slide #13]" },
+          { text: "Four categories", correct: false, why: "They represent a single static palpation category. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2073,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "A note records thoracic stacking at T5, boggy edema at T5, and reduced right rotation at T5. Does this satisfy the three-finding documentation rule?",
+        options: [
+          { text: "Yes, because three distinct categories corroborate the T5 segment", correct: true, why: "Visualization (stacking), static palpation (edema), and motion palpation (reduced rotation) provide three distinct categories. [Slide #13]" },
+          { text: "No, because postural visualization is excluded from objective criteria", correct: false, why: "Visualization is a valid objective examination category. [Slide #13]" },
+          { text: "No, because radiographic confirmation is mandatory prior to any adjustment", correct: false, why: "Radiography is one optional category rather than a mandatory requirement. [Slide #13]" },
+          { text: "No, because static edema cannot be paired with motion palpation", correct: false, why: "Static palpation and motion palpation are complementary objective categories. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2074,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "hard",
+        priority: true,
+        stem: "In addition to originating from three separate categories, what must be true of the objective findings used to justify adjusting a segment?",
+        options: [
+          { text: "All three must localize to the segment, and at least one must establish the directional listing", correct: true, why: "All three findings must point to the target level, and at least one (such as motion palpation or X-ray) must determine the listing. [Slide #13]" },
+          { text: "All three must be derived from a single orthopedic test", correct: false, why: "Findings must come from three distinct analytical categories. [Slide #13]" },
+          { text: "At least two findings must be radiographic measurements", correct: false, why: "X-ray findings are optional and not required in duplicate. [Slide #13]" },
+          { text: "Every finding must completely resolve immediately post-adjustment", correct: false, why: "Static tissue edema and tenderness do not resolve instantaneously after an adjustment. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2075,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "How should a clinician document a diagnostic test that was performed and yielded negative results?",
+        options: [
+          { text: "Record the negative test result explicitly in the Objective section", correct: true, why: "All performed tests—positive or negative—must be documented to prove the region was evaluated. [Slide #13]" },
+          { text: "Omit negative tests to keep the Objective section focused on positive findings", correct: false, why: "Omitting negative tests leaves no record that the region was screened. [Slide #13]" },
+          { text: "Document negative tests exclusively in the Plan section", correct: false, why: "All examination findings belong in the Objective section. [Slide #13]" },
+          { text: "Mark the entire spinal region as unexamined", correct: false, why: "Marking a tested region as unexamined inaccurately reflects the clinical encounter. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2076,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "When a spinal region was not evaluated during a focused visit, how is it documented in the Objective section?",
+        options: [
+          { text: "Document as DNA", correct: true, why: "Unexamined regions are explicitly marked 'DNA' (Did Not Assess) rather than left blank. [Slide #13]" },
+          { text: "Leave the section completely blank", correct: false, why: "Leaving a regional heading blank is incomplete documentation. [Slide #13]" },
+          { text: "Document as WNL", correct: false, why: "Marking an unexamined region 'Within Normal Limits' (WNL) fabricates negative findings. [Slide #13]" },
+          { text: "Copy findings from the adjacent spinal region", correct: false, why: "Never carry over unverified findings from another region. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2077,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "A clinician palpates a prominent lamina on the right at C5 alongside a positive left cervical syndrome. Which listing does this suggest?",
+        options: [
+          { text: "C5 Body Right", correct: true, why: "A prominent right lamina indicates posterior body rotation on the right, which translates to C5 Body Right (equivalent to C5 PL). [Slide #13]" },
+          { text: "C5 Body Left", correct: false, why: "Body Left would present with a prominent lamina on the left side. [Slide #13]" },
+          { text: "C5 PRS", correct: false, why: "Cervical syndrome and lamina prominence do not establish lateral wedging (S or I). [Slide #13]" },
+          { text: "C5 BP", correct: false, why: "BP designates a Base Posterior sacrum rather than a cervical vertebra. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2078,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "hard",
+        priority: true,
+        stem: "Which Objective entry follows proper clinical SOAP formatting conventions?",
+        options: [
+          { text: "Mo Palp: reduced Rt Rot, reduced RLF T4", correct: true, why: "Objective findings are organized by examination category with directional restrictions and exact vertebral level. [Slide #13]" },
+          { text: "T4 is subluxated and requires a prone adjustment", correct: false, why: "Diagnostic conclusions and treatment procedures belong in the Assessment and Plan. [Slide #13]" },
+          { text: "Patient states upper back hurts at T4", correct: false, why: "Patient symptom reports belong in the Subjective section. [Slide #13]" },
+          { text: "Return for re-evaluation in one week", correct: false, why: "Follow-up scheduling belongs in the Plan section. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2079,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "hard",
+        priority: true,
+        stem: "Which Plan entry is formatted completely and accurately for a technique-class SOAP note?",
+        options: [
+          { text: "DIV T4 PLI-t single hand prone", correct: true, why: "A complete Plan entry specifies technique, vertebral level, listing with contact suffix, doctor contact, and patient position. [Slide #13]" },
+          { text: "VSC thoracic spine with moderate pain", correct: false, why: "Regional diagnosis and pain severity modifiers belong in the Assessment. [Slide #13]" },
+          { text: "Reduced Lt Rot and reduced RLF at T4", correct: false, why: "Motion palpation restrictions belong in the Objective section. [Slide #13]" },
+          { text: "Pain rated 5/10 near the right shoulder blade", correct: false, why: "Numerical pain ratings and locations belong in the Subjective section. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2080,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: false,
+        stem: "In a clinical Assessment, low back pain is formally documented using the medical term _______.",
+        options: [
+          { text: "lumbalgia", correct: true, why: "Lumbalgia denotes low back pain, whereas cervicalgia denotes neck pain and cephalgia denotes headache. [Slide #13]" },
+          { text: "cephalgia", correct: false, why: "Cephalgia is the clinical term for headache. [Slide #13]" },
+          { text: "cervicalgia", correct: false, why: "Cervicalgia is the clinical term for neck pain. [Slide #13]" },
+          { text: "neuralgia", correct: false, why: "Neuralgia refers to sharp nerve distribution pain rather than generalized low back pain. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2081,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "A patient demonstrates three corroborating findings for a left PI ilium, while lumbar findings are within normal limits. What belongs in the Assessment?",
+        options: [
+          { text: "Subluxation left ilium with pain severity modifier", correct: true, why: "The Assessment must match objective findings by naming the pelvic/ilium subluxation rather than the lumbar spine. [Slide #13]" },
+          { text: "VSC lumbar spine", correct: false, why: "Documenting a lumbar subluxation contradicts normal lumbar examination findings. [Slide #13]" },
+          { text: "Left PI-m prone", correct: false, why: "Listings, contacts, and patient positioning belong in the Plan section. [Slide #13]" },
+          { text: "WNL across all regions", correct: false, why: "Positive pelvic subluxation findings must be reflected in the Assessment. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2082,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: true,
+        stem: "What is the most efficient clinical workflow when performing a full-spine subluxation analysis?",
+        options: [
+          { text: "Subjective, visualization, regional screening tests to localize levels, then static and motion palpation at target segments", correct: true, why: "Using visualization and quick screening tests narrows down candidate levels before detailed segmental palpation. [Slide #13]" },
+          { text: "Detailed three-plane motion palpation of every single vertebra from C1 to S1 before any screening", correct: false, why: "Palpating all 24 segments in three planes without regional screening is inefficient and fatigues tissue. [Slide #13]" },
+          { text: "Full-spine radiography prior to taking a subjective history or performing posture checks", correct: false, why: "Clinical history, visualization, and physical screening precede radiographic imaging. [Slide #13]" },
+          { text: "Writing the adjusting Plan first and selecting examination tests that confirm it", correct: false, why: "Objective examination findings must drive the Assessment and Plan. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2083,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: false,
+        stem: "What document must always be reviewed before adjusting a lab partner's spine?",
+        options: [
+          { text: "Patient Data Collection Sheet", correct: true, why: "Reviewing the Patient Data Collection Sheet (PDCS) checks for radiographic anomalies and clinical contraindications prior to thrusting. [Slide #13]" },
+          { text: "Previous insurance billing ledger", correct: false, why: "Billing records do not contain anatomical contraindications or radiographic precautions. [Slide #13]" },
+          { text: "Syllabus grading rubric", correct: false, why: "The grading rubric does not contain patient-specific clinical safety information. [Slide #13]" },
+          { text: "Blank SOAP template", correct: false, why: "A blank form lacks the partner's baseline radiographic and contraindication history. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2084,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "medium",
+        priority: false,
+        stem: "Which objective findings should be re-evaluated during a post-adjustment check?",
+        options: [
+          { text: "Findings capable of immediate change such as motion palpation, leg checks, and dynamic posture", correct: true, why: "Dynamic motion, functional screens, and posture respond immediately, whereas static edema and point tenderness resolve gradually. [Slide #13]" },
+          { text: "Every static palpation finding including localized boggy edema", correct: false, why: "Inflammatory edema and local tissue tenderness are not expected to disappear instantaneously. [Slide #13]" },
+          { text: "Exclusively the numerical pain rating without physical re-testing", correct: false, why: "Objective physical indicators must be re-checked to verify biomechanical correction. [Slide #13]" },
+          { text: "No post-check is needed once a cavitation sound is heard", correct: false, why: "Joint cavitation does not guarantee restoration of motion; objective post-checks are mandatory. [Slide #13]" }
+        ]
+      },
+      {
+        id: 2085,
+        subjectIndex: 7,
+        week: "Wk 8",
+        slideRef: "Slide-13",
+        difficulty: "easy",
+        priority: false,
+        stem: "Where should static palpation for paraspinal edema be performed to accurately localize segmental subluxations?",
+        options: [
+          { text: "Skin-on-skin immediately adjacent to the spinous processes", correct: true, why: "Edema palpation must be performed skin-on-skin close to the spinous processes; edema far laterally indicates non-segmental pathology. [Slide #13]" },
+          { text: "Over clothing along the lateral border of the scapula", correct: false, why: "Palpating over fabric dulls tactile sensitivity, and the scapular border is too far lateral. [Slide #13]" },
+          { text: "Exclusively over the anterior abdominal wall", correct: false, why: "Spinal subluxation edema localizes paraspinally adjacent to the posterior elements. [Slide #13]" },
+          { text: "Strictly with the patient standing in full lumbar hyperextension", correct: false, why: "Seated or prone neutral positioning relaxes paraspinal musculature for accurate tissue palpation. [Slide #13]" }
         ]
       }
     ];
 
-    // State Variables
-    const QUESTIONS_PER_FULL = 30;
-    let currentSet = [];
-    let round = 1;
-    let quizMode = 'full';
-    let quickCount = 20;
-    let score = 0;
-    let answered = 0;
-    let answers = {};
-    let popupTimeout = null;
-    let missed = [];
-
-    // STFU Erijah State
+    // =========================================================================
+    // STATE MANAGEMENT & PERSISTENCE
+    // =========================================================================
+    let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+    let viewMode = 'single'; // 'single' | 'all'
+    let orderMode = 'random'; // 'random' | 'tiered'
+    let highYieldOnly = false;
+    let prioritizeMissed = false;
+    let unansweredOnlyAllView = false;
     let muted = false;
-    try { muted = localStorage.getItem('stfuErijah') === '1'; } catch (e) {}
 
+    let hist = {};
+    try {
+      const savedView = localStorage.getItem('quizViewMode');
+      if (savedView === 'single' || savedView === 'all') viewMode = savedView;
+      const savedOrder = localStorage.getItem('quizOrderMode');
+      if (savedOrder === 'random' || savedOrder === 'tiered') orderMode = savedOrder;
+      muted = localStorage.getItem('stfuErijah') === '1';
+      const savedHist = localStorage.getItem('quiz_missed_history');
+      if (savedHist) hist = JSON.parse(savedHist);
+    } catch (e) {}
+
+    let screen = 'home'; // 'home' | 'quiz' | 'summary'
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = {}; // { qId: { selectedIdx, isCorrect, shuffledOptions } }
+    let popupTimeout = null;
+
+    // =========================================================================
+    // REFRESH & RELOAD CONFIRMATION GUARD
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) {
+        if (!confirm('Are you sure you want to refresh the page? Current progress will be lost.')) {
+          e.preventDefault();
+        }
+      }
+    });
+
+    window.addEventListener('beforeunload', (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    });
+
+    // =========================================================================
+    // STFU ERIJAH MUTE CONTROLS
+    // =========================================================================
     function updateStfuButton() {
-      const b = document.getElementById('stfuBtn');
-      if (!b) return;
-      b.textContent = muted ? 'Bring Back Erijah' : 'STFU Erijah';
-      b.classList.toggle('muted', muted);
+      const btn = document.getElementById('stfuBtn');
+      if (!btn) return;
+      btn.textContent = muted ? 'Bring Back Erijah' : 'STFU Erijah';
+      btn.classList.toggle('muted', muted);
       if (muted) {
-        const a = document.getElementById('wrongAudio');
-        if (a) {
-          a.pause();
-          a.currentTime = 0;
+        const audio = document.getElementById('wrongAudio');
+        if (audio) {
+          audio.pause();
+          audio.currentTime = 0;
         }
         if (popupTimeout) clearTimeout(popupTimeout);
-        const p = document.getElementById('wrongPopup');
-        if (p) p.classList.add('hidden');
+        const popup = document.getElementById('wrongPopup');
+        if (popup) popup.classList.add('hidden');
       }
     }
 
@@ -1033,251 +2008,580 @@
 
     document.getElementById('stfuBtn').onclick = toggleStfu;
 
-    // Fisher-Yates Shuffle
-    function fisherYates(array) {
-      const arr = [...array];
-      for (let i = arr.length - 1; i > 0; i--) {
+    function triggerWrongFeedback() {
+      if (muted) return;
+      const audio = document.getElementById('wrongAudio');
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+      const popup = document.getElementById('wrongPopup');
+      if (popup) {
+        popup.classList.remove('hidden');
+        if (popupTimeout) clearTimeout(popupTimeout);
+        popupTimeout = setTimeout(() => {
+          popup.classList.add('hidden');
+        }, 2000);
+      }
+    }
+
+    // =========================================================================
+    // FISHER-YATES & POOL HELPERS
+    // =========================================================================
+    function fisherYates(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return arr;
+      return copy;
     }
 
-    // Initialize Quiz
-    function initQuiz(mode = 'full') {
-      quizMode = mode;
-      round = 1;
-      score = 0;
-      answered = 0;
-      answers = {};
-      missed = [];
-
-      const shuffled = fisherYates(questionBank);
-      if (quizMode === 'quick') {
-        currentSet = shuffled.slice(0, Math.min(quickCount, shuffled.length));
-      } else {
-        currentSet = shuffled;
-      }
-
-      document.getElementById('fullQuizBtn').classList.toggle('active', quizMode === 'full');
-      document.getElementById('quickQuizBtn').classList.toggle('active', quizMode === 'quick');
-      document.getElementById('quickieOptionsBar').classList.toggle('hidden', quizMode !== 'quick');
-
-      document.getElementById('summaryCard').classList.add('hidden');
-      renderQuiz(currentSet);
-      updateHeaderUI();
-    }
-
-    // Render Quiz Set
-    function renderQuiz(set) {
-      const container = document.getElementById('quiz-container');
-      container.innerHTML = '';
-      answers = {};
-      score = 0;
-      answered = 0;
-
-      set.forEach((item, index) => {
-        const card = document.createElement('div');
-        card.className = 'question-card';
-        card.id = `qCard_${index}`;
-
-        const qLabel = (round === 1) ? `Question ${index + 1} of ${set.length}` : `Review Question ${index + 1} of ${set.length}`;
-        
-        const metaDiv = document.createElement('div');
-        metaDiv.className = 'q-meta';
-        metaDiv.innerHTML = `
-          <span class="q-badge">${qLabel}</span>
-          <span class="q-diff">${item.difficulty} &middot; Quarter ${item.quarter}</span>
-        `;
-
-        const stem = document.createElement('p');
-        stem.className = 'q-stem';
-        stem.textContent = item.stem;
-
-        const optGrid = document.createElement('div');
-        optGrid.className = 'options-grid';
-
-        const shuffledOpts = fisherYates(item.options);
-        const buttons = [];
-
-        shuffledOpts.forEach((opt, optIdx) => {
-          const letter = String.fromCharCode(65 + optIdx);
-          const btn = document.createElement('button');
-          btn.className = 'option-btn';
-          btn.innerHTML = `<span class="opt-key">${letter}.</span> <span>${opt.text}</span>`;
-
-          btn.onclick = () => {
-            if (btn.disabled) return;
-
-            buttons.forEach(b => b.disabled = true);
-            answered++;
-            answers[index] = opt.correct;
-
-            if (opt.correct) {
-              score++;
-              btn.classList.add('correct-choice');
-            } else {
-              btn.classList.add('incorrect-choice');
-              shuffledOpts.forEach((o, idx) => {
-                if (o.correct) buttons[idx].classList.add('correct-choice');
-              });
-
-              if (!muted) {
-                const audio = document.getElementById('wrongAudio');
-                if (audio) {
-                  audio.currentTime = 0;
-                  audio.play().catch(() => {});
-                }
-                const popup = document.getElementById('wrongPopup');
-                if (popup) {
-                  popup.classList.remove('hidden');
-                  if (popupTimeout) clearTimeout(popupTimeout);
-                  popupTimeout = setTimeout(() => {
-                    popup.classList.add('hidden');
-                  }, 2000);
-                }
-              }
-            }
-
-            // Reveal Explanation Box
-            const expBox = card.querySelector('.explanation-box');
-            const statusBanner = expBox.querySelector('.status-banner');
-            statusBanner.className = `status-banner ${opt.correct ? 'correct' : 'incorrect'}`;
-            statusBanner.textContent = opt.correct ? 'Correct!' : 'Incorrect.';
-            expBox.classList.remove('hidden');
-
-            updateHeaderUI();
-            if (answered === set.length) {
-              showFinalSummary(set);
-            }
-          };
-
-          buttons.push(btn);
-          optGrid.appendChild(btn);
-        });
-
-        // Explanation Box
-        const expBox = document.createElement('div');
-        expBox.className = 'explanation-box hidden';
-
-        let rationalesList = '<ul class="rationale-list">';
-        shuffledOpts.forEach((o, oIdx) => {
-          const ltr = String.fromCharCode(97 + oIdx);
-          rationalesList += `<li><strong>(${ltr}) ${o.text}</strong> — ${o.why}</li>`;
-        });
-        rationalesList += '</ul>';
-
-        const correctOpt = item.options.find(o => o.correct);
-
-        expBox.innerHTML = `
-          <div class="status-banner"></div>
-          <div class="ref-line">Reference: Quarter ${item.quarter}, Slide #${item.slideRef}</div>
-          <div class="summary-text">${correctOpt ? correctOpt.why : ''}</div>
-          ${rationalesList}
-        `;
-
-        card.appendChild(metaDiv);
-        card.appendChild(stem);
-        card.appendChild(optGrid);
-        card.appendChild(expBox);
-
-        container.appendChild(card);
+    function getFilteredPool() {
+      return questionBank.filter(q => {
+        if (!selectedSubjects.has(q.subjectIndex)) return false;
+        if (highYieldOnly && !q.priority) return false;
+        return true;
       });
-
-      updateHeaderUI();
     }
 
-    // Header Counter and Progress
-    function updateHeaderUI() {
-      const total = currentSet.length;
-      const pct = answered > 0 ? Math.round((score / answered) * 100) : 0;
-      const label = (round === 1) ? 'Score' : `Review ${round - 1}`;
-
-      document.getElementById('answered-display').textContent = `Answered: ${answered} / ${total}`;
-      document.getElementById('score-display').textContent = `${label}: ${score} / ${answered} (${pct}%)`;
-
-      const progressBar = document.getElementById('progress-bar');
-      const progressPct = total > 0 ? (answered / total) * 100 : 0;
-      progressBar.style.width = `${progressPct}%`;
+    function getMissedCount() {
+      return Object.keys(hist).filter(id => hist[id] > 0).length;
     }
 
-    // Final Summary Card
-    function showFinalSummary(set) {
-      missed = [];
-      set.forEach((item, index) => {
-        if (!answers[index]) missed.push(item);
-      });
+    function saveHist() {
+      try { localStorage.setItem('quiz_missed_history', JSON.stringify(hist)); } catch (e) {}
+    }
 
-      const total = set.length;
-      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+    // =========================================================================
+    // HEADER UI UPDATES
+    // =========================================================================
+    function updateHeader() {
+      const scorePill = document.getElementById('scorePill');
+      const progressPill = document.getElementById('progressPill');
+      const progressBar = document.getElementById('progressBar');
+      const menuBtn = document.getElementById('menuBtn');
+      const modeBtn = document.getElementById('modeBtn');
+      const unansweredBtn = document.getElementById('unansweredBtn');
 
-      const summaryCard = document.getElementById('summaryCard');
-      const summaryTitle = document.getElementById('summaryTitle');
-      const summaryScore = document.getElementById('summaryScore');
-      const summaryMsg = document.getElementById('summaryMsg');
-      const reviewBtn = document.getElementById('reviewBtn');
-      const retakeBtn = document.getElementById('retakeBtn');
+      modeBtn.textContent = viewMode === 'single' ? 'View: One by One' : 'View: All at Once';
 
-      summaryTitle.textContent = (round === 1) ? 'Quiz Complete' : `Review Round ${round - 1} Complete`;
-      summaryScore.innerHTML = `Final Score: <span style="color:var(--accent);">${score} / ${total} (${pct}%)</span>`;
-
-      let msg = "";
-      if (pct >= 90) {
-        msg = "Absolute Gigachad. You drained that test dry.";
-      } else if (pct >= 70) {
-        msg = "You lasted less than 30 seconds. Time for a rematch.";
-      } else {
-        msg = "You really didn’t fucking know that.";
+      if (screen === 'home') {
+        scorePill.textContent = 'Score: 0 / 0 (0%)';
+        progressPill.textContent = 'Dashboard';
+        progressBar.style.width = '0%';
+        menuBtn.classList.add('hidden');
+        unansweredBtn.classList.add('hidden');
+        unansweredOnlyAllView = false;
+        return;
       }
 
-      if (missed.length > 0) {
-        reviewBtn.style.display = 'inline-block';
-        reviewBtn.textContent = `Review Missed (${missed.length})`;
+      menuBtn.classList.remove('hidden');
+
+      const total = quizQuestions.length;
+      const answeredIds = Object.keys(userAnswers);
+      const answeredCount = answeredIds.length;
+      const correctCount = answeredIds.filter(id => userAnswers[id].isCorrect).length;
+      const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+      scorePill.textContent = `Score: ${correctCount} / ${answeredCount} (${pct}%)`;
+      progressBar.style.width = total > 0 ? `${(answeredCount / total) * 100}%` : '0%';
+
+      if (screen === 'quiz') {
+        if (viewMode === 'single') {
+          progressPill.textContent = `Q ${currentIndex + 1} of ${total}`;
+          unansweredBtn.classList.add('hidden');
+        } else {
+          progressPill.textContent = `Answered ${answeredCount} of ${total}`;
+          const remaining = total - answeredCount;
+          unansweredBtn.classList.remove('hidden');
+          unansweredBtn.textContent = unansweredOnlyAllView
+            ? `Show All Questions (${total})`
+            : `Unanswered Only (${remaining})`;
+          unansweredBtn.classList.toggle('active', unansweredOnlyAllView);
+        }
       } else {
-        reviewBtn.style.display = 'none';
-        if (round > 1) {
-          msg += " Everything cleared. All correct.";
-        }
+        progressPill.textContent = 'Summary';
+        unansweredBtn.classList.add('hidden');
+        unansweredOnlyAllView = false;
       }
-
-      summaryMsg.textContent = msg;
-
-      retakeBtn.onclick = () => {
-        initQuiz(quizMode);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      };
-
-      reviewBtn.onclick = () => {
-        if (missed.length > 0) {
-          round++;
-          summaryCard.classList.add('hidden');
-          renderQuiz(missed);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      };
-
-      summaryCard.classList.remove('hidden');
-      summaryCard.scrollIntoView({ behavior: 'smooth' });
     }
 
-    // Mode Toggle Handlers
-    document.getElementById('fullQuizBtn').onclick = () => initQuiz('full');
-    document.getElementById('quickQuizBtn').onclick = () => initQuiz('quick');
-
-    // Quickie Count Chips
-    document.querySelectorAll('.count-chip').forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll('.count-chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        quickCount = parseInt(chip.getAttribute('data-count'), 10);
-        initQuiz('quick');
-      };
-    });
-
-    window.onload = () => {
-      updateStfuButton();
-      initQuiz('full');
+    document.getElementById('menuBtn').onclick = () => {
+      unansweredOnlyAllView = false;
+      renderHome();
     };
+
+    document.getElementById('modeBtn').onclick = () => {
+      viewMode = viewMode === 'single' ? 'all' : 'single';
+      try { localStorage.setItem('quizViewMode', viewMode); } catch (e) {}
+      if (viewMode === 'single') unansweredOnlyAllView = false;
+      if (screen === 'quiz') {
+        renderQuizView();
+      } else if (screen === 'home') {
+        renderHome();
+      } else {
+        updateHeader();
+      }
+    };
+
+    document.getElementById('unansweredBtn').onclick = () => {
+      unansweredOnlyAllView = !unansweredOnlyAllView;
+      renderQuizView();
+    };
+
+    // =========================================================================
+    // HOME DASHBOARD VIEW
+    // =========================================================================
+    function toggleWeekFilter(wk) {
+      const weekIndices = SUBJECTS
+        .map((s, idx) => (s.week === wk ? idx : -1))
+        .filter(idx => idx !== -1);
+      const allSelected = weekIndices.every(idx => selectedSubjects.has(idx));
+      if (allSelected) {
+        weekIndices.forEach(idx => selectedSubjects.delete(idx));
+      } else {
+        weekIndices.forEach(idx => selectedSubjects.add(idx));
+      }
+      renderHome();
+    }
+
+    function toggleOrder() {
+      orderMode = orderMode === 'random' ? 'tiered' : 'random';
+      try { localStorage.setItem('quizOrderMode', orderMode); } catch (e) {}
+      renderHome();
+    }
+
+    function toggleHighYield() {
+      highYieldOnly = !highYieldOnly;
+      renderHome();
+    }
+
+    function togglePrioritizeMissed() {
+      prioritizeMissed = !prioritizeMissed;
+      renderHome();
+    }
+
+    function clearMissedHistory() {
+      hist = {};
+      try { localStorage.removeItem('quiz_missed_history'); } catch (e) {}
+      renderHome();
+    }
+
+    function renderHome() {
+      screen = 'home';
+      unansweredOnlyAllView = false;
+      const app = document.getElementById('appContainer');
+      const pool = getFilteredPool();
+      const totalAvailable = questionBank.filter(q => !highYieldOnly || q.priority).length;
+
+      // Extract unique weeks
+      const weeks = [...new Set(SUBJECTS.map(s => s.week))];
+      const weekChipsHtml = weeks.map(wk => {
+        const weekIndices = SUBJECTS
+          .map((s, idx) => (s.week === wk ? idx : -1))
+          .filter(idx => idx !== -1);
+        const count = questionBank.filter(q => weekIndices.includes(q.subjectIndex) && (!highYieldOnly || q.priority)).length;
+        const isAllActive = weekIndices.length > 0 && weekIndices.every(idx => selectedSubjects.has(idx));
+        return `<button class="chip ${isAllActive ? 'active' : ''}" onclick="toggleWeekFilter('${wk}')">${wk} Only (${count})</button>`;
+      }).join('');
+
+      // Module chips
+      const moduleChipsHtml = SUBJECTS.map((subj, idx) => {
+        const count = questionBank.filter(q => q.subjectIndex === idx && (!highYieldOnly || q.priority)).length;
+        const isActive = selectedSubjects.has(idx);
+        return `<button class="chip ${isActive ? 'active' : ''}" onclick="toggleSubject(${idx})">[${subj.week}] ${subj.title} (${count})</button>`;
+      }).join('');
+
+      const allSelected = selectedSubjects.size === SUBJECTS.length;
+
+      app.innerHTML = `
+        <div class="panel">
+          <div class="section-title">1. Quick Week Filter</div>
+          <div class="chip-row">${weekChipsHtml}</div>
+
+          <div class="section-title" style="margin-top:0.35rem;">2. Module Selection</div>
+          <div class="chip-row">
+            <button class="chip ${allSelected ? 'active' : ''}" onclick="selectAllSubjects()">All Topics (${totalAvailable})</button>
+            <button class="chip" onclick="selectAllSubjects()">Select All</button>
+            <button class="chip" onclick="clearAllSubjects()">Clear</button>
+          </div>
+          <div class="chip-row">${moduleChipsHtml}</div>
+
+          <div class="section-title" style="margin-top:0.35rem;">3. Display &amp; Progression Settings</div>
+          <div class="controls-flex">
+            <button class="chip ${viewMode === 'single' ? 'active' : ''}" onclick="setHomeViewMode('single')">One by One (Card View)</button>
+            <button class="chip ${viewMode === 'all' ? 'active' : ''}" onclick="setHomeViewMode('all')">All at Once (Continuous List)</button>
+            <button class="chip ${orderMode === 'tiered' ? 'active' : ''}" onclick="toggleOrder()">Order: ${orderMode === 'random' ? 'Random' : 'Basics &rarr; Hard'}</button>
+            <button class="chip ${highYieldOnly ? 'active' : ''}" onclick="toggleHighYield()">&#9733; High Yield Only</button>
+            <button class="chip ${prioritizeMissed ? 'active' : ''}" onclick="togglePrioritizeMissed()">Prioritize Missed (${getMissedCount()})</button>
+            <button class="chip" onclick="clearMissedHistory()">Clear Missed History</button>
+          </div>
+
+          <div class="pool-banner">
+            <span>Active Pool: ${pool.length} ${highYieldOnly ? 'high-yield ' : ''}questions across ${selectedSubjects.size} modules selected.</span>
+          </div>
+
+          <div class="section-title" style="margin-top:0.35rem;">4. Launch Drill</div>
+          <div class="launcher-grid">
+            <button class="launcher-btn" onclick="launchQuiz(15)">
+              <span>Quickie (15)</span>
+              <small>Rapid Warmup</small>
+            </button>
+            <button class="launcher-btn" onclick="launchQuiz(25)">
+              <span>Foreplay (25)</span>
+              <small>Focused Drill</small>
+            </button>
+            <button class="launcher-btn" onclick="launchQuiz(35)">
+              <span>Play (35)</span>
+              <small>Standard Set</small>
+            </button>
+            <button class="launcher-btn" onclick="launchQuiz(50)">
+              <span>Marathon (50)</span>
+              <small>Board Simulation</small>
+            </button>
+            <button class="launcher-btn" onclick="launchQuiz(100)">
+              <span>Sweat (100)</span>
+              <small>Endurance Block</small>
+            </button>
+            <button class="launcher-btn chafing-btn" onclick="launchQuiz(${pool.length})">
+              <span>Chafing (All ${pool.length})</span>
+              <small>Complete Selected Bank</small>
+            </button>
+          </div>
+        </div>
+      `;
+
+      updateHeader();
+    }
+
+    function toggleSubject(idx) {
+      if (selectedSubjects.has(idx)) {
+        selectedSubjects.delete(idx);
+      } else {
+        selectedSubjects.add(idx);
+      }
+      renderHome();
+    }
+
+    function selectAllSubjects() {
+      selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+      renderHome();
+    }
+
+    function clearAllSubjects() {
+      selectedSubjects.clear();
+      renderHome();
+    }
+
+    function setHomeViewMode(mode) {
+      viewMode = mode;
+      try { localStorage.setItem('quizViewMode', viewMode); } catch (e) {}
+      renderHome();
+    }
+
+    // =========================================================================
+    // QUIZ LAUNCHER & TWO-WAY SHUFFLE
+    // =========================================================================
+    function launchQuiz(limitOrPool) {
+      let basePool = [];
+
+      if (Array.isArray(limitOrPool)) {
+        basePool = fisherYates(limitOrPool);
+      } else {
+        const filtered = getFilteredPool();
+        if (filtered.length === 0) {
+          alert('Please select at least one module with available questions.');
+          return;
+        }
+        let shuffled = fisherYates(filtered);
+        if (prioritizeMissed) {
+          shuffled.sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
+        }
+        const limit = Math.min(limitOrPool, shuffled.length);
+        basePool = shuffled.slice(0, limit);
+      }
+
+      if (orderMode === 'tiered') {
+        basePool.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
+      }
+
+      // Two-way randomization: scramble options inside every question
+      quizQuestions = basePool.map(q => ({
+        ...q,
+        shuffledOptions: fisherYates(q.options)
+      }));
+
+      userAnswers = {};
+      currentIndex = 0;
+      unansweredOnlyAllView = false;
+      screen = 'quiz';
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // RENDER QUIZ VIEWS (SINGLE & ALL AT ONCE)
+    // =========================================================================
+    function renderQuizView() {
+      if (viewMode === 'single') {
+        renderSingleQuestion();
+      } else {
+        renderAllQuestions();
+      }
+      updateHeader();
+    }
+
+    function buildQuestionCardHTML(q, idx, total) {
+      const record = userAnswers[q.id];
+      const hasAnswered = Boolean(record);
+      const subj = SUBJECTS[q.subjectIndex];
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const phaseBannerHtml = orderMode === 'tiered'
+        ? `<div class="phase-banner">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>`
+        : '';
+
+      const unansweredBadgeHtml = (viewMode === 'all' && !hasAnswered)
+        ? `<span class="tag unanswered-badge">UNANSWERED</span>`
+        : '';
+
+      const hyBadgeHtml = q.priority
+        ? `<span class="tag hy-badge">&#9733; High Yield</span>`
+        : '';
+
+      const optionsHtml = q.shuffledOptions.map((opt, oIdx) => {
+        let cls = 'option-btn';
+        if (hasAnswered) {
+          if (opt.correct) {
+            cls += ' correct-choice';
+          } else if (record.selectedIdx === oIdx) {
+            cls += ' incorrect-choice';
+          } else {
+            cls += ' dimmed';
+          }
+        }
+        return `
+          <button class="${cls}" ${hasAnswered ? 'disabled' : ''} onclick="handleAnswer(${q.id}, ${oIdx})">
+            <span class="opt-letter">${letters[oIdx]}.</span>
+            <span>${opt.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      let explanationHtml = '';
+      if (hasAnswered) {
+        const statusCls = record.isCorrect ? 'correct' : 'incorrect';
+        const statusText = record.isCorrect ? 'Correct!' : 'Incorrect.';
+        const rationaleItems = q.shuffledOptions.map((opt, oIdx) => {
+          const badge = opt.correct
+            ? `<span class="rationale-tag-ok">[CORRECT]</span>`
+            : `<span class="rationale-tag-no">[INCORRECT]</span>`;
+          return `<li><strong>${letters[oIdx]}) ${opt.text}</strong> ${badge} &mdash; ${opt.why}</li>`;
+        }).join('');
+
+        explanationHtml = `
+          <div class="explanation-box">
+            <div class="status-banner ${statusCls}">${statusText}</div>
+            <ul class="rationale-list">${rationaleItems}</ul>
+          </div>
+        `;
+      }
+
+      const cardCls = (viewMode === 'all' && !hasAnswered)
+        ? 'question-card unanswered-highlight'
+        : 'question-card';
+
+      return `
+        <div class="${cardCls}" id="qCard_${q.id}">
+          ${phaseBannerHtml}
+          <div class="card-header">
+            <span class="q-number">Q${idx + 1} of ${total}</span>
+            <div class="meta-tags">
+              ${unansweredBadgeHtml}
+              ${hyBadgeHtml}
+              <span class="tag">${q.week}</span>
+              <span class="tag">${subj ? subj.title : ''}</span>
+              <span class="tag">${q.difficulty}</span>
+            </div>
+          </div>
+          <p class="stem-text">${q.stem}</p>
+          <div class="options-list">${optionsHtml}</div>
+          ${explanationHtml}
+        </div>
+      `;
+    }
+
+    function renderSingleQuestion() {
+      const app = document.getElementById('appContainer');
+      const total = quizQuestions.length;
+      const q = quizQuestions[currentIndex];
+      const hasAnswered = Boolean(userAnswers[q.id]);
+
+      const prevBtnHtml = currentIndex > 0
+        ? `<button class="btn" onclick="prevQuestion()">&larr; Previous</button>`
+        : `<span></span>`;
+
+      let nextBtnHtml = `<span></span>`;
+      if (hasAnswered) {
+        if (currentIndex < total - 1) {
+          nextBtnHtml = `<button class="btn accent-btn" onclick="nextQuestion()">Next Question &rarr;</button>`;
+        } else {
+          nextBtnHtml = `<button class="btn accent-btn" onclick="showSummary()">View Performance Summary &rarr;</button>`;
+        }
+      }
+
+      app.innerHTML = `
+        ${buildQuestionCardHTML(q, currentIndex, total)}
+        <div class="nav-row">
+          ${prevBtnHtml}
+          ${nextBtnHtml}
+        </div>
+      `;
+    }
+
+    function renderAllQuestions() {
+      const app = document.getElementById('appContainer');
+      const total = quizQuestions.length;
+      const answeredCount = Object.keys(userAnswers).length;
+
+      const cardsHtml = quizQuestions.map((q, idx) => {
+        if (unansweredOnlyAllView && userAnswers[q.id]) return '';
+        return buildQuestionCardHTML(q, idx, total);
+      }).join('');
+
+      const emptyFilterNote = (unansweredOnlyAllView && answeredCount === total)
+        ? `<div class="panel"><p style="color:var(--accent);font-weight:700;">All questions have been answered!</p></div>`
+        : '';
+
+      const finishFooterHtml = answeredCount === total
+        ? `<div style="display:flex;justify-content:center;margin-top:0.5rem;">
+             <button class="btn accent-btn" style="padding:12px 24px;font-size:0.95rem;" onclick="showSummary()">View Complete Performance Analysis &rarr;</button>
+           </div>`
+        : '';
+
+      app.innerHTML = `
+        ${emptyFilterNote}
+        ${cardsHtml}
+        ${finishFooterHtml}
+      `;
+    }
+
+    function handleAnswer(qId, selectedIdx) {
+      if (userAnswers[qId]) return;
+      const q = quizQuestions.find(item => item.id === qId);
+      if (!q) return;
+
+      const chosen = q.shuffledOptions[selectedIdx];
+      const isCorrect = Boolean(chosen.correct);
+
+      userAnswers[qId] = {
+        selectedIdx,
+        isCorrect
+      };
+
+      if (isCorrect) {
+        if (hist[qId] && hist[qId] > 0) {
+          hist[qId] = Math.max(0, hist[qId] - 1);
+          saveHist();
+        }
+      } else {
+        hist[qId] = (hist[qId] || 0) + 1;
+        saveHist();
+        triggerWrongFeedback();
+      }
+
+      if (viewMode === 'single') {
+        renderSingleQuestion();
+      } else {
+        // In-place update preserving scroll position
+        const scrollY = window.scrollY;
+        renderAllQuestions();
+        window.scrollTo(0, scrollY);
+      }
+      updateHeader();
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderSingleQuestion();
+        updateHeader();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < quizQuestions.length - 1) {
+        currentIndex++;
+        renderSingleQuestion();
+        updateHeader();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // COMPLETION SUMMARY
+    // =========================================================================
+    function showSummary() {
+      screen = 'summary';
+      unansweredOnlyAllView = false;
+      const total = quizQuestions.length;
+      const correctCount = quizQuestions.filter(q => userAnswers[q.id] && userAnswers[q.id].isCorrect).length;
+      const missedList = quizQuestions.filter(q => !userAnswers[q.id] || !userAnswers[q.id].isCorrect);
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      let tierMessage = '';
+      if (pct >= 90) {
+        tierMessage = 'Absolute Gigachad. You drained that test dry.';
+      } else if (pct >= 70) {
+        tierMessage = 'You lasted less than 30 seconds. Time for a rematch.';
+      } else {
+        tierMessage = 'You really didn’t fucking know that.';
+      }
+
+      const reviewBtnHtml = missedList.length > 0
+        ? `<button class="btn accent-btn" id="reviewMissedBtn">Review Missed (${missedList.length})</button>`
+        : '';
+
+      const app = document.getElementById('appContainer');
+      app.innerHTML = `
+        <div class="summary-panel">
+          <h2>Performance Analysis Complete</h2>
+          <div class="summary-score">Final Score: <span style="color:var(--accent);">${correctCount} / ${total} (${pct}%)</span></div>
+          <p class="summary-msg">${tierMessage}</p>
+          <div class="controls-flex" style="justify-content:center;margin-top:0.5rem;">
+            <button class="btn accent-btn" id="retakeSetBtn">Retake Current Set</button>
+            ${reviewBtnHtml}
+            <button class="btn" id="backMenuBtn">Back to Menu</button>
+            <a href="index.html" class="btn hub-btn">Back to Hub</a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('retakeSetBtn').onclick = () => {
+        launchQuiz(quizQuestions);
+      };
+
+      if (missedList.length > 0) {
+        document.getElementById('reviewMissedBtn').onclick = () => {
+          launchQuiz(missedList);
+        };
+      }
+
+      document.getElementById('backMenuBtn').onclick = () => {
+        renderHome();
+      };
+
+      updateHeader();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    updateStfuButton();
+    renderHome();
   </script>
 </body>
 </html>
