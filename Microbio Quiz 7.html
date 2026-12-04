@@ -489,7 +489,10 @@ function renderQuiz() {
     const hasAnswered = !!answers[idx];
     let h = cardHTML(idx) + '<div class="nav">';
     if (idx > 0) h += '<button class="btn" onclick="go(-1)">Previous</button>';
-    if (hasAnswered && idx < n - 1) h += '<button class="btn primary" onclick="go(1)">Next Question →</button>';
+    if (hasAnswered) {
+      if (idx < n - 1) h += '<button class="btn primary" onclick="go(1)">Next Question →</button>';
+      else h += '<button class="btn primary" onclick="showSummary()">Finish &amp; Results →</button>';
+    }
     h += '</div>';
     $("app").innerHTML = h;
     window.scrollTo(0, 0);
@@ -500,6 +503,7 @@ function renderQuiz() {
   }
   updateHeader();
 }
+
 function go(d) { idx = Math.max(0, Math.min(quizQuestions.length - 1, idx + d)); renderQuiz(); }
 function answer(i, oi) {
   if (answers[i]) return;
