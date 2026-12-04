@@ -354,6 +354,20 @@ const cnt = fn => questionBank.filter(q => fn(q) && (!highYieldOnly || q.priorit
 const poolFor = () => questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority));
 const missedCount = () => Object.keys(hist).filter(id => questionBank.some(q => String(q.id) === id)).length;
 
+// ---------- Refresh & Unload Guards ----------
+window.addEventListener("keydown", e => {
+  if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) {
+    if (!confirm("Are you sure you want to refresh the page? Current progress will be lost.")) {
+      e.preventDefault();
+    }
+  }
+});
+
+window.addEventListener("beforeunload", e => {
+  e.preventDefault();
+  e.returnValue = "";
+});
+
 // ---------- Header ----------
 function updateHeader() {
   const n = quizQuestions.length, a = answeredCount();
@@ -467,9 +481,11 @@ function renderQuiz() {
   inSummary = false;
   if (viewMode === "single") {
     const n = quizQuestions.length;
-    let h = cardHTML(idx) + '<div class="nav"><button class="btn" onclick="go(-1)"' + (idx === 0 ? " disabled" : "") + ">Previous</button>" +
-      (idx < n - 1 ? '<button class="btn primary" onclick="go(1)">Next Question →</button>' : "") +
-      '<button class="btn" onclick="showSummary()">Finish &amp; Results</button></div>';
+    const hasAnswered = !!answers[idx];
+    let h = cardHTML(idx) + '<div class="nav">';
+    if (idx > 0) h += '<button class="btn" onclick="go(-1)">Previous</button>';
+    if (hasAnswered && idx < n - 1) h += '<button class="btn primary" onclick="go(1)">Next Question →</button>';
+    h += '</div>';
     $("app").innerHTML = h;
     window.scrollTo(0, 0);
   } else {
