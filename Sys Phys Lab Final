@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Systemic Physiology Lab Practicum Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0f0f;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:50;background:#1a1a1a;border-bottom:1px solid #333;padding:10px 16px 12px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.title{font-weight:700}.sub{color:#a0a0a0;font-size:12px}
+.pill{background:#0f0f0f;border:1px solid #333;border-radius:999px;padding:4px 12px;font-size:13px}
+.btn,.chip,.launcher-btn{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;text-decoration:none;display:inline-block;font-family:inherit}
+.btn:hover,.chip:hover,.launcher-btn:hover{border-color:#ff9900}
+.chip.active,.btn.active{background:#ff9900;color:#000;border-color:#ff9900;font-weight:600}
+#progressBar{position:absolute;left:0;bottom:0;height:3px;width:0;background:#ff9900;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:20px 14px 60px}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:18px;margin-bottom:18px}
+.card.un{border-color:rgba(255,153,0,.45)}
+h3{font-size:13px;color:#a0a0a0;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.muted{color:#a0a0a0;font-size:14px}
+.launcher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.launcher-btn{padding:14px;font-size:15px;font-weight:600}
+.launcher-btn.acc{border-color:#ff9900;color:#ff9900}
+.phase{background:#ff9900;color:#000;font-weight:700;font-size:12px;padding:4px 10px;border-radius:6px;display:inline-block;margin-bottom:10px}
+.meta-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:11px;border:1px solid #333;border-radius:6px;padding:2px 8px;color:#a0a0a0}
+.tag.q{background:#ff9900;color:#000;border-color:#ff9900;font-weight:700}
+.tag.hy{color:#ff9900;border-color:#ff9900}
+.tag.un{background:rgba(255,153,0,.15);color:#ff9900;border-color:#ff9900;font-weight:700}
+.stem{font-size:17px;margin-bottom:14px;font-weight:500}
+.opt{display:block;width:100%;text-align:left;background:#0f0f0f;color:#fff;border:1px solid #333;border-radius:8px;padding:11px 14px;margin-bottom:8px;font-size:15px;cursor:pointer;font-family:inherit}
+.opt:hover:not(.locked){border-color:#ff9900}
+.opt.locked{cursor:default}
+.opt.ok{background:#14532d;border-color:#22c55e}
+.opt.bad{background:#7f1d1d;border-color:#ef4444}
+.opt.dim{opacity:.45}
+.banner{font-weight:700;font-size:17px;margin:14px 0 8px}
+.banner.g{color:#22c55e}.banner.r{color:#ef4444}
+.why{font-size:14px;padding:8px 10px;margin-bottom:6px;border-left:3px solid #333;background:#0f0f0f;border-radius:4px}
+.why.g{border-left-color:#22c55e}.why.r{border-left-color:#ef4444}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sum{text-align:center}.big{font-size:44px;font-weight:800;color:#ff9900}.msg{margin:12px 0;font-size:18px}.sum .nav{justify-content:center}
+.pop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);pointer-events:none}
+.pop img{max-width:70vw;max-height:70vh}
+</style></head><body>
+<header><div class="hrow">
+<a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+<div><div class="title">Systemic Physiology Lab Practicum</div><div class="sub">Blood Pressure · Heart &amp; Lung Auscultation · Pulses</div></div>
+<span style="flex:1"></span>
+<span class="pill" id="score"></span><span class="pill" id="prog"></span>
+<button class="btn" id="unansweredBtn" onclick="toggleUn()"></button>
+<button class="btn" id="modeBtn" onclick="toggleMode()"></button>
+<button class="btn" id="stfuBtn" onclick="toggleStfu()"></button>
+<button class="btn" id="menuBtn" onclick="renderHome()">Menu</button>
+</div><div id="progressBar"></div></header>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const SUBJECTS=[
+{title:"Blood Pressure Technique",week:"Lab"},
+{title:"Heart Auscultation",week:"Lab"},
+{title:"Lung Auscultation",week:"Lab"},
+{title:"Pulse Palpation",week:"Lab"}];
+const T="Lecture Transcript",SB="Slide: Blood Pressure",SH="Slide: Heart Sounds",SA="Slide: Auscultation Areas",SL="Slide: Lung Sounds",SP="Slide: Pulses";
+const questionBank=[];let _id=2000;
+function Q(s,ref,d,p,stem,c,o){questionBank.push({id:_id++,subjectIndex:s,week:SUBJECTS[s].week,slideRef:ref,difficulty:d,priority:p,stem:stem,options:o.map((x,i)=>({text:x[0],correct:i===c,why:x[1]+" ["+ref+"]"}))});}
+
+/* ---- BLOOD PRESSURE ---- */
+Q(0,T,"medium",true,"The palpatory systolic step is done first so the cuff is not over-inflated and so the _______ gap does not cause a falsely low systolic reading.",2,[
+["orthostatic","Orthostatic describes postural BP change, not a silent interval during deflation."],
+["diastolic","Diastolic is the muffled/last sound; it is not a gap that hides systolic."],
+["auscultatory","Korotkoff phase 2 can go silent, so starting inside it makes systolic read too low. Palpatory step prevents this."],
+["pulse pressure","Pulse pressure is systolic minus diastolic, not a silent sound interval."]]);
+Q(0,SB,"medium",true,"Which patient setup is correct before taking a blood pressure?",1,[
+["Seated, legs crossed at the knee, arm resting low at the side","Crossed legs and a low arm both violate positioning."],
+["Seated with back and arm supported, legs uncrossed, feet flat, arm at heart level","Correct. Then find the brachial pulse and align the cuff artery marker."],
+["Supine with the arm raised above heart level","Arm must be at heart level, not above it."],
+["Standing with the arm unsupported and hanging at the side","Seated with back and arm supported is the best position."]]);
+Q(0,SB,"medium",true,"For the auscultatory step, the cuff is inflated about _______ mmHg above the palpatory systolic and deflated at about _______ mmHg per second.",3,[
+["10; 10","Too little margin and far too fast a deflation."],
+["30; 10","Margin is right but deflation of 3 mmHg/sec is the standard, not 10."],
+["50; 1","Over-inflation is uncomfortable; 1 mmHg/sec is not the standard rate."],
+["30; 3","Correct: 30 mmHg above palpatory systolic, deflate about 3 mmHg/sec."]]);
+Q(0,SB,"easy",true,"The first tapping sound heard during cuff deflation marks systolic pressure and is Korotkoff phase _______.",0,[
+["1","Correct: phase 1 is the first tapping sound = systolic."],
+["2","Phase 2 is a swishing sound that may temporarily vanish (auscultatory gap)."],
+["4","Phase 4 is the distinct muffling = 1st diastolic sound."],
+["5","Phase 5 is the very last sound = 2nd diastolic sound."]]);
+Q(0,SB,"hard",true,"A student skips the palpatory step. The brachial pulse actually vanishes at 160 mmHg, but the first sound heard on deflation is at 130 mmHg, followed by loud sounds. What best explains the low systolic?",1,[
+["Normal right-versus-left arm difference","Normal interarm difference is about 5 mmHg, not 30."],
+["Auscultatory gap (phase 2) hid the true systolic sounds","Correct: starting inside the gap makes the later sound look like systolic. Palpatory step prevents it."],
+["Phase 5 sound mistaken for the systolic","Phase 5 is the last sound, heard at diastolic, not near 130."],
+["The palpatory method added 30 mmHg to the reading","Palpatory step only sets how high to inflate; it does not alter the reading."]]);
+Q(0,T,"medium",true,"Which is required to diagnose hypertension?",2,[
+["A single reading above 140/90 at one visit","One reading is not enough to diagnose."],
+["Two readings during the same visit","Readings must be on separate occasions."],
+["Three consecutive readings on separate occasions","Correct: at least three readings on different occasions."],
+["A palpatory systolic above 140 mmHg","Palpatory pressure only guides inflation; it is not diagnostic."]]);
+Q(0,SB,"medium",true,"Which is NOT a recognized risk factor for hypertension?",3,[
+["Advanced age","Age is a listed risk factor."],
+["Diabetes","Diabetes is a listed risk factor."],
+["Physical inactivity","Inactivity is a listed risk factor."],
+["Left-handedness","Correct: not a risk factor. Listed: age, genetics, diabetes, smoking, obesity, poor diet, inactivity."]]);
+
+/* ---- HEART AUSCULTATION ---- */
+Q(1,SH,"easy",true,"S1 (lub) is produced by closure of the _______ valves at the start of ventricular contraction.",0,[
+["atrioventricular","Correct: tricuspid and bicuspid (mitral) valves slam shut."],
+["semilunar","Semilunar closure makes S2 (dub)."],
+["aortic","Aortic closure is part of S2."],
+["pulmonary","Pulmonary closure is part of S2."]]);
+Q(1,T,"medium",true,"Erb's point (3rd intercostal space, left sternal border) is auscultated for which valves?",1,[
+["Tricuspid and mitral","Those are heard at their own named areas."],
+["Aortic and pulmonary","Correct: Erb's point covers both aortic and pulmonary valves."],
+["Mitral only","Mitral is 5th ICS at the left midclavicular line."],
+["Tricuspid only","Tricuspid is the 4th/5th ICS at the left sternum."]]);
+Q(1,SA,"medium",true,"Where is the mitral valve best auscultated?",2,[
+["2nd ICS, right sternal border","This is the aortic area."],
+["2nd ICS, left sternal border","This is the pulmonic area."],
+["5th ICS, left midclavicular line","Correct: mitral area (apex). Mnemonic: All Pigs Eat Too Much."],
+["4th ICS, left sternal border","This is the tricuspid area."]]);
+Q(1,SH,"medium",true,"Which extra heart sound occurs just before S1 and results from blood forced into a hypertrophic ventricle?",0,[
+["S4","Correct: abnormal; end of diastole. Mnemonic TEN-NES-SEE."],
+["S3","S3 follows S2 in early diastole from rapid ventricular filling."],
+["Split S2","Split S2 is a pulmonary-aortic closure timing difference."],
+["Murmur","Murmurs are turbulent flow from stenosis or regurgitation."]]);
+Q(1,SH,"hard",true,"A 55-year-old has an extra sound right after S2 at the start of diastole, from blood rushing from atria into ventricles. This finding is:",1,[
+["Normal, as in children and pregnancy","Normal in children, adults under 40, and pregnancy, not at 55."],
+["Abnormal, since S3 in adults over 40 is pathologic","Correct. Mnemonic: KEN-TUC-KY."],
+["An S4 from a stiff, hypertrophic ventricle","S4 comes before S1, not after S2."],
+["Physiologic splitting of S2","Splitting is a doubled S2, not an added sound."]]);
+Q(1,SH,"medium",true,"S2 normally splits during _______ because the pulmonary valve closes _______ than the aortic valve.",3,[
+["expiration; later","Normal splitting occurs in inspiration."],
+["expiration; earlier","Wrong phase and wrong direction."],
+["inspiration; earlier","Pulmonary closure is later, not earlier."],
+["inspiration; later","Correct: extra blood returns to the right heart, delaying pulmonary closure."]]);
+Q(1,SH,"easy",true,"Which stethoscope piece and pressure best detect low-pitched sounds such as S3, S4, and murmurs?",0,[
+["Bell, light pressure","Correct. Start with the diaphragm, then repeat with the bell."],
+["Bell, firm pressure","Bell is pressed down lightly."],
+["Diaphragm, light pressure","Diaphragm is for higher-pitched sounds and is pressed firmly."],
+["Diaphragm, firm pressure","Diaphragm is for average, higher-pitched sounds."]]);
+
+/* ---- LUNG AUSCULTATION ---- */
+Q(2,SL,"easy",true,"Which is NOT one of the four normal breath sounds?",3,[
+["Tracheal","Tracheal is a normal breath sound."],
+["Bronchovesicular","Bronchovesicular is a normal breath sound."],
+["Vesicular","Vesicular is a normal breath sound."],
+["Crackles","Correct: crackles are adventitious (added) sounds."]]);
+Q(2,T,"medium",true,"Bronchovesicular sounds are auscultated anteriorly at the _______ and posteriorly _______.",0,[
+["1st and 2nd ICS; between the scapulae","Correct."],
+["trachea; at the lung bases","Trachea is where tracheal sounds are heard."],
+["manubrium; between the scapulae","Manubrium is where bronchial sounds are heard."],
+["lateral thorax; at the lung bases","These are vesicular areas."]]);
+Q(2,T,"medium",true,"Which normal breath sounds are heard only on the anterior thorax?",1,[
+["Bronchovesicular and vesicular","Both are heard posteriorly too."],
+["Tracheal and bronchial","Correct: only anterior (over trachea and manubrium)."],
+["Tracheal and vesicular","Vesicular is also heard posteriorly."],
+["Bronchial and bronchovesicular","Bronchovesicular is also heard between the scapulae."]]);
+Q(2,T,"medium",true,"Which site must not be missed when auscultating vesicular sounds?",2,[
+["Costophrenic angle only","Bases matter, but the apex is stressed most."],
+["Xiphoid process","Not a lung auscultation site."],
+["Apex of the lung above the clavicle","Correct: begin at the apex, then middle, bottom, and side."],
+["Sternal angle","Not a vesicular site."]]);
+Q(2,SL,"hard",true,"A patient with asthma has a continuous high-pitched squeaking sound. Which adventitious sound and phase of breathing?",3,[
+["Crackles; inspiration","Crackles are discontinuous bubbling, linked to pneumonia."],
+["Rhonchi; expiration","Rhonchi are low-pitched snoring, linked to chronic bronchitis."],
+["Wheezes; inspiration","Wheezes occur in expiration."],
+["Wheezes; expiration","Correct: continuous, high-pitched, expiration, asthma."]]);
+Q(2,SL,"medium",false,"For posterior thorax auscultation, how are the patient and examiner positioned?",1,[
+["Patient supine; examiner on the right","Supine is for anterior; posterior uses seated."],
+["Patient seated with arms crossed; examiner on the left","Correct. Anterior: examiner on the right."],
+["Patient seated with arms at sides; examiner on the right","Arms are crossed and examiner is on the left."],
+["Patient standing away; examiner behind on the right","Not the taught position."]]);
+
+/* ---- PULSES ---- */
+Q(3,T,"easy",true,"Which digit must NOT be used to palpate a pulse?",2,[
+["Index finger","Index is acceptable."],
+["Middle finger","Middle is acceptable."],
+["Thumb","Correct: the thumb has its own pulse and is marked off."],
+["Ring finger","Ring is acceptable."]]);
+Q(3,SP,"easy",true,"On the 0 to 4 pulse scale, which grade is normal?",1,[
+["1","Grade 1 is weak (thready)."],
+["2","Correct: 2 is normal."],
+["3","Grade 3 is full, increased."],
+["0","Grade 0 is absent."]]);
+Q(3,T,"medium",true,"Why is firm pressure on the carotid pulse avoided, especially on both sides?",0,[
+["Carotid sinus baroreceptor activation drops the pulse and can cause fainting","Correct: pressing the sinus lowers rate; both sides can cause passing out."],
+["Carotid body chemoreceptors raise respiratory rate","Not the concern taught."],
+["It dislodges plaque into the brain","Not the reason taught."],
+["It fully occludes flow and stops the heart","Normal palpation does not occlude the artery."]]);
+Q(3,T,"medium",true,"Where is the posterior tibial pulse palpated?",3,[
+["Behind the lateral malleolus","Common error: it is medial, not lateral."],
+["Between the bases of the 1st and 2nd metatarsals","This is dorsalis pedis."],
+["Midpoint of the inguinal ligament","This is femoral."],
+["Behind the medial malleolus","Correct."]]);
+Q(3,T,"medium",true,"The dorsalis pedis pulse is felt on top of the foot between the bases of which metatarsals?",1,[
+["2nd and 3rd","Wrong pair."],
+["1st and 2nd","Correct: stay at the base; the artery dives plantar toward the toes."],
+["3rd and 4th","Wrong pair."],
+["4th and 5th","Wrong pair."]]);
+Q(3,T,"medium",false,"The radial pulse is palpated at the wrist lateral to which tendon?",2,[
+["Flexor carpi ulnaris","Ulnar artery is found near this tendon."],
+["Biceps brachii","Brachial pulse is medial to this at the elbow."],
+["Flexor carpi radialis","Correct; also palpable in the anatomical snuffbox."],
+["Palmaris longus","Not the radial landmark."]]);
+Q(3,T,"medium",true,"To palpate the subclavian pulse on a partner, the examiner should:",0,[
+["Press on top of the mid-clavicle, reaching behind it from the back","Correct: the artery runs behind the clavicle."],
+["Press directly anterior to the mid-clavicle from the front","From the front is too high, and not anterior."],
+["Press into the apex of the axilla","This is the axillary pulse."],
+["Press medial to the biceps tendon at the elbow","This is the brachial pulse."]]);
+Q(3,T,"hard",true,"Asked for a posterior tibial pulse, a student reports a faint pulse behind the lateral malleolus and says it was found. Best interpretation?",0,[
+["Wrong site; it lies behind the medial malleolus","Correct. A faint lateral pulse is a small branch, not posterior tibial."],
+["Correct site; the posterior tibial lies lateral","It is medial."],
+["Correct site if the counted rate matches the radial","Matching rate only shows a pulse was felt, not the artery."],
+["Acceptable because a faint pulse was palpated","Location must be right; be honest if not found."]]);
+
+const DIFF_RANK={easy:0,medium:1,hard:2},PHASE_LABEL=["Phase 1: Basics","Phase 2: Core Concepts","Phase 3: Application / Hard"];
+let selected=new Set(SUBJECTS.map((_,i)=>i)),highYield=false,prioMissed=false,
+viewMode=localStorage.getItem("quizViewMode")||"single",
+orderMode=localStorage.getItem("quizOrderMode")||"random",
+stfu=localStorage.getItem("stfuErijah")==="1",
+hist=JSON.parse(localStorage.getItem("quiz_missed_history")||"{}"),
+quiz=[],ans={},cur=0,inQuiz=false,unOnly=false;
+const WEEKS=[...new Set(SUBJECTS.map(s=>s.week))];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const pool=()=>questionBank.filter(q=>selected.has(q.subjectIndex)&&(!highYield||q.priority));
+const cnt=i=>questionBank.filter(q=>q.subjectIndex===i&&(!highYield||q.priority)).length;
+
+function hdr(){
+ const n=quiz.length,d=Object.keys(ans).length,s=quiz.filter((q,i)=>ans[i]!==undefined&&q.options[ans[i]].correct).length;
+ $("#score").style.display=$("#prog").style.display=$("#menuBtn").style.display=inQuiz?"":"none";
+ $("#unansweredBtn").style.display=inQuiz&&viewMode==="all"?"":"none";
+ $("#score").textContent="Score: "+s+" / "+d+" ("+(d?Math.round(s/d*100):0)+"%)";
+ $("#prog").textContent=viewMode==="single"?"Q "+(cur+1)+" of "+n:"Answered "+d+" of "+n;
+ $("#unansweredBtn").textContent="Unanswered Only ("+(n-d)+")";
+ $("#unansweredBtn").classList.toggle("active",unOnly);
+ $("#modeBtn").textContent=viewMode==="single"?"View: One by One":"View: All at Once";
+ $("#stfuBtn").textContent=stfu?"Bring Back Erijah":"STFU Erijah";
+ $("#progressBar").style.width=(inQuiz&&n?d/n*100:0)+"%";
+}
+function renderHome(){
+ inQuiz=false;unOnly=false;hdr();
+ const tot=pool().length,mc=Object.keys(hist).length;
+ let h='<div class="card"><h3 style="margin-top:0">Quick Week Filter</h3><div class="row">';
+ WEEKS.forEach(w=>{const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0),n=questionBank.filter(q=>q.week===w&&(!highYield||q.priority)).length,on=idx.every(i=>selected.has(i));
+  h+='<button class="chip'+(on?" active":"")+'" onclick="toggleWeekFilter(\''+w+'\')">'+w+' Only ('+n+')</button>';});
+ h+='</div><h3>Modules</h3><div class="row"><button class="chip'+(selected.size===SUBJECTS.length?" active":"")+'" onclick="selAll()">All Topics ('+questionBank.filter(q=>!highYield||q.priority).length+')</button>';
+ SUBJECTS.forEach((s,i)=>h+='<button class="chip'+(selected.has(i)?" active":"")+'" onclick="toggleSub('+i+')">['+s.week+'] '+s.title+' ('+cnt(i)+')</button>');
+ h+='<button class="chip" onclick="selAll()">Select All</button><button class="chip" onclick="clearSel()">Clear</button></div>';
+ h+='<h3>Display Mode</h3><div class="row"><button class="chip'+(viewMode==="single"?" active":"")+'" onclick="setMode(\'single\')">One by One (Card View)</button><button class="chip'+(viewMode==="all"?" active":"")+'" onclick="setMode(\'all\')">All at Once (Continuous List)</button></div>';
+ h+='<p class="muted" style="margin-top:14px">Active Pool: '+tot+' '+(highYield?"high-yield ":"")+'questions across '+selected.size+' modules selected.</p>';
+ h+='<div class="row" style="margin-top:10px"><button class="chip" onclick="toggleOrder()">'+(orderMode==="tiered"?"Order: Basics → Hard":"Order: Random")+'</button><button class="chip'+(highYield?" active":"")+'" onclick="toggleHY()">★ High Yield Only</button><button class="chip'+(prioMissed?" active":"")+'" onclick="togglePM()">Prioritize Missed ('+mc+')</button><button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
+ h+='<div class="launcher-grid">'+[["Quickie",15],["Foreplay",25],["Play",35],["Marathon",50],["Sweat",100]].map(x=>'<button class="launcher-btn" onclick="launchQuiz('+x[1]+')">'+x[0]+' ('+x[1]+')</button>').join("")+'<button class="launcher-btn acc" onclick="launchQuiz('+tot+')">Chafing (All '+tot+')</button></div></div>';
+ $("#main").innerHTML=h;window.scrollTo(0,0);
+}
+function toggleWeekFilter(w){const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0);if(idx.every(i=>selected.has(i)))idx.forEach(i=>selected.delete(i));else idx.forEach(i=>selected.add(i));renderHome();}
+function toggleSub(i){selected.has(i)?selected.delete(i):selected.add(i);renderHome();}
+function selAll(){selected=new Set(SUBJECTS.map((_,i)=>i));renderHome();}
+function clearSel(){selected=new Set();renderHome();}
+function setMode(m){viewMode=m;localStorage.setItem("quizViewMode",m);renderHome();}
+function toggleOrder(){orderMode=orderMode==="tiered"?"random":"tiered";localStorage.setItem("quizOrderMode",orderMode);renderHome();}
+function toggleHY(){highYield=!highYield;renderHome();}
+function togglePM(){prioMissed=!prioMissed;renderHome();}
+function clearMissedHistory(){hist={};localStorage.removeItem("quiz_missed_history");renderHome();}
+function toggleMode(){viewMode=viewMode==="single"?"all":"single";localStorage.setItem("quizViewMode",viewMode);inQuiz?render():renderHome();}
+function toggleStfu(){stfu=!stfu;localStorage.setItem("stfuErijah",stfu?"1":"0");hdr();}
+function toggleUn(){unOnly=!unOnly;render();}
+
+function launchQuiz(x){
+ let p;
+ if(Array.isArray(x))p=shuffle(x.slice());
+ else{p=shuffle(pool());if(prioMissed)p.sort((a,b)=>(hist[b.id]||0)-(hist[a.id]||0));p=p.slice(0,Math.min(x,p.length));}
+ if(!p.length){alert("No questions in the active pool.");return;}
+ quiz=p.map(q=>Object.assign({},q,{options:shuffle(q.options.slice())}));
+ if(orderMode==="tiered")quiz.sort((a,b)=>DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty]||a.subjectIndex-b.subjectIndex);
+ ans={};cur=0;unOnly=false;inQuiz=true;render();
+}
+function render(){hdr();viewMode==="single"?renderSingle():renderAll();}
+function cardHTML(i,all){
+ const q=quiz[i],a=ans[i],done=a!==undefined;
+ let h='<div class="card'+(all&&!done?" un":"")+'" id="c'+i+'">';
+ if(orderMode==="tiered")h+='<div class="phase">'+PHASE_LABEL[DIFF_RANK[q.difficulty]]+'</div>';
+ h+='<div class="meta-tags">'+(all?'<span class="tag q">Q'+(i+1)+'</span>':'')+'<span class="tag">'+q.week+'</span><span class="tag">'+SUBJECTS[q.subjectIndex].title+'</span><span class="tag">'+q.difficulty+'</span>'+(q.priority?'<span class="tag hy">★ High Yield</span>':'')+(all&&!done?'<span class="tag un">UNANSWERED</span>':'')+'</div>';
+ h+='<div class="stem">'+q.stem+'</div>';
+ q.options.forEach((o,k)=>{let c="opt";if(done){c+=" locked";if(o.correct)c+=" ok";else if(k===a)c+=" bad";else c+=" dim";}
+  h+='<button class="'+c+'" onclick="answer('+i+','+k+')"><b>'+"ABCD"[k]+'.</b> '+o.text+'</button>';});
+ if(done){const r=q.options[a].correct;h+='<div class="banner '+(r?"g":"r")+'">'+(r?"Correct!":"Incorrect.")+'</div>';
+  q.options.forEach((o,k)=>h+='<div class="why '+(o.correct?"g":"r")+'"><b>'+"ABCD"[k]+') ['+(o.correct?"CORRECT":"INCORRECT")+']</b> '+o.why+'</div>');}
+ return h+'</div>';
+}
+function renderSingle(){
+ const done=ans[cur]!==undefined;
+ $("#main").innerHTML=cardHTML(cur,false)+'<div class="nav">'+(cur>0?'<button class="btn" onclick="go(-1)">Previous</button>':'')+(done&&cur<quiz.length-1?'<button class="btn active" onclick="go(1)">Next Question →</button>':'')+(done&&cur===quiz.length-1?'<button class="btn active" onclick="showSummary()">View Complete Performance Analysis →</button>':'')+'</div>';
+}
+function renderAll(){
+ let h="";quiz.forEach((_,i)=>{if(unOnly&&ans[i]!==undefined)return;h+=cardHTML(i,true);});
+ $("#main").innerHTML=h+'<div class="nav" id="navAll"></div>';navAll();
+}
+function navAll(){const el=$("#navAll");if(el)el.innerHTML=Object.keys(ans).length===quiz.length?'<button class="btn active" onclick="showSummary()">View Complete Performance Analysis →</button>':"";}
+function go(d){cur+=d;hdr();renderSingle();window.scrollTo(0,0);}
+function answer(i,k){
+ if(ans[i]!==undefined)return;ans[i]=k;const q=quiz[i];
+ if(!q.options[k].correct){hist[q.id]=(hist[q.id]||0)+1;localStorage.setItem("quiz_missed_history",JSON.stringify(hist));wrong();}
+ hdr();
+ if(viewMode==="single")renderSingle();else{$("#c"+i).outerHTML=cardHTML(i,true);navAll();}
+}
+function wrong(){
+ if(stfu)return;
+ try{const a=new Audio("Wrong-answer.m4a");a.onerror=()=>{new Audio("Wrong-answer.mp3").play().catch(()=>{});};a.play().catch(()=>{});}catch(e){}
+ const d=document.createElement("div");d.className="pop";
+ d.innerHTML='<img src="Erijah.png" onerror="this.onerror=null;this.src=\'wrong-answer.png\'">';
+ document.body.appendChild(d);setTimeout(()=>d.remove(),2000);
+}
+function reviewMissed(){
+ const m=quiz.filter((q,i)=>ans[i]!==undefined&&!q.options[ans[i]].correct);
+ if(!m.length){alert("No missed questions in this set.");return;}
+ launchQuiz(m);
+}
+function showSummary(){
+ inQuiz=false;unOnly=false;hdr();
+ const n=quiz.length,s=quiz.filter((q,i)=>ans[i]!==undefined&&q.options[ans[i]].correct).length,p=Math.round(s/n*100);
+ const m=p>=90?"Absolute Gigachad. You drained that test dry.":p>=70?"You lasted less than 30 seconds. Time for a rematch.":"You really didn’t fucking know that.";
+ $("#main").innerHTML='<div class="card sum"><h2>Final Score</h2><div class="big">'+s+' / '+n+'</div><div>'+p+'% accuracy</div><p class="msg">'+m+'</p><div class="nav"><button class="btn active" onclick="launchQuiz(quiz)">Retake Current Set</button><button class="btn" onclick="reviewMissed()">Review Missed</button><button class="btn" onclick="renderHome()">Back to Menu</button><a href="index.html" class="btn hub-btn">Back to Hub</a></div></div>';
+ window.scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="F5"||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="r")){if(!confirm("Are you sure you want to refresh the page? Current progress will be lost."))e.preventDefault();}
+});
+window.addEventListener("beforeunload",e=>{e.preventDefault();e.returnValue="";});
+renderHome();
+</script></body></html>
