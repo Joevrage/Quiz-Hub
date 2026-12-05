@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHEM 121: Biochemistry Kinetics, Glycolysis & Cofactors Mastery Quiz</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background:#0f0f0f; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.5; }
+header { position:sticky; top:0; z-index:50; background:#121212; border-bottom:1px solid #282828; padding:10px 16px; }
+.hrow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.title-wrap { flex:1 1 260px; min-width:200px; }
+.title-wrap h1 { font-size:1.05rem; }
+.title-wrap p { font-size:.78rem; color:#a0a0a0; }
+.pill { background:#1a1a1a; border:1px solid #333; border-radius:999px; padding:5px 12px; font-size:.82rem; }
+.btn { background:#1a1a1a; color:#fff; border:1px solid #333; border-radius:8px; padding:7px 13px; font-size:.82rem; cursor:pointer; text-decoration:none; display:inline-block; }
+.btn:hover { border-color:#ff9900; color:#ff9900; }
+.btn.accent, .chip.active, .launcher-btn.accent { background:#ff9900; color:#000; border-color:#ff9900; }
+.btn.accent:hover { background:#ffad33; color:#000; }
+#progressBar { position:absolute; left:0; bottom:0; height:3px; width:0; background:#ff9900; transition:width .3s; }
+main { max-width:900px; margin:0 auto; padding:20px 14px 80px; }
+.section-title { font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:#a0a0a0; margin:20px 0 8px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { background:#1a1a1a; border:1px solid #333; color:#fff; border-radius:999px; padding:7px 14px; font-size:.82rem; cursor:pointer; }
+.chip:hover { border-color:#ff9900; }
+.chip.active:hover { background:#ffad33; }
+.pool { margin:18px 0 6px; color:#ff9900; font-weight:600; }
+.launcher-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
+.launcher-btn { background:#1a1a1a; border:1px solid #333; color:#fff; border-radius:10px; padding:16px; font-size:.95rem; cursor:pointer; text-align:center; }
+.launcher-btn:hover { border-color:#ff9900; }
+.launcher-btn.accent { border-color:#ff9900; background:#1a1a1a; color:#ff9900; }
+.launcher-btn.accent:hover { background:#ff9900; color:#000; }
+.card { background:#1a1a1a; border:1px solid #282828; border-radius:12px; padding:18px; margin-bottom:18px; }
+.card.unanswered { border-color:rgba(255,153,0,.45); }
+.phase { background:#ff9900; color:#000; font-weight:700; font-size:.78rem; padding:4px 10px; border-radius:6px; display:inline-block; margin-bottom:10px; }
+.meta-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:.72rem; }
+.tag { background:#121212; border:1px solid #333; border-radius:6px; padding:2px 8px; color:#a0a0a0; }
+.tag.q { color:#ff9900; border-color:#ff9900; font-weight:700; }
+.tag.un { color:#ff9900; border-color:rgba(255,153,0,.6); font-weight:700; }
+.stem { font-size:1.02rem; margin-bottom:14px; }
+.opt { display:block; width:100%; text-align:left; background:#121212; color:#fff; border:1px solid #333; border-radius:8px; padding:11px 14px; margin-bottom:9px; font-size:.95rem; cursor:pointer; }
+.opt:hover:not(:disabled) { border-color:#ff9900; }
+.opt:disabled { cursor:default; }
+.opt.correct { background:#14532d; border-color:#22c55e; }
+.opt.incorrect { background:#7f1d1d; border-color:#ef4444; }
+.opt.dim { opacity:.45; }
+.expl { margin-top:14px; border-top:1px solid #282828; padding-top:12px; font-size:.9rem; }
+.banner { font-weight:700; font-size:1rem; margin-bottom:6px; }
+.banner.good { color:#22c55e; } .banner.bad { color:#ef4444; }
+.expl ul { list-style:none; margin-top:8px; }
+.expl li { margin-bottom:6px; color:#d0d0d0; }
+.expl li b { color:#fff; }
+.nav { display:flex; justify-content:space-between; gap:10px; margin-top:14px; }
+.summary h2 { font-size:1.6rem; margin-bottom:6px; }
+.big { font-size:2.4rem; color:#ff9900; font-weight:800; }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:.85rem; }
+th,td { padding:8px; border-bottom:1px solid #282828; text-align:left; }
+th { color:#a0a0a0; font-weight:600; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+#wrongPopup { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.65); z-index:200; }
+#wrongPopup img { max-width:70vw; max-height:70vh; border-radius:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+    <div class="title-wrap">
+      <h1>CHEM 121: Biochemistry Final Exam Mastery Quiz</h1>
+      <p>Enzyme Kinetics, Glycolysis, Gluconeogenesis &amp; Cofactors (Lectures 8.2&ndash;9.3, Tutoring 9, Classes 23&ndash;26, Kinetics Notes)</p>
+    </div>
+    <span class="pill" id="scorePill">Score: 0 / 0 (0%)</span>
+    <span class="pill" id="progPill">Q 0 of 0</span>
+    <button class="btn" id="unansweredBtn" style="display:none"></button>
+    <button class="btn" id="modeBtn"></button>
+    <button class="btn" id="stfuBtn"></button>
+    <button class="btn" id="menuBtn" style="display:none">Menu / Filter</button>
+  </div>
+  <div id="progressBar"></div>
+</header>
+<main id="app"></main>
+<div id="wrongPopup"><img id="wrongImg" src="Erijah.png" alt=""></div>
+
+<script>
+/* ---------- DATA ---------- */
+const SUBJECTS = [
+  { title: "Catalysis, Thermodynamics vs Kinetics", week: "Wk 8" },
+  { title: "Michaelis-Menten Kinetics", week: "Wk 8" },
+  { title: "Enzyme Regulation & Inhibition", week: "Wk 9" },
+  { title: "Glycolysis: Steps & Enzymes", week: "Wk 9" },
+  { title: "Glycolysis Regulation", week: "Wk 9" },
+  { title: "NAD+ Recycling, Lactate & Shuttles", week: "Wk 9" },
+  { title: "Gluconeogenesis & F6P Fates", week: "Wk 10" },
+  { title: "Vitamins & Coenzymes", week: "Wk 10" },
+  { title: "Mineral Cofactors & Enzyme Classes", week: "Wk 10" }
+];
+let _id = 3000;
+function q(si, ref, diff, pri, stem, pos, opts, whys) {
+  return { id:_id++, subjectIndex:si, week:SUBJECTS[si].week, slideRef:ref, difficulty:diff, priority:pri, stem:stem,
+    options: opts.map((t,i)=>({ text:t, correct:i===pos, why:whys[i] })) };
+}
+const questionBank = [
+/* ===== 0: Catalysis, Thermodynamics vs Kinetics ===== */
+q(0,"Lec 8.2","easy",true,"An enzyme increases reaction rate primarily by _______.",0,
+ ["lowering the activation energy barrier","shifting the equilibrium toward products","making the free energy change more negative","raising the temperature of the cell"],
+ ["Correct. The enzyme offers an alternate, lower-barrier path and is regenerated afterward. [Lec 8.2]","Equilibrium position is set by free energy and is not moved by a catalyst. [Lec 8.2]","Delta G depends on reactant and product stability, which enzymes cannot alter. [Class 23]","Cells hold body temperature (about 310 K) constant; enzymes do not heat the cell. [Lec 8.2]"]),
+q(0,"Class 23","medium",true,"A catalyzed reaction is reversible. What happens to the equilibrium constant when the enzyme is added?",1,
+ ["It increases because the forward rate rises more","It is unchanged while both directions speed up","It decreases because the reverse rate rises","It becomes larger only if the enzyme is allosterically activated"],
+ ["The enzyme speeds both directions, so the ratio does not shift forward. [Class 23]","Correct. The catalyst speeds approach to equilibrium without moving its position. [Class 23, Class 25]","The reverse direction is sped up equally; K does not fall. [Class 23]","Allosteric activation changes rate, not the thermodynamic equilibrium position. [Lec 8.2]"]),
+q(0,"Lec 8.2","medium",true,"Free energy change tells you _______, whereas activation energy tells you _______.",2,
+ ["how fast a reaction runs; which state is more stable","how much enzyme exists; how much substrate exists","which state is more stable; how fast equilibrium is approached","the temperature required; the equilibrium constant"],
+ ["This reverses the two roles. Delta G is thermodynamics; Ea is kinetics. [Lec 8.2]","Enzyme and substrate amounts are concentrations, not what these quantities describe. [Lec 8.2]","Correct. Thermodynamics sets where equilibrium lies; kinetics sets how quickly it is reached. [Lec 8.2, Class 25]","Neither term is a temperature requirement, and Ea does not give K. [Lec 8.2]"]),
+q(0,"Lec 8.2","medium",true,"At constant 310 K, a small decrease in activation energy causes a _______ in the rate constant.",3,
+ ["small linear decrease","small linear increase","large decrease","large exponential increase"],
+ ["Lowering Ea speeds a reaction; it never decreases the rate constant. [Class 25]","The dependence is exponential, not linear. [Class 25]","A lower barrier increases the rate. [Lec 8.2]","Correct. k = A x exp(-Ea/RT), so small Ea changes are amplified exponentially. [Class 25, Lec 8.2]"]),
+q(0,"Class 25","medium",false,"In k = A x exp(-Ea/RT), which term do enzymes primarily alter when they speed a reaction?",1,
+ ["Absolute temperature T","Activation energy Ea","The gas constant R","Body temperature in kelvin"],
+ ["Body temperature is held constant physiologically. [Lec 8.2]","Correct. Enzymes provide a lower-Ea pathway. [Class 25]","R is a universal constant. [Class 25]","Body temperature is not what an enzyme changes. [Lec 8.2]"]),
+q(0,"Lec 8.2","medium",true,"Why does a cell contain thousands of copies of each metabolic enzyme rather than one?",2,
+ ["One copy would be destroyed by the first reaction","Extra copies raise the equilibrium constant","One enzyme completes only about 10 to 20 turnovers per second, and copies add together","Extra copies lower the free energy of the products"],
+ ["Enzymes are regenerated after catalysis, not consumed. [Lec 8.2]","Copy number does not alter equilibrium. [Lec 8.2]","Correct. Throughput is the summed activity of many copies, and it can be tuned by changing how many are active. [Lec 8.2, Lec 9.1]","Product stability is not changed by enzyme number. [Lec 8.2]"]),
+q(0,"Lec 9.1","medium",true,"The instructor insists an enzyme is _______ by a regulator rather than turned off.",0,
+ ["slowed or inhibited, because copies still run at a lower rate","stopped permanently, because the gene is silenced","degraded immediately, because inhibitors cut peptide bonds","converted to product, because inhibitors become substrates"],
+ ["Correct. Regulated enzymes keep running at slowed rates; only not making the enzyme stops the reaction. [Lec 9.2, Lec 8.2]","Silencing a gene is a different process and takes much longer. [Lec 9.1]","Allosteric and covalent regulators change structure, not cleave the protein. [Lec 9.1]","Regulators are not substrates. [Lec 9.1]"]),
+q(0,"Lec 8.2","easy",false,"How does compartmentalization into small organelles help enzyme kinetics?",3,
+ ["It lowers the activation energy directly","It increases the equilibrium constant","It removes water from the active site","It raises local concentrations so enzyme and substrate meet more often"],
+ ["Activation energy is lowered by the enzyme, not the compartment. [Lec 8.2]","Equilibrium position is unchanged by compartment size. [Lec 8.2]","Water displacement is done by binding at the active site. [Lec 9.1]","Correct. Small volumes raise effective concentration and encounter probability. [Class 25, Lec 8.2]"]),
+q(0,"Lec 9.1","hard",true,"Per the substrate accommodation model, how does a substrate usually reach the active site?",1,
+ ["By landing directly on the active site like a dart on a bullseye","By binding weakly to the protein surface and moving across it until it finds the active site","By forming a covalent bond to the surface first","By waiting in solution until the enzyme opens the site"],
+ ["The instructor calls direct landing wrong; it is not how reactions work. [Lec 9.1, Lec 8.2]","Correct. Dipole and hydrogen-bond contacts hold the substrate to the surface while it searches for the active site. [Lec 9.1, Class 23]","These surface interactions are physical, not covalent. [Lec 9.1]","Substrate actively interacts with the protein surface rather than waiting passively. [Lec 9.1]"]),
+q(0,"Class 23","hard",true,"A sink has the tap running and the drain open, and the water level stays constant. This analogy best illustrates _______.",2,
+ ["chemical equilibrium with zero net flux","a reaction with no enzyme present","a pathway steady state where an intermediate forms as fast as it is consumed","saturation of an enzyme at Vmax"],
+ ["At equilibrium forward equals reverse and net flux is zero; here water is flowing through. [Class 23]","The analogy is about flow of material, not about catalysis. [Class 23]","Correct. Concentration stays constant while net flux continues. Restricting the drain raises the level. [Class 23, Lec 9.1]","Saturation refers to all enzyme sites being occupied, which is not shown here. [Class 25]"]),
+q(0,"Lec 9.1","medium",false,"Enzyme activity regulation by gene expression changes the _______ of enzyme, whereas allosteric and covalent regulation change the _______ of enzyme already present.",0,
+ ["amount; activity","size; charge","activity; amount","location; shape"],
+ ["Correct. Expression sets how many copies exist; allosteric or covalent changes tune existing copies. [Class 23, Lec 9.1]","Size and charge are not the distinction made. [Class 23]","This reverses the two roles. [Class 23]","Location is not the point of the distinction. [Class 23]"]),
+
+/* ===== 1: Michaelis-Menten ===== */
+q(1,"Class 25","easy",true,"The Michaelis-Menten constant Km is the substrate concentration that gives _______.",3,
+ ["maximum velocity","zero velocity","twice the maximum velocity","half-maximal velocity"],
+ ["Vmax is approached only as substrate saturates the enzyme. [Class 25]","Zero velocity occurs at zero substrate. [Class 25]","Velocity cannot exceed Vmax. [Class 25]","Correct. When [S] = Km, v = Vmax/2. [Class 25, Lec 8.2]"]),
+q(1,"Class 25","medium",true,"Which expression gives Km for E + S, ES, E + P?",0,
+ ["(kD + kR) / kA","(kA + kR) / kD","kD / (kA + kR)","kA / (kD + kR)"],
+ ["Correct. The two fates of ES (dissociation and reaction) are in the numerator; association is in the denominator. [Class 25, Lec 8.2]","This puts association in the numerator. [Class 25]","This omits the competing fate in the numerator. [Class 25]","This inverts the ratio. [Class 25]"]),
+q(1,"Class 25","medium",true,"A tightly binding enzyme-substrate pair has a high association rate coefficient. How does this affect Km?",1,
+ ["Km increases because association is in the numerator","Km decreases because association is in the denominator","Km is unchanged because only kR matters","Km becomes infinite"],
+ ["Association is in the denominator, not the numerator. [Lec 8.2]","Correct. Higher kA makes Km smaller, meaning high affinity needs less substrate for half-Vmax. [Lec 8.2, Class 23]","kA, kD and kR all contribute to Km. [Class 25]","Km does not become infinite. [Lec 8.2]"]),
+q(1,"Class 25","medium",true,"When [S] is far below Km, doubling [S] approximately _______ the initial velocity.",2,
+ ["halves","leaves unchanged","doubles","quadruples"],
+ ["Velocity increases with substrate in this range. [Class 25]","Unchanged velocity describes saturation. [Class 25]","Correct. This is first-order behavior with respect to substrate. [Class 25, Lec 8.2]","Quadrupling would be second order. [Class 25]"]),
+q(1,"Lec 8.2","medium",true,"At [S] much greater than Km, adding more substrate does little because _______.",3,
+ ["Km increases","the reaction becomes thermodynamically unfavorable","the product inhibits the enzyme","nearly all enzyme copies are occupied"],
+ ["Km is a property of the enzyme-substrate pair and does not rise with [S]. [Class 25]","Thermodynamics is unchanged by substrate level. [Lec 8.2]","Product inhibition is not the explanation for zero-order behavior. [Class 25]","Correct. Near saturation the enzyme is the limiting factor (approximately zero order). [Class 25, Lec 8.2]"]),
+q(1,"Lec 8.2","hard",true,"A cell is chronically flooded with substrate and running at zero-order kinetics. What is the adaptive response to increase throughput?",0,
+ ["Express more copies of the enzyme","Lower the substrate concentration further","Raise Km","Remove the product from the cell"],
+ ["Correct. Vmax scales with active enzyme number, so up-regulating transcription and translation raises the ceiling. [Lec 8.2]","More substrate cannot help at saturation, and less would reduce rate. [Lec 8.2]","A higher Km would weaken substrate affinity. [Class 25]","Product removal does not raise the maximum velocity of saturated enzyme. [Lec 8.2]"]),
+q(1,"Class 25","medium",false,"Vmax increases when _______.",2,
+ ["Km is increased","temperature is dropped to 0 C","more active enzyme is available or turnover per enzyme rises","substrate concentration is lowered"],
+ ["Km is a different parameter, not what sets Vmax. [Class 25]","Cooling lowers collision energy and rate. [Lec 8.2]","Correct. Vmax depends on active enzyme amount and turnover (lower Ea). [Class 25, Lec 8.2]","Lower substrate does not raise the maximum velocity. [Class 25]"]),
+q(1,"Class 25","medium",false,"In the Michaelis-Menten model, which step is second order?",3,
+ ["Dissociation of ES","Conversion of ES to product","Both dissociation and conversion","Association of free enzyme and substrate"],
+ ["Dissociation depends only on [ES], so it is first order. [Lec 8.2]","Product formation depends only on [ES]. [Lec 8.2]","Both are first order with respect to ES. [Lec 8.2]","Correct. Association depends on both [E] and [S]. [Class 25, Lec 8.2]"]),
+q(1,"Lec 8.2","hard",false,"Enzymes A and B have the same Vmax, but B has a Km ten times lower. At very low [S], which statement is correct?",1,
+ ["A is faster because it needs more substrate","B is faster because it reaches half-Vmax at lower substrate","They are identical because Vmax matches","A is faster because Km is larger"],
+ ["Needing more substrate to reach half-Vmax means lower velocity at low [S]. [Class 25]","Correct. v = Vmax[S]/(Km + [S]); a smaller Km gives a higher v at low [S]. [Class 25]","Vmax is only approached at saturating [S]; at low [S] Km dominates. [Class 25]","A larger Km lowers velocity at low [S]. [Class 25]"]),
+q(1,"Class 23","medium",false,"The steady-state approximation for ES means that during the initial-rate measurement _______.",0,
+ ["ES forms about as fast as it is lost","product concentration remains constant","free enzyme concentration is zero","substrate is fully consumed"],
+ ["Correct. After a brief transient, [ES] stays nearly constant. [Class 23]","Product accumulates during the measurement. [Class 23]","Free enzyme exists; it is regenerated each cycle. [Lec 8.2]","Initial rates are measured before substrate is significantly consumed. [Class 23]"]),
+
+/* ===== 2: Enzyme Regulation & Inhibition ===== */
+q(2,"Kinetics Notes","easy",true,"An allosteric effector _______.",1,
+ ["binds the active site and competes with substrate","binds a regulatory site and changes enzyme conformation","covalently adds a phosphate to the enzyme","degrades the enzyme"],
+ ["That describes a competitive inhibitor. [Kinetics Notes]","Correct. The conformational change alters substrate binding or catalysis. [Class 23, Kinetics Notes]","That is covalent modification by a kinase. [Tutoring 9]","Degradation is a separate process. [Kinetics Notes]"]),
+q(2,"Class 23","medium",true,"Glucose 6-phosphate inhibiting hexokinase is an example of _______.",2,
+ ["feed-forward activation","competitive inhibition by substrate","feedback inhibition by the product","covalent modification"],
+ ["Feed-forward sends information to a later step. [Class 23]","G6P is the product, and it acts at a regulatory site. [Lec 9.1]","Correct. The product communicates back to the earlier step. [Class 23, Lec 9.1]","Allosteric binding is noncovalent. [Class 23]"]),
+q(2,"Tutoring 9","medium",true,"Which feature distinguishes covalent modification from allosteric regulation?",0,
+ ["Covalent modification is performed by another enzyme adding or removing a group such as phosphate","Covalent modification depends on the concentration of a substrate or product","Covalent modification can never change enzyme activity","Covalent modification occurs only in the nucleus"],
+ ["Correct. Kinases add and phosphatases remove phosphate, making it enzyme dependent. [Tutoring 9, Class 23]","That describes allosteric regulation. [Tutoring 9]","It can switch activity up or down depending on the enzyme. [Class 23]","It occurs in the cytosol and organelles. [Tutoring 9]"]),
+q(2,"Kinetics Notes","medium",true,"Protein kinases add phosphate to which amino acid side chains?",3,
+ ["Lysine, arginine and histidine","Aspartate and glutamate","Alanine and valine","Serine, threonine and tyrosine"],
+ ["Those are basic residues that are not phosphorylation targets here. [Kinetics Notes]","Those are already negative acid side chains. [Kinetics Notes]","Nonpolar side chains lack an alcohol group to accept phosphate. [Kinetics Notes]","Correct. The side chain hydroxyl group forms a phosphoester. [Kinetics Notes]"]),
+q(2,"Kinetics Notes","medium",true,"A competitive inhibitor _______ the apparent Km and _______ Vmax.",1,
+ ["lowers; raises","raises; does not change","does not change; lowers","lowers; does not change"],
+ ["It decreases apparent affinity and does not raise Vmax. [Kinetics Notes]","Correct. High substrate can outcompete it, so Vmax is reachable but needs more substrate. [Kinetics Notes]","Km does change with competitive inhibition. [Kinetics Notes]","Apparent Km rises rather than falls. [Kinetics Notes]"]),
+q(2,"Tutoring 9","medium",true,"An allosteric inhibitor acts like slowly closing a dam gate. This means its effect is _______.",2,
+ ["permanent and independent of concentration","an on and off switch","graded and dependent on the effector concentration","dependent on another enzyme to act"],
+ ["Allosteric binding is reversible and concentration dependent. [Tutoring 9]","An on/off switch describes the instructor's rejected term; effects are graded. [Tutoring 9, Lec 9.2]","Correct. More effector means slower activity; less means more flow. [Tutoring 9]","That is covalent modification. [Tutoring 9]"]),
+q(2,"Lec 8.2","hard",false,"Aspirin acts on the COX enzyme as a _______.",0,
+ ["suicide inhibitor that binds permanently","competitive inhibitor overcome by substrate","feed-forward activator","phosphatase"],
+ ["Correct. The instructor cites aspirin as binding permanently to COX. [Lec 8.2]","Competitive inhibition is reversible. [Kinetics Notes]","Aspirin inhibits rather than activates. [Lec 8.2]","Aspirin is not a phosphatase. [Lec 8.2]"]),
+q(2,"Tutoring 9","easy",false,"PKA in the context of glycolysis regulation stands for _______.",3,
+ ["a dissociation constant","pyruvate kinase A","phosphoglycerate kinase A","protein kinase A"],
+ ["The pKa acidity constant is unrelated. [Tutoring 9]","PKA is not pyruvate kinase here. [Tutoring 9]","That is a different enzyme. [Tutoring 9]","Correct. It is the cAMP-dependent kinase. [Tutoring 9, Class 23]"]),
+q(2,"Class 23","medium",false,"Where an enzyme is regulated by covalent modification, which pair controls the phosphorylation state?",1,
+ ["Two kinases","A kinase and a phosphatase","Two phosphatases","A lyase and an isomerase"],
+ ["Both add phosphate. [Class 23]","Correct. Kinase adds, phosphatase removes using water. [Class 23, Kinetics Notes]","Both remove phosphate. [Class 23]","These enzyme classes do not perform phosphorylation. [Class 23]"]),
+
+/* ===== 3: Glycolysis Steps & Enzymes ===== */
+q(3,"Tutoring 9","easy",true,"Hexokinase adds a phosphate to glucose at carbon _______ using ATP.",2,
+ ["1","3","6","4"],
+ ["Carbon 1 is phosphorylated by PFK-1 on fructose. [Tutoring 9]","Phosphate is not added at C3 in this step. [Tutoring 9]","Correct. G6P carries the C6 phosphate forward. [Tutoring 9, Class 23]","C4 is not phosphorylated here. [Tutoring 9]"]),
+q(3,"Class 23","medium",true,"Which three glycolytic enzymes catalyze the effectively irreversible steps?",0,
+ ["Hexokinase, PFK-1 and pyruvate kinase","Aldolase, GAPDH and enolase","Phosphoglucose isomerase, TPI and mutase","Hexokinase, aldolase and lactate dehydrogenase"],
+ ["Correct. These require separate gluconeogenic bypasses. [Class 23, Lec 9.2]","These are reversible steps. [Class 23]","Isomerases and mutases catalyze reversible reactions. [Class 23]","Aldolase and LDH are reversible. [Class 23]"]),
+q(3,"Class 26","medium",true,"Aldolase cleaves fructose 1,6-bisphosphate between carbons _______.",3,
+ ["1 and 2","2 and 3","4 and 5","3 and 4"],
+ ["That split would not give two three-carbon phosphates. [Class 26]","That split would not give the correct trioses. [Class 26]","That would not give two trioses. [Class 26]","Correct. C1 to C3 become DHAP and C4 to C6 become GAP. [Class 26]"]),
+q(3,"Class 26","medium",true,"Of the two products of aldolase, the ketone is _______ and the aldehyde is _______.",1,
+ ["GAP; DHAP","DHAP; GAP","DHAP; DHAP","GAP; GAP"],
+ ["These are reversed. [Class 26]","Correct. DHAP has the ketone; GAP has the aldehyde (original C4). [Class 26, Lec 9.2]","They are different isomers with different functional groups. [Class 26]","They are different isomers with different functional groups. [Class 26]"]),
+q(3,"Tutoring 9","medium",true,"Triose phosphate isomerase is needed in glycolysis because _______.",2,
+ ["it makes ATP from DHAP","it oxidizes GAP with NAD+","only GAP continues down the pathway, so DHAP must be converted to GAP","it splits the six-carbon sugar"],
+ ["ATP is made later by kinases. [Class 26]","GAPDH oxidizes GAP. [Class 26]","Correct. This yields two GAP per glucose for the payoff phase. [Tutoring 9, Class 26]","Aldolase splits the six-carbon sugar. [Class 26]"]),
+q(3,"Class 26","medium",true,"GAPDH catalyzes which transformation?",3,
+ ["ATP production by substrate-level phosphorylation","isomerization of DHAP","hydrolysis of fructose bisphosphate","oxidation of GAP with NAD+ and incorporation of inorganic phosphate"],
+ ["PGK makes ATP, not GAPDH. [Class 26]","TPI isomerizes DHAP. [Class 26]","Hydrolysis is a gluconeogenic reaction. [Class 26]","Correct. The products are 1,3-BPG and NADH. [Class 26, Lec 9.2]"]),
+q(3,"Class 26","medium",true,"Which enzyme transfers the carbon-1 phosphate of 1,3-bisphosphoglycerate to ADP?",0,
+ ["Phosphoglycerate kinase","Pyruvate kinase","Hexokinase","Enolase"],
+ ["Correct. This is substrate-level phosphorylation making ATP and 3-phosphoglycerate. [Class 26]","Pyruvate kinase acts later on PEP. [Class 23]","Hexokinase uses ATP. [Class 23]","Enolase does not transfer phosphate to ADP. [Lec 9.3]"]),
+q(3,"Lec 9.3","medium",true,"Glycolysis nets 2 ATP per glucose because _______.",1,
+ ["2 are consumed and 2 are produced","2 are consumed and 4 are produced","4 are consumed and 6 are produced","none are consumed and 2 are produced"],
+ ["That would yield zero net. [Lec 9.3]","Correct. Hexokinase and PFK-1 spend 2, and the two GAP produce 4. [Lec 9.3]","Only two steps consume ATP. [Lec 9.3]","Two ATP are invested at the start. [Lec 9.3]"]),
+q(3,"Lec 9.2","medium",false,"Names ending in -ate, such as glycerate or pyruvate, signal that the compound is _______.",2,
+ ["an aldehyde","a ketone","the conjugate base of an acid","an alcohol"],
+ ["Aldehydes carry -al endings. [Lec 9.3]","Ketones use -one endings. [Lec 9.3]","Correct. After GAPDH oxidizes the aldehyde, the intermediates are acids. [Lec 9.3]","Alcohols use -ol. [Lec 9.3]"]),
+q(3,"Class 23","medium",false,"Phosphoglucose isomerase converts G6P to F6P. How does it differ structurally?",3,
+ ["A phosphate is added at C1","A phosphate is removed from C6","The ring is cleaved into two trioses","The carbonyl moves from C1 to C2 while the C6 phosphate stays"],
+ ["Adding C1 phosphate is the PFK-1 reaction. [Class 23]","The phosphate stays at C6. [Class 23]","Aldolase cleaves into trioses. [Class 23]","Correct. This is a reversible aldose-to-ketose isomerization. [Class 23]"]),
+q(3,"Lec 9.2","hard",false,"1,3-bisphosphoglycerate is described as having more phosphoryl-transfer energy than ATP. Why?",0,
+ ["Its carbon-1 acyl phosphate is a high-energy anhydride bond formed by oxidation of the aldehyde","It contains three phosphate groups","It is the conjugate base of lactate","It is an unreactive resonance-stabilized ring"],
+ ["Correct. This high-energy bond drives ATP formation by phosphoglycerate kinase. [Lec 9.2, Class 26]","It has two phosphates, not three. [Class 26]","It is not related to lactate. [Class 26]","The molecule is not a ring. [Class 26]"]),
+q(3,"Lec 9.3","easy",false,"Pyruvate kinase converts _______ to pyruvate and makes ATP.",1,
+ ["3-phosphoglycerate","phosphoenolpyruvate","glucose 6-phosphate","lactate"],
+ ["3PG is converted by mutase. [Lec 9.3]","Correct. This is the last glycolytic step. [Lec 9.3, Class 23]","G6P is an early intermediate. [Lec 9.3]","Lactate is formed from pyruvate. [Lec 9.3]"]),
+
+/* ===== 4: Glycolysis Regulation ===== */
+q(4,"Class 23","medium",true,"When PFK-1 slows, which sequence leads to reduced hexokinase activity?",2,
+ ["F6P falls, G6P falls, hexokinase speeds up","F1,6BP builds, pyruvate kinase is inhibited","F6P builds, reverse isomerase flux raises G6P, and G6P inhibits hexokinase","ATP builds and directly inhibits hexokinase"],
+ ["Slower PFK-1 causes F6P to accumulate, not fall. [Class 23]","F1,6BP would fall with reduced PFK-1. [Class 23]","Correct. Reversible steps transmit the backup to earlier enzymes. [Class 23, Lec 9.3]","The instructor traced the G6P feedback route here. [Class 23]"]),
+q(4,"Class 23","medium",true,"Which signal activates PFK-1 to indicate low cellular energy?",0,
+ ["AMP","Citrate","Glucose 6-phosphate","ATP"],
+ ["Correct. AMP rises when ATP is consumed (adenylate kinase: 2 ADP to ATP plus AMP). [Class 23, Lec 9.1]","Citrate inhibits PFK-1. [Class 23]","G6P inhibits hexokinase. [Class 23]","High ATP signals plenty of energy and inhibits PFK-1. [Lec 9.3]"]),
+q(4,"Class 23","medium",true,"Citrate inhibits PFK-1 because it signals _______.",1,
+ ["glucose scarcity","abundant mitochondrial metabolism downstream","low oxygen","insulin deficiency"],
+ ["Glucose scarcity would not need to slow glycolysis via citrate. [Class 23]","Correct. Citrate leaving the mitochondria reports that downstream flux is plentiful. [Class 23, Lec 9.3]","Low oxygen would not raise citrate. [Class 23]","Hormones act through different mechanisms. [Class 23]"]),
+q(4,"Tutoring 9","hard",true,"Fructose 2,6-bisphosphate is made by _______ and _______ PFK-1.",3,
+ ["PFK-1; inhibits","FBPase-1; activates","pyruvate kinase; inhibits","PFK-2; activates"],
+ ["PFK-1 makes F1,6BP. [Class 23]","FBPase-1 acts on F1,6BP in gluconeogenesis. [Class 26]","Pyruvate kinase acts on PEP. [Class 23]","Correct. F2,6BP made by PFK-2 stimulates PFK-1. [Tutoring 9, Class 23]"]),
+q(4,"Class 23","medium",true,"Fructose 1,6-bisphosphate activates pyruvate kinase. This is an example of _______.",2,
+ ["feedback inhibition","covalent modification","feed-forward activation","competitive inhibition"],
+ ["It activates rather than inhibits. [Class 23]","It acts allosterically with no phosphate change. [Class 23]","Correct. The PFK-1 product prepares a later step for increased flux. [Class 23, Lec 9.3]","It binds a regulatory site, not the active site. [Class 23]"]),
+q(4,"Class 23","hard",true,"In the liver, glucagon acting through cAMP and PKA leads to _______.",1,
+ ["dephosphorylation and increased pyruvate kinase activity","phosphorylation and reduced liver pyruvate kinase activity","increased PFK-1 activity","increased glycolysis to make ATP"],
+ ["That is the insulin/fed-state effect. [Class 23]","Correct. This lets the liver release glucose to the blood rather than consume it. [Class 23, Tutoring 9]","PKA-driven changes reduce, not increase, glycolytic drive. [Tutoring 9]","Fasted liver spares glucose for the blood. [Class 23]"]),
+q(4,"Tutoring 9","hard",true,"PKA phosphorylation of the bifunctional PFK-2/FBPase-2 enzyme causes _______.",3,
+ ["PFK-2 to turn on and F2,6BP to rise","FBPase-2 to turn off","PFK-1 to be phosphorylated directly","PFK-2 to turn off, FBPase-2 to turn on, and F2,6BP to fall"],
+ ["The effect is the opposite. [Tutoring 9]","FBPase-2 is activated. [Tutoring 9]","The bifunctional enzyme is the target, not PFK-1. [Tutoring 9]","Correct. Less F2,6BP means less PFK-1 stimulation and slower glycolysis. [Tutoring 9]"]),
+q(4,"Class 23","medium",true,"In the fed state, insulin favors _______ of liver pyruvate kinase.",0,
+ ["dephosphorylation and higher activity","phosphorylation and lower activity","degradation","covalent cross-linking"],
+ ["Correct. Insulin promotes the active dephosphorylated form. [Class 23]","This describes glucagon signaling. [Class 23]","Insulin does not degrade the enzyme. [Class 23]","Cross-linking is not involved. [Class 23]"]),
+q(4,"Tutoring 9","medium",true,"PFK-1 is called the committed, rate-limiting step because _______.",2,
+ ["it is the first enzyme of the pathway","it makes the most ATP","once F1,6BP forms, the carbon is committed to glycolysis","it is irreversible but unregulated"],
+ ["Hexokinase is first. [Tutoring 9]","PFK-1 consumes ATP. [Tutoring 9]","Correct. G6P can still go elsewhere, but F1,6BP is stuck in glycolysis. [Tutoring 9]","It is heavily regulated. [Tutoring 9]"]),
+q(4,"Lec 9.3","medium",false,"High cytosolic ATP acts on PFK-1 as an _______.",1,
+ ["activator","allosteric inhibitor","substrate","cofactor"],
+ ["High ATP signals enough energy. [Lec 9.3]","Correct. It reduces glycolytic flux when energy charge is high. [Lec 9.3]","ATP is a substrate but also an allosteric regulator. [Lec 9.3]","ATP is not a cofactor here. [Lec 9.3]"]),
+
+/* ===== 5: NAD+ Recycling, Lactate & Shuttles ===== */
+q(5,"Lec 9.3","medium",true,"The primary reason cells reduce pyruvate to lactate is to _______.",3,
+ ["produce ATP","clear acid from the cytosol","make glucose","regenerate NAD+ so GAPDH can continue"],
+ ["Lactate formation produces no ATP. [Lec 9.3]","The instructor says acid control is a consequence, not the reason. [Lec 9.3]","Gluconeogenesis makes glucose. [Lec 9.3]","Correct. Without NAD+, glycolysis grinds to a halt. [Lec 9.3, Class 23]"]),
+q(5,"Lec 9.3","medium",true,"A cell with no NAD+ available has a glycolytic net ATP of _______.",2,
+ ["+2","0","-2","+4"],
+ ["Normal net requires GAPDH to proceed. [Lec 9.3]","Two ATP are already spent. [Lec 9.3]","Correct. Two ATP were invested and none are returned. [Lec 9.3]","Four ATP come only after GAPDH and PGK run. [Lec 9.3]"]),
+q(5,"Lec 9.3","medium",true,"Red blood cells rely on glycolysis because they _______.",1,
+ ["lack glucose transporters","lack mitochondria and end with lactate","contain no NAD+","are the main site of gluconeogenesis"],
+ ["They take up glucose from blood. [Lec 9.3]","Correct. Lactate is the end product, regenerating NAD+. [Lec 9.3]","They need NAD+ and regenerate it via LDH. [Lec 9.3]","Liver and kidney do gluconeogenesis. [Lec 9.2]"]),
+q(5,"Lec 9.3","hard",true,"In the glycerol phosphate shuttle, cytosolic NADH reduces _______ to glycerol 3-phosphate.",0,
+ ["DHAP","GAP","pyruvate","oxaloacetate"],
+ ["Correct. This regenerates NAD+ and sends reducing power to mitochondrial FAD. [Lec 9.3]","GAP is oxidized by GAPDH. [Lec 9.3]","Pyruvate is reduced by LDH. [Lec 9.3]","That belongs to the malate shuttle pathway. [Lec 9.3]"]),
+q(5,"Lec 9.3","medium",false,"Electrons from the glycerol phosphate shuttle enter the electron transport chain through _______.",3,
+ ["NAD+ in the matrix","complex IV directly","cytochrome c only","a flavin-containing enzyme on the inner mitochondrial membrane"],
+ ["NADH cannot cross the inner membrane. [Lec 9.3]","Entry occurs via the flavin and CoQ. [Lec 9.3]","Cytochrome c is downstream. [Lec 9.3]","Correct. The FAD route yields about 2 ATP rather than 3. [Lec 9.3]"]),
+q(5,"Lec 9.3","medium",false,"Most ATP from one glucose is produced _______.",1,
+ ["in the cytosol by substrate-level phosphorylation","in the mitochondria from oxidation of the two pyruvates","at hexokinase","by lactate dehydrogenase"],
+ ["Only a net 2 ATP come from glycolysis itself. [Lec 9.3]","Correct. About 30 of 32 to 36 ATP come from mitochondrial oxidation. [Lec 9.3]","Hexokinase uses ATP. [Lec 9.3]","LDH regenerates NAD+ and makes no ATP. [Lec 9.3]"]),
+q(5,"Lec 9.3","medium",false,"Which tissue can burn lactate directly as a fuel without sending it to the liver?",2,
+ ["Red blood cells","Adipose","Heart","Lens of the eye"],
+ ["RBCs lack mitochondria. [Lec 9.3]","Adipose is not described for this. [Lec 9.3]","Correct. The heart uses lactate directly. [Lec 9.3]","Not mentioned in the lectures. [Lec 9.3]"]),
+q(5,"Lec 6.2","easy",false,"During starvation, skeletal muscle uses pyruvate to form _______ to carry nitrogen to the liver.",0,
+ ["alanine","glutamine only","urea","citrate"],
+ ["Correct. Transamination of pyruvate produces alanine. [Lec 9.3, Lec 6.2]","Glutamine is another carrier but not the one made from pyruvate here. [Lec 9.3]","Urea is made in the liver. [Lec 6.2]","Citrate is a TCA intermediate. [Lec 9.3]"]),
+
+/* ===== 6: Gluconeogenesis & F6P Fates ===== */
+q(6,"Lec 9.2","easy",true,"Gluconeogenesis occurs in _______.",2,
+ ["all cells","skeletal muscle and heart","the liver and kidney","red blood cells and neurons"],
+ ["Glycolysis occurs in all cells; gluconeogenesis does not. [Lec 9.2]","Muscle and heart do not run it. [Lec 9.2]","Correct. Only liver and kidney. [Lec 9.2, Class 26]","These tissues lack the pathway. [Lec 9.2]"]),
+q(6,"Class 26","medium",true,"Fructose-1,6-bisphosphatase bypasses PFK-1 by _______.",3,
+ ["adding a phosphate at C1","adding a phosphate at C6","cleaving F1,6BP into two trioses","removing the C1 phosphate to regenerate F6P"],
+ ["Adding phosphate is PFK-1's reaction. [Class 26]","Hexokinase handles C6. [Class 26]","Aldolase cleaves the sugar. [Class 26]","Correct. Different enzymes allow separate regulation. [Class 26]"]),
+q(6,"Class 26","medium",true,"Glucose-6-phosphatase in liver bypasses _______ and acts by _______.",1,
+ ["PFK-1; phosphorylation","hexokinase; hydrolysis","pyruvate kinase; hydrolysis","hexokinase; phosphorylation"],
+ ["It does not bypass PFK-1 and does not phosphorylate. [Class 26]","Correct. It uses water to free glucose and Pi. [Class 26]","The pyruvate kinase bypass uses other enzymes. [Class 26]","It removes rather than adds phosphate. [Class 26]"]),
+q(6,"Lec 9.2","medium",true,"Gluconeogenesis uses the same enzymes as glycolysis for _______.",0,
+ ["the reversible steps","the three irreversible steps","only the first step","none of the steps"],
+ ["Correct. Only the three irreversible steps need new bypass enzymes. [Lec 9.2, Class 26]","Those require different enzymes. [Class 26]","Reversible steps are shared throughout. [Lec 9.2]","Most steps are shared. [Lec 9.2]"]),
+q(6,"Class 26","medium",true,"Fructose 6-phosphate is a branch point. Which is NOT one of its fates?",2,
+ ["Entering PFK-1 for glycolysis","Pentose phosphate pathway exchange","Conversion directly to pyruvate","Supplying carbon for amino sugars in GAGs"],
+ ["PFK-1 is a main route. [Class 26]","The PPP can return F6P and take G6P. [Class 26]","Correct. Pyruvate requires multiple steps; it is not a direct fate. [Class 26]","Amino sugars for proteoglycans come from F6P. [Class 26, Lec 9.2]"]),
+q(6,"Class 26","medium",false,"The pentose phosphate pathway supplies _______.",3,
+ ["ATP and pyruvate","fatty acids and lactate","oxygen and NAD+","NADPH and ribose 5-phosphate"],
+ ["These are glycolytic products. [Class 26]","These are not PPP outputs. [Class 26]","These are not PPP outputs. [Class 26]","Correct. NADPH recycles glutathione and ribose supports nucleotides. [Class 26]"]),
+q(6,"Lec 9.2","hard",false,"Aldolase is described as microscopically reversible because it _______.",1,
+ ["uses ATP in both directions","retraces the same path to rejoin the same two trioses","is an isomerase","is irreversible in the liver"],
+ ["Aldolase does not consume ATP. [Lec 9.2]","Correct. It splits F1,6BP and rejoins DHAP and GAP in gluconeogenesis. [Lec 9.2, Class 26]","It is a lyase. [Class 26]","It is reversible in both tissues. [Lec 9.2]"]),
+q(6,"Lec 9.2","hard",false,"Why is it a bad idea for the heart to run gluconeogenesis?",2,
+ ["The heart lacks mitochondria","Heart cells cannot absorb glucose","It would have to consume its own protein to supply carbon","It would reduce ATP production in the liver"],
+ ["Heart is mitochondria-rich. [Lec 9.2]","Heart takes up glucose. [Lec 9.2]","Correct. Glucose from protein under stress hormones would devour the tissue. [Lec 9.2]","Liver output is unrelated here. [Lec 9.2]"]),
+
+/* ===== 7: Vitamins & Coenzymes ===== */
+q(7,"Kinetics Notes","easy",true,"Coenzymes derive mainly from _______.",1,
+ ["minerals","vitamins","fatty acids","amino acid side chains"],
+ ["Minerals act as cofactors but not typically coenzymes. [Kinetics Notes]","Correct. Most coenzymes are vitamin derived. [Kinetics Notes]","Fatty acids are not the typical source. [Kinetics Notes]","Side chains are part of the protein. [Kinetics Notes]"]),
+q(7,"Kinetics Notes","medium",true,"Thiamine pyrophosphate (TPP) is the active coenzyme form of vitamin _______.",0,
+ ["B1","B2","B3","B6"],
+ ["Correct. TPP assists decarboxylases such as pyruvate decarboxylase. [Kinetics Notes]","B2 forms FAD and FMN. [Kinetics Notes]","B3 forms NAD and NADP. [Kinetics Notes]","B6 forms PLP. [Kinetics Notes]"]),
+q(7,"Kinetics Notes","medium",true,"FAD and FMN are derived from which vitamin and used by which enzyme class?",3,
+ ["Niacin; transferases","Thiamine; lyases","Pantothenate; ligases","Riboflavin; oxidoreductases"],
+ ["Niacin gives NAD. [Kinetics Notes]","Thiamine gives TPP. [Kinetics Notes]","Pantothenate gives CoA. [Kinetics Notes]","Correct. Examples are complex I with FMN and succinate dehydrogenase with FAD. [Kinetics Notes, Lec 8.2]"]),
+q(7,"Kinetics Notes","medium",true,"NAD+ and NADP+ are derived from _______ and used by _______.",2,
+ ["thiamine; lyases","biotin; ligases","niacin; oxidoreductases","pyridoxine; isomerases"],
+ ["Thiamine yields TPP. [Kinetics Notes]","Biotin acts on carboxylases. [Kinetics Notes]","Correct. NAD+ oxidizes GAP in glycolysis, for example. [Kinetics Notes, Class 26]","Pyridoxine yields PLP. [Kinetics Notes]"]),
+q(7,"Kinetics Notes","medium",true,"Pantothenic acid is a component of _______.",1,
+ ["FAD","coenzyme A","pyridoxal phosphate","TPP"],
+ ["FAD comes from riboflavin. [Kinetics Notes]","Correct. CoA carries acyl groups such as acetyl. [Kinetics Notes, Lec 9.3]","PLP comes from B6. [Kinetics Notes]","TPP comes from B1. [Kinetics Notes]"]),
+q(7,"Kinetics Notes","medium",true,"Pyridoxal phosphate is the coenzyme for _______.",0,
+ ["amino acid transamination and decarboxylation","carboxylation of pyruvate","one-carbon transfer","hydroxylation of proline"],
+ ["Correct. For example, ALT moves an amine from alanine to alpha-ketoglutarate, forming pyruvate and glutamate. [Kinetics Notes]","That needs biotin. [Kinetics Notes]","That needs folate. [Kinetics Notes]","Prolyl hydroxylase uses vitamin C and iron. [Kinetics Notes]"]),
+q(7,"Kinetics Notes","medium",false,"Biotin is the coenzyme for _______ such as pyruvate carboxylase.",3,
+ ["transferases","oxidoreductases","isomerases","carboxylases"],
+ ["Biotin is not for transferases generally. [Kinetics Notes]","Those use NAD or FAD. [Kinetics Notes]","Isomerases may use B12 in specific cases. [Kinetics Notes]","Correct. Pyruvate converts to oxaloacetate. [Kinetics Notes]"]),
+q(7,"Kinetics Notes","hard",false,"Vitamin B12 as cobalamin is required for which pair of reactions?",1,
+ ["Transamination and decarboxylation","Methylmalonyl-CoA isomerization and homocysteine to methionine","Pyruvate decarboxylation and carboxylation","Acetyl-CoA formation and fatty acid synthesis"],
+ ["Those are B6 reactions. [Kinetics Notes]","Correct. Methylmalonyl-CoA mutase and methionine salvage. [Kinetics Notes, Lec 7.1]","Those involve TPP and biotin. [Kinetics Notes]","These involve CoA and other cofactors. [Kinetics Notes]"]),
+
+/* ===== 8: Mineral Cofactors & Enzyme Classes ===== */
+q(8,"Kinetics Notes","medium",true,"Selenium is required by _______.",2,
+ ["xanthine oxidase","lysyl oxidase","glutathione peroxidase","hexokinase"],
+ ["Xanthine oxidase uses molybdenum. [Kinetics Notes]","Lysyl oxidase uses copper. [Kinetics Notes]","Correct. It reduces peroxide to water using glutathione. [Kinetics Notes, Reaction Chem]","Hexokinase uses magnesium with ATP. [Kinetics Notes]"]),
+q(8,"Kinetics Notes","medium",true,"Which enzyme uses copper?",1,
+ ["Glutathione peroxidase","Lysyl oxidase","Xanthine oxidase","Hexokinase"],
+ ["Selenium is used there. [Kinetics Notes]","Correct. Copper is also used at complex IV. [Kinetics Notes, Lec 9.3]","Molybdenum is used there. [Kinetics Notes]","Magnesium is used there. [Kinetics Notes]"]),
+q(8,"Kinetics Notes","medium",false,"Magnesium is typically required by enzymes that _______.",0,
+ ["use ATP, such as kinases","oxidize xanthine","cross-link collagen","produce hydrogen peroxide"],
+ ["Correct. Mg2+ stabilizes the negative phosphates of ATP. [Kinetics Notes]","That is molybdenum dependent. [Kinetics Notes]","That is copper dependent. [Kinetics Notes]","Not a magnesium role. [Kinetics Notes]"]),
+q(8,"Kinetics Notes","medium",false,"Xanthine oxidase, which produces uric acid, requires _______.",3,
+ ["selenium","zinc","iron only","molybdenum"],
+ ["Selenium belongs to glutathione peroxidase. [Kinetics Notes]","Zinc partners with copper in SOD. [Kinetics Notes]","Iron is used in heme proteins. [Kinetics Notes]","Correct. It is linked to gout through uric acid. [Kinetics Notes, Lec 3.3]"]),
+q(8,"Lec 9.3","medium",false,"Lactate dehydrogenase, a glycolytic backstop enzyme, is described as dependent on _______.",1,
+ ["copper","zinc","selenium","manganese"],
+ ["Copper is not cited for LDH. [Lec 9.3]","Correct. The instructor names it a zinc-dependent enzyme. [Lec 9.3]","Selenium belongs to glutathione peroxidase. [Kinetics Notes]","Manganese is not cited for LDH. [Lec 9.3]"]),
+q(8,"Kinetics Notes","medium",true,"Hexokinase, which transfers a phosphate from ATP to glucose, belongs to the _______.",2,
+ ["lyases","isomerases","transferases","ligases"],
+ ["Lyases cleave bonds without hydrolysis, as aldolase does. [Kinetics Notes, Class 26]","Isomerases rearrange atoms. [Kinetics Notes]","Correct. Kinases are transferases. [Kinetics Notes]","Ligases join two molecules using ATP. [Kinetics Notes]"]),
+q(8,"Kinetics Notes","medium",false,"Which enzyme class does phosphoglucose isomerase belong to?",0,
+ ["Isomerases","Lyases","Hydrolases","Oxidoreductases"],
+ ["Correct. It interconverts G6P and F6P. [Kinetics Notes, Class 23]","Lyases cleave bonds, as aldolase does. [Class 26]","Hydrolases use water to cleave bonds. [Kinetics Notes]","Oxidoreductases transfer electrons. [Kinetics Notes]"]),
+q(8,"Class 26","medium",false,"Aldolase is classed as a _______.",3,
+ ["transferase","hydrolase","isomerase","lyase"],
+ ["It does not transfer a functional group. [Class 26]","It does not use water. [Class 26]","It does not simply rearrange atoms. [Class 26]","Correct. Its reversible reaction joins DHAP and GAP. [Class 26]"]),
+q(8,"Kinetics Notes","easy",false,"Water-soluble vitamins are most often precursors of _______.",1,
+ ["membrane lipids","coenzymes","structural proteins","steroid hormones"],
+ ["Lipid components are not the main role. [Kinetics Notes]","Correct. The B vitamins and C serve as coenzymes. [Kinetics Notes]","Vitamins are not building blocks of protein. [Kinetics Notes]","Steroids derive from cholesterol. [Kinetics Notes]"])
+];
+
+/* ---------- STATE ---------- */
+const DIFF_RANK = { easy:0, medium:1, hard:2 };
+const PHASE_LABEL = ['Phase 1: Basics','Phase 2: Core Concepts','Phase 3: Application / Hard'];
+let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+let viewMode = 'single', orderMode = 'random', highYieldOnly = false, prioritizeMissed = false, stfu = false;
+let quizQuestions = [], userAnswers = {}, currentIndex = 0, inQuiz = false, inSummary = false, unansweredOnlyAllView = false;
+let hist = {};
+function lsGet(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+viewMode = lsGet('quizViewMode', 'single') === 'all' ? 'all' : 'single';
+orderMode = lsGet('quizOrderMode', 'random') === 'tiered' ? 'tiered' : 'random';
+stfu = lsGet('stfuErijah', '0') === '1';
+try { hist = JSON.parse(lsGet('quiz_missed_history', '{}')) || {}; } catch(e){ hist = {}; }
+const $ = id => document.getElementById(id);
+const app = $('app');
+
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function missedTotal(){ return Object.values(hist).filter(v=>v>0).length; }
+function basePool(){ return questionBank.filter(x => selectedSubjects.has(x.subjectIndex) && (!highYieldOnly || x.priority)); }
+
+/* ---------- HEADER ---------- */
+function updateHeader(){
+  const answered = Object.keys(userAnswers).length;
+  const correct = Object.keys(userAnswers).filter(i => quizQuestions[i].options[userAnswers[i]].correct).length;
+  const pct = answered ? Math.round(correct/answered*100) : 0;
+  $('scorePill').textContent = 'Score: ' + correct + ' / ' + answered + ' (' + pct + '%)';
+  const tot = quizQuestions.length;
+  $('progPill').textContent = !inQuiz ? 'Q 0 of 0' : (viewMode === 'single' ? 'Q ' + (currentIndex+1) + ' of ' + tot : 'Answered ' + answered + ' of ' + tot);
+  $('progressBar').style.width = (inQuiz && tot) ? (answered/tot*100) + '%' : '0';
+  $('modeBtn').textContent = 'View: ' + (viewMode === 'single' ? 'One by One' : 'All at Once');
+  $('stfuBtn').textContent = stfu ? 'Bring Back Erijah' : 'STFU Erijah';
+  $('menuBtn').style.display = (inQuiz || inSummary) ? 'inline-block' : 'none';
+  const showUn = inQuiz && !inSummary && viewMode === 'all';
+  $('unansweredBtn').style.display = showUn ? 'inline-block' : 'none';
+  if (showUn) {
+    $('unansweredBtn').textContent = 'Unanswered Only (' + (tot - answered) + ')' + (unansweredOnlyAllView ? ' \u2713' : '');
+    $('unansweredBtn').classList.toggle('accent', unansweredOnlyAllView);
+  }
+}
+$('modeBtn').onclick = () => {
+  viewMode = viewMode === 'single' ? 'all' : 'single'; lsSet('quizViewMode', viewMode);
+  if (viewMode !== 'all') unansweredOnlyAllView = false;
+  if (inQuiz && !inSummary) renderQuiz(); else if (!inQuiz && !inSummary) renderHome(); else updateHeader();
+};
+$('stfuBtn').onclick = () => { stfu = !stfu; lsSet('stfuErijah', stfu ? '1' : '0'); updateHeader(); };
+$('menuBtn').onclick = () => renderHome();
+$('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllView; renderQuiz(); };
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
+  const weeks = [...new Set(SUBJECTS.map(s => s.week))];
+  const cnt = i => questionBank.filter(x => x.subjectIndex === i && (!highYieldOnly || x.priority)).length;
+  const total = questionBank.filter(x => !highYieldOnly || x.priority).length;
+  const pool = basePool().length;
+  const allSel = selectedSubjects.size === SUBJECTS.length;
+  let h = '<div class="section-title">Quick Week Filters</div><div class="chips">';
+  weeks.forEach(wk => {
+    const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
+    const active = idxs.every(i => selectedSubjects.has(i));
+    const c = idxs.reduce((a,i)=>a+cnt(i),0);
+    h += '<button class="chip' + (active?' active':'') + '" onclick="toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
+  });
+  h += '</div><div class="section-title">Modules</div><div class="chips">';
+  h += '<button class="chip' + (allSel?' active':'') + '" onclick="selectAll()">All Topics (' + total + ')</button>';
+  SUBJECTS.forEach((s,i) => { h += '<button class="chip' + (selectedSubjects.has(i)?' active':'') + '" onclick="toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>'; });
+  h += '<button class="chip" onclick="selectAll()">Select All</button><button class="chip" onclick="clearSel()">Clear</button></div>';
+  h += '<div class="section-title">Display Mode</div><div class="chips"><button class="chip' + (viewMode==='single'?' active':'') + '" onclick="setView(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode==='all'?' active':'') + '" onclick="setView(\'all\')">All at Once (Continuous List)</button></div>';
+  h += '<div class="pool">Active Pool: ' + pool + (highYieldOnly?' high-yield ':' ') + 'questions across ' + selectedSubjects.size + ' modules selected.</div>';
+  h += '<div class="section-title">Filters &amp; Order</div><div class="chips">';
+  h += '<button class="chip' + (orderMode==='tiered'?' active':'') + '" onclick="toggleOrder()">Order: ' + (orderMode==='tiered'?'Basics \u2192 Hard':'Random') + '</button>';
+  h += '<button class="chip' + (highYieldOnly?' active':'') + '" onclick="toggleHighYield()">\u2605 High Yield Only</button>';
+  h += '<button class="chip' + (prioritizeMissed?' active':'') + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedTotal() + ')</button>';
+  h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
+  h += '<div class="section-title">Launch</div><div class="launcher-grid">';
+  [['Quickie (15)',15],['Standard / Foreplay (25)',25],['Exam Target / Play (35)',35],['Full Exam / Marathon (50)',50],['Sweat (100)',100]].forEach(p => { h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + '</button>'; });
+  h += '<button class="launcher-btn accent" onclick="launchQuiz(' + pool + ')">All Selected (All ' + pool + ')</button></div>';
+  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
+}
+function toggleWeekFilter(wk){
+  const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
+  const all = idxs.every(i => selectedSubjects.has(i));
+  idxs.forEach(i => all ? selectedSubjects.delete(i) : selectedSubjects.add(i)); renderHome();
+}
+function toggleSubject(i){ selectedSubjects.has(i) ? selectedSubjects.delete(i) : selectedSubjects.add(i); renderHome(); }
+function selectAll(){ selectedSubjects = new Set(SUBJECTS.map((_,i)=>i)); renderHome(); }
+function clearSel(){ selectedSubjects = new Set(); renderHome(); }
+function setView(m){ viewMode = m; lsSet('quizViewMode', m); renderHome(); }
+function toggleOrder(){ orderMode = orderMode === 'tiered' ? 'random' : 'tiered'; lsSet('quizOrderMode', orderMode); renderHome(); }
+function toggleHighYield(){ highYieldOnly = !highYieldOnly; renderHome(); }
+function togglePrioritizeMissed(){ prioritizeMissed = !prioritizeMissed; renderHome(); }
+function clearMissedHistory(){ hist = {}; lsDel('quiz_missed_history'); renderHome(); }
+
+/* ---------- LAUNCH ---------- */
+function launchQuiz(arg){
+  let pool;
+  if (Array.isArray(arg)) { pool = shuffle(arg); }
+  else {
+    if (selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
+    pool = shuffle(basePool());
+    if (prioritizeMissed) pool = pool.map((x,i)=>({x,i})).sort((a,b)=>((hist[b.x.id]||0)-(hist[a.x.id]||0))||(a.i-b.i)).map(o=>o.x);
+    pool = pool.slice(0, Math.min(arg, pool.length));
+  }
+  if (!pool.length) { alert('No questions match the current filters.'); return; }
+  quizQuestions = pool.map(x => Object.assign({}, x, { options: shuffle(x.options) }));
+  if (orderMode === 'tiered') quizQuestions.sort((a,b) => DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty] || a.subjectIndex-b.subjectIndex);
+  userAnswers = {}; currentIndex = 0; inQuiz = true; inSummary = false; unansweredOnlyAllView = false;
+  renderQuiz();
+}
+
+/* ---------- QUIZ RENDER ---------- */
+function cardHTML(qi, allMode){
+  const x = quizQuestions[qi], a = userAnswers[qi], done = a !== undefined, L = ['A','B','C','D'];
+  let h = '<div class="card' + (allMode && !done ? ' unanswered' : '') + '">';
+  if (orderMode === 'tiered') h += '<div class="phase">' + PHASE_LABEL[DIFF_RANK[x.difficulty]] + '</div>';
+  h += '<div class="meta-tags"><span class="tag q">Q' + (qi+1) + '</span><span class="tag">' + x.week + '</span><span class="tag">' + esc(SUBJECTS[x.subjectIndex].title) + '</span><span class="tag">' + x.difficulty + '</span>' + (x.priority?'<span class="tag">\u2605 High Yield</span>':'') + '<span class="tag">' + esc(x.slideRef) + '</span>' + (allMode && !done?'<span class="tag un">UNANSWERED</span>':'') + '</div>';
+  h += '<div class="stem">' + esc(x.stem) + '</div>';
+  x.options.forEach((o,oi) => {
+    let c = 'opt';
+    if (done) { if (o.correct) c += ' correct'; else if (oi === a) c += ' incorrect'; else c += ' dim'; }
+    h += '<button class="' + c + '"' + (done?' disabled':'') + ' onclick="answer(' + qi + ',' + oi + ')"><b>' + L[oi] + ')</b> ' + esc(o.text) + '</button>';
+  });
+  if (done) {
+    const ok = x.options[a].correct, right = x.options.find(o=>o.correct);
+    h += '<div class="expl"><div class="banner ' + (ok?'good':'bad') + '">' + (ok?'Correct!':'Incorrect.') + '</div><div>' + esc(right.why) + '</div><ul>';
+    x.options.forEach((o,oi) => { h += '<li><b>' + L[oi] + ')</b> ' + esc(o.why) + '</li>'; });
+    h += '</ul></div>';
+  }
+  return h + '</div>';
+}
+function renderQuiz(){
+  const y = window.scrollY, total = quizQuestions.length, answered = Object.keys(userAnswers).length;
+  let h = '';
+  if (viewMode === 'single') {
+    h += cardHTML(currentIndex, false);
+    const has = userAnswers[currentIndex] !== undefined;
+    h += '<div class="nav"><div>' + (currentIndex>0?'<button class="btn" onclick="prevQ()">\u2190 Previous</button>':'') + '</div><div>';
+    if (has && currentIndex < total-1) h += '<button class="btn accent" onclick="nextQ()">Next Question \u2192</button>';
+    else if (answered === total) h += '<button class="btn accent" onclick="showSummary()">View Final Results Summary \u2192</button>';
+    h += '</div></div>';
+  } else {
+    quizQuestions.forEach((_, qi) => { if (!(unansweredOnlyAllView && userAnswers[qi] !== undefined)) h += cardHTML(qi, true); });
+    if (answered === total) h += '<div class="nav"><div></div><button class="btn accent" onclick="showSummary()">View Final Results Summary \u2192</button></div>';
+  }
+  app.innerHTML = h; updateHeader(); window.scrollTo(0, y);
+}
+function nextQ(){ if (currentIndex < quizQuestions.length-1) { currentIndex++; renderQuiz(); window.scrollTo(0,0); } }
+function prevQ(){ if (currentIndex > 0) { currentIndex--; renderQuiz(); window.scrollTo(0,0); } }
+function answer(qi, oi){
+  if (userAnswers[qi] !== undefined) return;
+  userAnswers[qi] = oi;
+  const x = quizQuestions[qi], ok = x.options[oi].correct;
+  if (ok) { if (hist[x.id] > 0) hist[x.id]--; } else { hist[x.id] = (hist[x.id]||0) + 1; wrongFeedback(); }
+  lsSet('quiz_missed_history', JSON.stringify(hist));
+  renderQuiz();
+}
+function wrongFeedback(){
+  if (stfu) return;
+  try { const au = new Audio('Wrong-answer.m4a'); au.onerror = () => { try { new Audio('Wrong-answer.mp3').play().catch(()=>{}); } catch(e){} }; au.play().catch(()=>{}); } catch(e){}
+  const img = $('wrongImg'); img.onerror = () => { img.onerror = null; img.src = 'wrong-answer.png'; };
+  img.src = 'Erijah.png';
+  const p = $('wrongPopup'); p.style.display = 'flex'; setTimeout(() => { p.style.display = 'none'; }, 2000);
+}
+
+/* ---------- SUMMARY ---------- */
+function showSummary(){
+  inSummary = true; inQuiz = false; unansweredOnlyAllView = false;
+  const total = quizQuestions.length;
+  const correct = quizQuestions.filter((_,i)=>userAnswers[i]!==undefined && quizQuestions[i].options[userAnswers[i]].correct).length;
+  const pct = total ? Math.round(correct/total*100) : 0;
+  const msg = pct >= 90 ? 'Absolute Gigachad. You drained that test dry.' : pct >= 70 ? 'You lasted less than 30 seconds. Time for a rematch.' : 'You really didn\u2019t fucking know that.';
+  const per = {};
+  quizQuestions.forEach((x,i) => { const s = x.subjectIndex; per[s] = per[s] || {t:0,c:0}; per[s].t++; if (userAnswers[i]!==undefined && x.options[userAnswers[i]].correct) per[s].c++; });
+  let h = '<div class="card summary"><h2>Quiz Complete</h2><div class="big">' + correct + ' / ' + total + ' (' + pct + '%)</div><p style="margin:8px 0 14px">' + msg + '</p>';
+  h += '<table><tr><th>Week</th><th>Module</th><th>Correct</th><th>Accuracy</th></tr>';
+  Object.keys(per).sort((a,b)=>a-b).forEach(s => { const p = per[s]; h += '<tr><td>' + SUBJECTS[s].week + '</td><td>' + esc(SUBJECTS[s].title) + '</td><td>' + p.c + ' / ' + p.t + '</td><td>' + Math.round(p.c/p.t*100) + '%</td></tr>'; });
+  h += '</table><div class="actions"><button class="btn accent" onclick="retake()">Retake Current Set</button><button class="btn" onclick="reviewMissed()">Review Missed</button><button class="btn" onclick="renderHome()">Back to Menu</button><a href="index.html" class="btn">Back to Hub</a></div></div>';
+  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
+}
+function retake(){ launchQuiz(quizQuestions.slice()); }
+function reviewMissed(){
+  const missed = quizQuestions.filter((x,i) => userAnswers[i] === undefined || !x.options[userAnswers[i]].correct);
+  if (!missed.length) { alert('No missed questions in this set. Nice work.'); return; }
+  launchQuiz(missed);
+}
+
+/* ---------- REFRESH GUARD ---------- */
+document.addEventListener('keydown', e => {
+  const k = (e.key || '').toLowerCase();
+  if (k === 'f5' || ((e.ctrlKey || e.metaKey) && k === 'r')) {
+    if (!confirm('Are you sure you want to refresh the page? Current progress will be lost.')) e.preventDefault();
+  }
+});
+window.addEventListener('beforeunload', e => { e.preventDefault(); e.returnValue = ''; });
+
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', renderHome); } else { renderHome(); }
+</script>
+</body>
+</html>
