@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz Hub - CIL II Clinical Instrumentation & Exam Tech</title>
+    <title>Quiz Hub - CIL II Instrumentation &amp; Report of Findings (Weeks 1–9)</title>
     <style>
         :root {
             --bg-color: #0f0f0f;
@@ -25,24 +25,27 @@
         /* Sticky Top Header */
         header {
             position: sticky; top: 0; z-index: 100;
-            background: rgba(20, 20, 20, 0.95);
+            background: rgba(20, 20, 20, 0.96);
             backdrop-filter: blur(8px);
             border-bottom: 2px solid var(--accent-color);
             padding: 12px 20px;
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
         }
+        .header-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
         .header-brand { display: flex; flex-direction: column; gap: 2px; }
-        .header-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .header-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
         .header-subtitle { font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.3px; }
         .header-badge { background: var(--accent-color); color: #000; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
-        
+
         .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .btn {
             background: #252525; color: #fff; border: 1px solid #444; border-radius: 6px;
-            padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+            padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+            display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease;
         }
         .btn:hover:not(:disabled) { border-color: var(--accent-color); color: var(--accent-color); }
         .btn.active { background: var(--accent-color); color: #000; border-color: var(--accent-color); }
+        .btn.danger-btn:hover { border-color: var(--incorrect-border); color: #fca5a5; }
         .btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .stat-pill {
             background: #111; color: #fff; border: 1px solid #333; border-radius: 6px;
@@ -53,15 +56,15 @@
         .progress-bar { height: 100%; width: 0%; background: var(--accent-color); transition: width 0.3s ease; }
 
         /* Layout Container */
-        .main-container { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+        .main-container { max-width: 940px; margin: 24px auto; padding: 0 16px; }
 
         /* Home / Selection Interface */
         .dashboard-card {
             background: var(--surface-color); border: 1px solid var(--surface-border);
             border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
         }
-        .section-heading { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 12px; }
-        
+        .section-heading { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 10px; }
+
         .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
         .subject-chip {
             background: #222; border: 1px solid #333; color: #ccc;
@@ -69,33 +72,43 @@
         }
         .subject-chip:hover { border-color: #555; }
         .subject-chip.active { background: var(--accent-color); color: #000; border-color: var(--accent-color); font-weight: 800; }
-        
-        .control-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+
+        .control-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
         .pool-counter {
             background: #141414; border: 1px solid #2b2b2b; border-left: 3px solid var(--accent-color);
-            padding: 10px 14px; border-radius: 6px; font-size: 13px; color: #ddd; margin-bottom: 22px; font-weight: 600;
+            padding: 10px 14px; border-radius: 6px; font-size: 13px; color: #ddd; margin-bottom: 18px; font-weight: 600;
         }
         .pool-counter span { color: var(--accent-color); font-weight: 800; }
 
-        .launcher-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
-        .launch-btn {
+        .launcher-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+        .launcher-btn {
             background: linear-gradient(135deg, #2a2a2a, #1f1f1f); border: 1px solid #333;
-            color: #fff; padding: 14px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; text-align: center; cursor: pointer; transition: all 0.2s;
+            color: #fff; padding: 14px 12px; border-radius: 8px; font-size: 13px; font-weight: 800; text-align: center; cursor: pointer; transition: all 0.2s;
         }
-        .launch-btn:hover { border-color: var(--accent-color); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 153, 0, 0.2); }
-        .launch-btn.primary { background: linear-gradient(135deg, var(--accent-color), var(--accent-hover)); color: #000; border-color: var(--accent-color); }
+        .launcher-btn:hover { border-color: var(--accent-color); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 153, 0, 0.2); }
+        .launcher-btn.accent-border { border: 2px solid var(--accent-color); color: var(--accent-color); }
+        .launcher-btn.accent-border:hover { background: var(--accent-color); color: #000; }
 
         /* Quiz Card Styling */
         .quiz-card {
             background: var(--surface-color); border: 1px solid var(--surface-border);
-            border-radius: 12px; padding: 24px; margin-bottom: 20px; position: relative;
+            border-radius: 12px; padding: 24px; margin-bottom: 20px; position: relative; transition: border-color 0.2s ease;
         }
+        .quiz-card.unanswered-highlight { border-color: rgba(255, 153, 0, 0.45); }
+
+        .phase-banner {
+            background: rgba(255, 153, 0, 0.14); border: 1px solid rgba(255, 153, 0, 0.45);
+            color: var(--accent-color); font-size: 11px; font-weight: 900; text-transform: uppercase;
+            letter-spacing: 0.7px; padding: 5px 10px; border-radius: 6px; margin-bottom: 14px; display: inline-block;
+        }
+
         .card-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
         .meta-tags { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
         .pill-tag { background: #252525; color: #aaa; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; border: 1px solid #333; }
         .pill-tag.priority { border-color: #ef4444; color: #ef4444; }
+        .pill-tag.unanswered-badge { background: rgba(255, 153, 0, 0.16); border-color: var(--accent-color); color: var(--accent-color); }
 
-        .stem-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 20px; color: #f0f0f0; }
+        .stem-text { font-size: 16px; font-weight: 600; line-height: 1.55; margin-bottom: 20px; color: #f0f0f0; }
 
         .options-list { display: flex; flex-direction: column; gap: 10px; }
         .option-item {
@@ -106,9 +119,9 @@
         .option-prefix { font-weight: 800; color: var(--accent-color); min-width: 18px; }
 
         /* Feedback Styles */
-        .option-item.correct { background: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: #fff; font-weight: 700; }
-        .option-item.incorrect { background: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: #fff; }
-        .option-item.locked { cursor: default; }
+        .option-item.locked { cursor: default; opacity: 0.65; }
+        .option-item.correct { background: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: #fff; font-weight: 700; opacity: 1 !important; }
+        .option-item.incorrect { background: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: #fff; opacity: 1 !important; }
 
         .explanation-card {
             background: #151515; border: 1px solid #282828; border-radius: 8px;
@@ -144,25 +157,33 @@
         .summary-card { background: var(--surface-color); border-radius: 12px; border: 1px solid var(--surface-border); padding: 32px; text-align: center; }
         .score-circle { width: 140px; height: 140px; border-radius: 50%; border: 6px solid var(--accent-color); margin: 0 auto 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 32px; font-weight: 900; }
         .score-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+        .summary-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
     </style>
 </head>
 <body>
 
-    <audio id="wrongAudio" src="Wrong-answer.mp3" preload="auto"></audio>
+    <audio id="wrongAudio" preload="auto">
+        <source src="Wrong-answer.m4a" type="audio/mp4">
+        <source src="Wrong-answer.mp3" type="audio/mpeg">
+    </audio>
     <div id="wrongPopup" class="wrong-popup hidden">
-        <img id="wrongImage" src="Erijah.png" alt="Incorrect Feedback">
+        <img id="wrongImage" src="Erijah.png" onerror="this.onerror=null;this.src='wrong-answer.png';" alt="Incorrect Feedback">
     </div>
 
     <!-- Header Navigation -->
     <header>
-        <div class="header-brand">
-            <div class="header-title">
-                <span class="header-badge">NBCE Drill</span>
-                <span>CIL II Instrumentation Tech</span>
+        <div class="header-left">
+            <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+            <div class="header-brand">
+                <div class="header-title">
+                    <span class="header-badge">NBCE Drill</span>
+                    <span>CIL II Clinical Instrumentation &amp; Report of Findings</span>
+                </div>
+                <div class="header-subtitle">Weeks 1–9 Final Prep • ROM, Posture, Insight &amp; ROF</div>
             </div>
-            <div class="header-subtitle">Myovision ROM • Kinetisense Posture • Insight Subluxation Station</div>
         </div>
         <div class="header-controls">
+            <button id="unansweredBtn" class="btn" style="display:none;" onclick="toggleUnansweredOnly()">Unanswered Only (0)</button>
             <button id="menuBtn" class="btn" onclick="renderHome()">Menu / Filter</button>
             <button id="modeBtn" class="btn" onclick="toggleMode()">View: One by One</button>
             <button id="stfuBtn" class="btn" onclick="toggleErijah()">STFU Erijah</button>
@@ -178,502 +199,1160 @@
 
     <script>
         const SUBJECTS = [
-            { title: "Myovision Range of Motion (ROM)", week: "CIL II" },
-            { title: "Kinetisense Posture Analysis", week: "CIL II" },
-            { title: "Insight Subluxation Station (Rolling Thermal, sEMG, HRV)", week: "CIL II" }
+            { title: "Myovision ROM & FlexVision Protocol", week: "Wk 1–4" },
+            { title: "Kinetisense Posture Analysis", week: "Wk 1–4" },
+            { title: "Insight Subluxation Station", week: "Wk 1–4" },
+            { title: "Report of Findings (ROF) Flow & Medical-Legal Ethics", week: "Wk 6" },
+            { title: "Life West ROF Grading Rubric & Patient Communication", week: "Wk 9" }
         ];
 
-        /* EXHAUSTIVE QUESTION BANK COMPILED FROM LECTURE NOTES */
+        const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
+        const PHASE_LABEL = ['Phase 1: Basics', 'Phase 2: Core Concepts', 'Phase 3: Application / Hard'];
+
+        /* EXHAUSTIVE QUESTION BANK COMPILED FROM LECTURE NOTES, MANUALS & WEEK 6/9 TRANSCRIPTS */
         const questionBank = [
             /* =========================================================================
-               SUBJECT 0: MYOVISION RANGE OF MOTION (ROM)
+               SUBJECT 0: MYOVISION ROM & FLEXVISION PROTOCOL (Wk 1–4)
                ========================================================================= */
             {
                 id: 0,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "easy",
                 priority: true,
                 stem: "What physical mechanism governs the measurement functionality of the Myovision ROM inclinometers?",
                 options: [
-                    { text: "Gravity", correct: true, why: "Myovision inclinometers function via gravitational pendulums/mechanisms. [Page 1]" },
-                    { text: "Magnetic field flux", correct: false, why: "Does not rely on active magnetometers or flux. [Page 1]" },
-                    { text: "Infrared thermal sensors", correct: false, why: "Thermal sensors are utilized in rolling thermography, not ROM inclinometers. [Page 1]" },
-                    { text: "Surface plethysmography", correct: false, why: "Plethysmography measures vascular pulse, not inclinometry. [Page 1]" }
+                    { text: "Gravity", correct: true, why: "Myovision inclinometers function via gravitational pendulums and mechanisms relative to vertical gravity. [Notes Page 1]" },
+                    { text: "Magnetic field flux", correct: false, why: "Does not rely on active magnetometers or magnetic flux. [Notes Page 1]" },
+                    { text: "Infrared thermal sensors", correct: false, why: "Infrared thermal sensors are utilized in rolling thermography, not ROM inclinometers. [Notes Page 1]" },
+                    { text: "Surface plethysmography", correct: false, why: "Plethysmography measures vascular pulse wave volume, not spinal inclinometry. [Notes Page 1]" }
                 ]
             },
             {
                 id: 1,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "medium",
                 priority: true,
                 stem: "When entering patient demographic credentials into Myovision, which parameters are strictly required?",
                 options: [
-                    { text: "Two letters of first name, two letters of last name, and gender", correct: true, why: "Notes state explicitly: '2 letters first, last name; Gender no ID#'. [Page 1]" },
-                    { text: "Full legal first name, full legal last name, and social security number", correct: false, why: "Only 2 letters each are documented; full legal names are not used. [Page 1]" },
-                    { text: "Six-digit clinic patient ID and biological sex", correct: false, why: "Notes explicitly state 'no ID#'. [Page 1]" },
-                    { text: "Date of birth, full surname, and clinic ID number", correct: false, why: "Clinical ID numbers are expressly omitted. [Page 1]" }
+                    { text: "Two letters of first name, two letters of last name, and gender", correct: true, why: "Clinical protocol specifies entering 2 letters of first name, 2 letters of last name, and gender with no ID number. [Notes Page 1]" },
+                    { text: "Full legal first name, full legal last name, and social security number", correct: false, why: "Only 2 letters each are documented; full legal names and SSNs are omitted. [Notes Page 1]" },
+                    { text: "Six-digit clinic patient ID and biological sex", correct: false, why: "Protocol explicitly omits patient ID numbers during Myovision setup. [Notes Page 1]" },
+                    { text: "Date of birth, full surname, and clinic ID number", correct: false, why: "Date of birth is entered in Kinetisense, whereas Myovision uses 2-letter initials, gender, and no ID#. [Notes Page 1]" }
                 ]
             },
             {
                 id: 2,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "easy",
                 priority: true,
-                stem: "According to Myovision protocol, how many degrees of ROM are evaluated between cervical and lumbar regions combined?",
+                stem: "How many total ROM measurements are evaluated between cervical and lumbar regions combined in a standard Myovision exam?",
                 options: [
-                    { text: "36", correct: true, why: "Notes state: '36 ROM cerv / lumb'. [Page 1]" },
-                    { text: "12", correct: false, why: "12 reflects single-region planes, not total test points. [Page 1]" },
-                    { text: "24", correct: false, why: "Incorrect numerical count. [Page 1]" },
-                    { text: "48", correct: false, why: "Exceeds standard 36 ROM testing parameters. [Page 1]" }
+                    { text: "36", correct: true, why: "A complete cervical and lumbar ROM evaluation comprises 36 total readings (12 motions × 3 trials). [Notes Page 1]" },
+                    { text: "12", correct: false, why: "12 represents the number of distinct directional motions before multiplying by 3 repeatability trials. [Notes Page 1]" },
+                    { text: "24", correct: false, why: "24 undercounts the 3-trial repeatability requirement across cervical and lumbar planes. [Notes Page 1]" },
+                    { text: "48", correct: false, why: "48 exceeds the standard 36 cervical/lumbar ROM testing parameters. [Notes Page 1]" }
                 ]
             },
             {
                 id: 3,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "medium",
                 priority: true,
                 stem: "What is the acceptable range of repeatability variance for Myovision ROM trials?",
                 options: [
-                    { text: "+/- 10° acceptable (+/- 5° ideal)", correct: true, why: "Notes state: '+/- 5° ideal, +/- 10° acceptable'. [Page 1]" },
-                    { text: "+/- 2° acceptable (+/- 1° ideal)", correct: false, why: "Overly restrictive threshold not matching the clinical notes. [Page 1]" },
-                    { text: "+/- 15° acceptable (+/- 8° ideal)", correct: false, why: "Exceeds clinical tolerance guidelines. [Page 1]" },
-                    { text: "+/- 20° acceptable (+/- 12° ideal)", correct: false, why: "Excessive variance exceeding clinical standards. [Page 1]" }
+                    { text: "±10° acceptable", correct: true, why: "Repeatability variance is ±10° acceptable, with ±5° serving as the ideal clinical target. [Notes Page 1]" },
+                    { text: "±2° acceptable", correct: false, why: "±2° is an overly restrictive threshold that does not match clinical guidelines. [Notes Page 1]" },
+                    { text: "±15° acceptable", correct: false, why: "±15° exceeds the maximum clinical tolerance guidelines for trial validity. [Notes Page 1]" },
+                    { text: "±20° acceptable", correct: false, why: "±20° represents excessive variance outside acceptable clinical standards. [Notes Page 1]" }
                 ]
             },
             {
                 id: 4,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "easy",
                 priority: false,
                 stem: "What is the ideal target variance between consecutive Myovision ROM trials?",
                 options: [
-                    { text: "+/- 5°", correct: true, why: "Documented as '+/- 5° ideal'. [Page 1]" },
-                    { text: "+/- 10°", correct: false, why: "+/- 10° is acceptable, but not ideal. [Page 1]" },
-                    { text: "+/- 0°", correct: false, why: "Zero variance is biologically unrealistic. [Page 1]" },
-                    { text: "+/- 15°", correct: false, why: "Exceeds allowable target thresholds. [Page 1]" }
+                    { text: "±5°", correct: true, why: "±5° is the ideal target repeatability variance between consecutive trials (±10° is acceptable). [Notes Page 1]" },
+                    { text: "±10°", correct: false, why: "±10° is the acceptable ceiling, whereas ±5° is the ideal target. [Notes Page 1]" },
+                    { text: "±0°", correct: false, why: "Zero degree variance across human active range-of-motion trials is unrealistic. [Notes Page 1]" },
+                    { text: "±15°", correct: false, why: "±15° exceeds allowable repeatability thresholds. [Notes Page 1]" }
                 ]
             },
             {
                 id: 5,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "medium",
                 priority: true,
                 stem: "During cervical flexion and extension testing, how must the inclinometers be positioned?",
                 options: [
-                    { text: "One on the head and one on T1 in a staggered orientation", correct: true, why: "Notes: 'flex/extension (one on head, one on T1 - staggered)'. [Page 1]" },
-                    { text: "One on C2 and one on C7 in parallel alignment", correct: false, why: "Head and T1 are the designated sensor locations. [Page 1]" },
-                    { text: "One on the occiput and one on S1", correct: false, why: "S1 is the landmark for lumbar analysis. [Page 1]" },
-                    { text: "Both mounted across the scapular spine", correct: false, why: "Incorrect anatomical placement for cervical ROM. [Page 1]" }
+                    { text: "One on the head and one on T1 in a staggered orientation", correct: true, why: "Cervical flexion/extension places one inclinometer on the head and one on T1 in a staggered orientation. [Notes Page 1]" },
+                    { text: "One on C2 and one on C7 in parallel alignment", correct: false, why: "The head and T1 spinous landmark are the designated sensor locations. [Notes Page 1]" },
+                    { text: "One on the occiput and one on S1", correct: false, why: "S1 is the inferior landmark for lumbar analysis, not cervical testing. [Notes Page 1]" },
+                    { text: "Both mounted across the scapular spine", correct: false, why: "Scapular placement does not isolate cervical segmental motion. [Notes Page 1]" }
                 ]
             },
             {
                 id: 6,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "easy",
                 priority: false,
                 stem: "Cervical flexion and extension occur in the _______ plane.",
                 options: [
-                    { text: "Sagittal", correct: true, why: "Flexion/extension movements occur in the sagittal plane. [Page 1]" },
-                    { text: "Coronal", correct: false, why: "Lateral flexion occurs in the coronal plane. [Page 1]" },
-                    { text: "Transverse", correct: false, why: "Axial rotation occurs in the transverse plane. [Page 1]" },
-                    { text: "Horizontal", correct: false, why: "Transverse/horizontal plane governs axial rotation. [Page 1]" }
+                    { text: "Sagittal", correct: true, why: "Flexion and extension movements occur within the sagittal plane. [Notes Page 1]" },
+                    { text: "Coronal", correct: false, why: "Lateral flexion occurs in the coronal (frontal) plane. [Notes Page 1]" },
+                    { text: "Transverse", correct: false, why: "Axial rotation occurs in the transverse plane. [Notes Page 1]" },
+                    { text: "Horizontal", correct: false, why: "The horizontal/transverse plane governs axial rotation rather than flexion/extension. [Notes Page 1]" }
                 ]
             },
             {
                 id: 7,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "medium",
                 priority: false,
                 stem: "Cervical lateral flexion testing is performed within the _______ plane.",
                 options: [
-                    { text: "Coronal", correct: true, why: "Notes state cervical lateral flexion occurs in the coronal plane. [Page 1]" },
-                    { text: "Sagittal", correct: false, why: "Sagittal plane governs flexion and extension. [Page 1]" },
-                    { text: "Transverse", correct: false, why: "Transverse plane governs rotation. [Page 1]" },
-                    { text: "Oblique", correct: false, why: "Standard ROM isolates cardinal orthogonal planes. [Page 1]" }
+                    { text: "Coronal", correct: true, why: "Cervical lateral flexion is measured within the coronal plane with sensors on the head and T1. [Notes Page 1]" },
+                    { text: "Sagittal", correct: false, why: "The sagittal plane governs anterior flexion and posterior extension. [Notes Page 1]" },
+                    { text: "Transverse", correct: false, why: "The transverse plane governs axial rotation. [Notes Page 1]" },
+                    { text: "Oblique", correct: false, why: "Standard ROM testing isolates cardinal orthogonal planes rather than oblique planes. [Notes Page 1]" }
                 ]
             },
             {
                 id: 8,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "hard",
                 priority: true,
                 stem: "During cervical rotation evaluation on Myovision, where should the patient place their hands?",
                 options: [
-                    { text: "Resting on their knees", correct: true, why: "Notes state: 'rotation (hands on knees; coronal; look to left/right)'. [Page 1]" },
-                    { text: "Crossed tightly over the anterior chest wall", correct: false, why: "Hands must be supported on knees to stabilize the thoracic cage. [Page 1]" },
-                    { text: "Grip the edges of the examination table", correct: false, why: "Table-gripping is not the standard protocol. [Page 1]" },
-                    { text: "Hanging loosely at the patient's sides", correct: false, why: "Hands resting on knees prevents upper body sway. [Page 1]" }
+                    { text: "Resting on their knees", correct: true, why: "During cervical rotation, the patient rests their hands on their knees while looking left and right. [Notes Page 1]" },
+                    { text: "Crossed tightly over the anterior chest wall", correct: false, why: "Hands must be supported on the knees to stabilize the thoracic cage during cervical rotation. [Notes Page 1]" },
+                    { text: "Gripping the edges of the examination table", correct: false, why: "Table-gripping introduces shoulder girdle tension and is not standard protocol. [Notes Page 1]" },
+                    { text: "Hanging loosely at the patient's sides", correct: false, why: "Hands resting on knees prevents upper body sway during rotational measurement. [Notes Page 1]" }
                 ]
             },
             {
                 id: 9,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "medium",
                 priority: true,
                 stem: "Which anatomical landmarks isolate lumbar flexion and extension using Myovision?",
                 options: [
-                    { text: "T12 and S1 staggered", correct: true, why: "Notes state: 'flexion/extension (T12, S1 staggered, sagittal)'. [Page 1]" },
-                    { text: "T1 and T12 parallel", correct: false, why: "Isolates the thoracic cage rather than lumbar spine. [Page 1]" },
-                    { text: "L1 and L5 in a straight vertical line", correct: false, why: "T12 and S1 represent the true lumbar mobile segment boundaries. [Page 1]" },
-                    { text: "Head and T12", correct: false, why: "Combines cervical and thoracic boundaries. [Page 1]" }
+                    { text: "T12 and S1 staggered", correct: true, why: "Lumbar flexion and extension isolate the lumbar spine using T12 and S1 staggered in the sagittal plane. [Notes Page 1]" },
+                    { text: "T1 and T12 parallel", correct: false, why: "T1 and T12 isolate the thoracic cage rather than the lumbar spine. [Notes Page 1]" },
+                    { text: "L1 and L5 in a straight vertical line", correct: false, why: "T12 and S1 represent the standard mobile boundaries for dual lumbar inclinometry. [Notes Page 1]" },
+                    { text: "Head and T12", correct: false, why: "Head and T12 span both cervical and thoracic regions rather than isolating lumbar motion. [Notes Page 1]" }
                 ]
             },
             {
                 id: 10,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "hard",
                 priority: true,
                 stem: "For lumbar flexion and extension, how must the sensor prongs be oriented relative to the patient's body?",
                 options: [
-                    { text: "Prongs directed straight into the body", correct: true, why: "Notes indicate with margin diagram: 'prongs into body' for lumbar flexion/extension. [Page 1]" },
-                    { text: "Prongs directed downward toward the floor", correct: false, why: "Prongs face downward toward the floor during lumbar lateral flexion. [Page 1]" },
-                    { text: "Prongs oriented superiorly toward the ceiling", correct: false, why: "Incorrect directional orientation. [Page 1]" },
-                    { text: "Prongs angled 45 degrees laterally away from the spine", correct: false, why: "Sensors must seat perpendicularly into spinal landmarks. [Page 1]" }
+                    { text: "Prongs directed straight into the body", correct: true, why: "For lumbar flexion and extension, the inclinometer prongs point straight into the patient's body. [Notes Page 1]" },
+                    { text: "Prongs directed downward toward the floor", correct: false, why: "Prongs face downward toward the floor during lumbar lateral flexion, not sagittal flexion/extension. [Notes Page 1]" },
+                    { text: "Prongs oriented superiorly toward the ceiling", correct: false, why: "Upward prong orientation is incorrect for spinal inclinometry. [Notes Page 1]" },
+                    { text: "Prongs angled 45 degrees laterally away from the spine", correct: false, why: "Sensors must seat perpendicularly into the spinal landmarks. [Notes Page 1]" }
                 ]
             },
             {
                 id: 11,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "hard",
                 priority: true,
                 stem: "During lumbar lateral flexion testing, what is the required sensor prong orientation?",
                 options: [
-                    { text: "Prongs face down toward the floor with T12 flat against the spine", correct: true, why: "Notes state: 'T12 flat against, coronal; prongs face down to floor'. [Page 1]" },
-                    { text: "Prongs face upward toward the patient's head", correct: false, why: "Prongs must orient inferiorly toward the floor. [Page 1]" },
-                    { text: "Prongs pointed directly into the abdominal cavity", correct: false, why: "Prongs point into the body during sagittal flexion/extension, not lateral flexion. [Page 1]" },
-                    { text: "Prongs angled diagonally along the iliac crest", correct: false, why: "Sensors align along spinal landmarks with prongs down. [Page 1]" }
+                    { text: "Prongs face down toward the floor with T12 flat against the spine", correct: true, why: "During lumbar lateral flexion in the coronal plane, the T12 unit sits flat against the spine with prongs facing down toward the floor. [Notes Page 1]" },
+                    { text: "Prongs face upward toward the patient's head", correct: false, why: "Prongs must orient inferiorly toward the floor rather than superiorly. [Notes Page 1]" },
+                    { text: "Prongs pointed directly into the abdominal cavity", correct: false, why: "Prongs point into the body during sagittal flexion/extension, whereas lateral flexion requires prongs facing down. [Notes Page 1]" },
+                    { text: "Prongs angled diagonally along the iliac crest", correct: false, why: "Sensors align on T12 and S1 with prongs oriented downward toward the floor. [Notes Page 1]" }
                 ]
             },
             {
                 id: 12,
                 subjectIndex: 0,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 1",
                 difficulty: "medium",
                 priority: false,
-                stem: "To maintain valid test kinematics during Myovision ROM, the inclinometers must operate within the _______ plane.",
+                stem: "To maintain valid test kinematics during Myovision ROM, both inclinometers must operate within the _______ plane.",
                 options: [
-                    { text: "Same plane", correct: true, why: "Notes state explicitly: 'same plane'. [Page 1]" },
-                    { text: "Perpendicular plane", correct: false, why: "Dual inclinometers cannot measure accurately across orthogonal offsets. [Page 1]" },
-                    { text: "Alternating plane", correct: false, why: "Planar consistency is mandatory for dual inclinometry. [Page 1]" },
-                    { text: "Opposite plane", correct: false, why: "Both sensors must share the identical plane of motion. [Page 1]" }
+                    { text: "Same plane", correct: true, why: "Both dual inclinometers must remain aligned in the same plane of motion to accurately subtract base motion. [Notes Page 1]" },
+                    { text: "Perpendicular plane", correct: false, why: "Dual inclinometers cannot measure accurately across perpendicular offsets. [Notes Page 1]" },
+                    { text: "Alternating plane", correct: false, why: "Planar consistency is mandatory throughout dual inclinometry. [Notes Page 1]" },
+                    { text: "Opposite plane", correct: false, why: "Both sensors must share the identical plane of motion. [Notes Page 1]" }
+                ]
+            },
+            {
+                id: 32,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "Notes Page 1 & FlexVision Protocol",
+                difficulty: "hard",
+                priority: true,
+                stem: "What is the exact 5-step testing sequence for a complete MyoVision cervical and lumbar ROM examination?",
+                options: [
+                    { text: "Cervical Flexion/Extension, Cervical Lateral Flexion, Cervical Rotation, Lumbar Flexion/Extension, Lumbar Lateral Flexion", correct: true, why: "The standard CIL II protocol evaluates cervical motions in sequence (Flex/Ext, Lateral Flexion, Rotation) followed by lumbar motions (Flex/Ext, Lateral Flexion). [Notes Page 1]" },
+                    { text: "Cervical Rotation, Cervical Lateral Flexion, Cervical Flexion/Extension, Lumbar Lateral Flexion, Lumbar Flexion/Extension", correct: false, why: "Sagittal flexion/extension precedes coronal lateral flexion and rotation in the exam sequence. [Notes Page 1]" },
+                    { text: "Lumbar Flexion/Extension, Lumbar Lateral Flexion, Cervical Flexion/Extension, Cervical Lateral Flexion, Cervical Rotation", correct: false, why: "Cervical range of motion is tested before transitioning to lumbar range of motion. [Notes Page 1]" },
+                    { text: "Cervical Flexion/Extension, Lumbar Flexion/Extension, Cervical Lateral Flexion, Lumbar Lateral Flexion, Lumbar Rotation", correct: false, why: "All cervical motions are completed before lumbar landmarks, and standard lumbar ROM omits axial rotation. [Notes Page 1]" }
+                ]
+            },
+            {
+                id: 33,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "Notes Page 1",
+                difficulty: "medium",
+                priority: true,
+                stem: "Within the cervical portion of the MyoVision ROM exam, what is the exact order of motion planes tested?",
+                options: [
+                    { text: "Flexion/Extension, Lateral Flexion, then Rotation", correct: true, why: "The cervical sequence progresses from Flexion/Extension (sagittal) to Lateral Flexion (coronal) to Rotation. [Notes Page 1]" },
+                    { text: "Rotation, Flexion/Extension, then Lateral Flexion", correct: false, why: "Rotation is the third and final cervical motion tested, not the first. [Notes Page 1]" },
+                    { text: "Lateral Flexion, Rotation, then Flexion/Extension", correct: false, why: "Flexion/Extension is performed first, followed by Lateral Flexion and Rotation. [Notes Page 1]" },
+                    { text: "Flexion/Extension, Rotation, then Lateral Flexion", correct: false, why: "Lateral flexion is performed immediately after flexion/extension, prior to rotation. [Notes Page 1]" }
+                ]
+            },
+            {
+                id: 34,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "Notes Page 1",
+                difficulty: "medium",
+                priority: true,
+                stem: "During the lumbar portion of the MyoVision ROM exam, which motion is performed first and which is performed second?",
+                options: [
+                    { text: "First: Lumbar Flexion/Extension; Second: Lumbar Lateral Flexion", correct: true, why: "Lumbar Flexion/Extension (sagittal, prongs into body) is performed first, followed by Lumbar Lateral Flexion (coronal, prongs down to floor). [Notes Page 1]" },
+                    { text: "First: Lumbar Rotation; Second: Lumbar Flexion/Extension", correct: false, why: "Standard MyoVision lumbar inclinometry does not test transverse axial rotation. [Notes Page 1]" },
+                    { text: "First: Lumbar Lateral Flexion; Second: Lumbar Extension", correct: false, why: "Lumbar Flexion/Extension precedes Lateral Flexion in the clinical sequence. [Notes Page 1]" },
+                    { text: "First: Lumbar Axial Traction; Second: Lumbar Lateral Flexion", correct: false, why: "Axial traction is not part of active ROM inclinometry. [Notes Page 1]" }
+                ]
+            },
+            {
+                id: 35,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "Notes Page 1",
+                difficulty: "hard",
+                priority: true,
+                stem: "Which pairing correctly matches each MyoVision exam stage to its exact anatomical landmarks and prong setup?",
+                options: [
+                    { text: "Cervical Flex/Ext: Head & T1 staggered; Lumbar Flex/Ext: T12 & S1 prongs into body; Lumbar Lat Flex: T12 flat, prongs down", correct: true, why: "Head/T1 staggered for cervical, T12/S1 prongs into body for lumbar flex/ext, and T12 flat with prongs facing down toward the floor for lumbar lateral flexion. [Notes Page 1]" },
+                    { text: "Cervical Flex/Ext: C2 & C7 flat; Lumbar Flex/Ext: L1 & L5 prongs down; Lumbar Lat Flex: T12 & S1 staggered", correct: false, why: "Incorrect landmarks and prong orientations for all three stages. [Notes Page 1]" },
+                    { text: "Cervical Flex/Ext: Head & T12; Lumbar Flex/Ext: T12 & S1 prongs down; Lumbar Lat Flex: T12 prongs into body", correct: false, why: "Lumbar prong orientations are swapped between flexion/extension and lateral flexion. [Notes Page 1]" },
+                    { text: "Cervical Flex/Ext: Occiput & S1; Lumbar Flex/Ext: T1 & T12 staggered; Lumbar Lat Flex: S1 flat, prongs up", correct: false, why: "Combines incorrect regional landmarks and upward prong placement. [Notes Page 1]" }
+                ]
+            },
+            {
+                id: 36,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "Notes Page 1 & FlexVision Training",
+                difficulty: "medium",
+                priority: true,
+                stem: "How does the MyoVision ROM protocol generate a total of 36 ROM measurements across a complete cervical and lumbar exam?",
+                options: [
+                    { text: "12 individual directional motions tested across 3 consecutive trials each", correct: true, why: "Per AMA repeatability guidelines, 6 cervical directions plus 6 lumbar directions (12 motions) × 3 trials = 36 total ROM readings. [Notes Page 1]" },
+                    { text: "18 cervical motions and 18 lumbar motions tested once each", correct: false, why: "There are 6 directional motions per region, each repeated across 3 consecutive trials. [Notes Page 1]" },
+                    { text: "6 total motions repeated 6 times each to average gravitational drift", correct: false, why: "Repeatability protocol uses 3 consecutive trials per motion, not 6. [Notes Page 1]" },
+                    { text: "9 cervical trials and 27 lumbar trials weighted by segment count", correct: false, why: "Both regions use equal 3-trial repeatability sets. [Notes Page 1]" }
+                ]
+            },
+            {
+                id: 37,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision User Manual",
+                difficulty: "hard",
+                priority: true,
+                stem: "In the MyoVision FlexVision software's default motion order, which type of movement does the software prompt the examiner to perform first?",
+                options: [
+                    { text: "Lateral flexions", correct: true, why: "The MyoVision User Manual explicitly notes that the software is configured by default to perform lateral flexions first (customizable in Setup > Settings > ROM). [MyoVision Manual]" },
+                    { text: "Cervical axial rotation", correct: false, why: "Rotation is not set as the initial default prompt in the MyoVision software. [MyoVision Manual]" },
+                    { text: "Lumbar extension", correct: false, why: "Extension is not prompted first by default in the software. [MyoVision Manual]" },
+                    { text: "Thoracic circumduction", correct: false, why: "Circumduction is not a standard FlexVision ROM test motion. [MyoVision Manual]" }
+                ]
+            },
+            {
+                id: 38,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "medium",
+                priority: true,
+                stem: "How do you visually and physically distinguish the MAIN FlexVision inclinometer from the AUX inclinometer?",
+                options: [
+                    { text: "MAIN has a yellow dot on the front with its SELECT switch UP; AUX has no yellow dot with its SELECT switch DOWN", correct: true, why: "The MAIN inclinometer has a yellow dot/label on the front and SELECT switch UP; the AUX unit has no dot and its SELECT switch DOWN. [MyoVision Manual]" },
+                    { text: "MAIN is red with a blue power cord; AUX is black with a green power cord", correct: false, why: "FlexVision units are wireless handheld devices distinguished by the yellow dot and SELECT switch position. [MyoVision Manual]" },
+                    { text: "MAIN has three prongs on the base; AUX has a single flat suction cup", correct: false, why: "Both inclinometers share the same dual-prong ergonomic housing. [MyoVision Manual]" },
+                    { text: "MAIN has a digital LCD screen; AUX has no buttons or indicator lights", correct: false, why: "Both units feature red Start buttons and Power/Connect LEDs. [MyoVision Manual]" }
+                ]
+            },
+            {
+                id: 39,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "hard",
+                priority: true,
+                stem: "When performing dual-inclinometer spinal ROM with FlexVision, where are the MAIN and AUX units placed relative to each other?",
+                options: [
+                    { text: "MAIN is placed at the superior landmark and AUX at the inferior landmark", correct: true, why: "The MAIN unit (yellow dot) tracks the superior landmark (Head or T12) while AUX subtracts base motion at the inferior landmark (T1 or S1). [MyoVision Manual]" },
+                    { text: "MAIN is always placed on S1 and AUX is always placed on the forehead", correct: false, why: "Inclinometers isolate one spinal region at a time with MAIN at the superior boundary. [MyoVision Manual]" },
+                    { text: "AUX is placed superiorly on the cranium and MAIN is placed inferiorly on T1", correct: false, why: "MAIN occupies the superior landmark so the software subtracts inferior AUX baseline tilt properly. [MyoVision Manual]" },
+                    { text: "Both MAIN and AUX are stacked directly on top of T12", correct: false, why: "Dual inclinometry requires spacing across the upper and lower boundaries of the tested region. [MyoVision Manual]" }
+                ]
+            },
+            {
+                id: 40,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "medium",
+                priority: true,
+                stem: "What three software actions are controlled by pressing the red Start button on a FlexVision inclinometer during an exam?",
+                options: [
+                    { text: "Start the exam, set markers, and advance to the next screen", correct: true, why: "Pressing a red Start button performs 3 tasks: starting an exam, setting neutral/endpoint markers, and advancing to the next screen/motion. [MyoVision Support]" },
+                    { text: "Power off the PC, print the SOAP note, and delete patient demographics", correct: false, why: "The red device buttons control exam acquisition flow, not administrative file deletion. [MyoVision Support]" },
+                    { text: "Switch between sEMG and HRV, toggle Bluetooth audio, and export X-rays", correct: false, why: "FlexVision buttons strictly control ROM/DynaROM exam progression and marker placement. [MyoVision Support]" },
+                    { text: "Reset calibration to 90°, lock the pendulum mechanically, and dim the screen", correct: false, why: "Calibration is performed via Setup > Calibrate > ROM on a flat surface, not mid-motion. [MyoVision Support]" }
+                ]
+            },
+            {
+                id: 41,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "medium",
+                priority: true,
+                stem: "What is the exact menu pathway and procedure to calibrate the FlexVision inclinometers?",
+                options: [
+                    { text: "Go to Setup > Calibrate > ROM, place one device at a time on a flat surface, and press a Start button", correct: true, why: "Navigate to Setup > Calibrate > ROM, calibrate only one device at a time on a flat surface, and press/release a start button. [MyoVision Support]" },
+                    { text: "Go to File > Print > Reset, hold both devices upside down together, and shake for 5 seconds", correct: false, why: "Devices must be calibrated one at a time on a stationary flat surface, never shaken. [MyoVision Support]" },
+                    { text: "Go to Help > About > Update, stack both devices on the patient's head, and press Spacebar", correct: false, why: "Calibration requires a flat, level surface rather than placement on a patient. [MyoVision Support]" },
+                    { text: "Go to View > 3D Posture > Zero, submerge the prongs in alcohol, and hold the power switch OFF", correct: false, why: "Incorrect menu path and hardware procedure. [MyoVision Support]" }
+                ]
+            },
+            {
+                id: 42,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "easy",
+                priority: false,
+                stem: "During FlexVision calibration, what on-screen status progression confirms a device has successfully zeroed?",
+                options: [
+                    { text: "Pending to Hold Steady to Calibrated", correct: true, why: "The FlexVision calibration window transitions through Pending -> Hold Steady -> Calibrated! for each inclinometer. [MyoVision Support]" },
+                    { text: "Searching to Connecting to Bound", correct: false, why: "Those statuses apply to wireless hub binding rather than inclinometer zero-calibration. [MyoVision Support]" },
+                    { text: "Warming Up to Scanning to Complete", correct: false, why: "Inclinometers do not require thermal warm-up cycles. [MyoVision Support]" },
+                    { text: "Offline to Error to Override", correct: false, why: "Indicates a connection fault rather than successful calibration. [MyoVision Support]" }
+                ]
+            },
+            {
+                id: 43,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "medium",
+                priority: false,
+                stem: "What is the maximum wireless operating distance between the FlexVision inclinometers and the 3G System Hub?",
+                options: [
+                    { text: "Within 15 feet of the 3G System Hub", correct: true, why: "FlexVision devices operate wirelessly within 15 feet of the 3G System Hub (with cell phones turned off within 15 feet during binding). [MyoVision Manual]" },
+                    { text: "Within 2 feet of the 3G System Hub", correct: false, why: "Wireless RF communication allows full exam room mobility up to 15 feet. [MyoVision Manual]" },
+                    { text: "Up to 150 feet through concrete walls", correct: false, why: "15 feet is the documented reliable line-of-sight operating range. [MyoVision Manual]" },
+                    { text: "0 feet because devices must remain hardwired via USB", correct: false, why: "FlexVision is wireless during testing; the Y-cable is only used for charging. [MyoVision Manual]" }
+                ]
+            },
+            {
+                id: 44,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "easy",
+                priority: false,
+                stem: "What do the amber and green Charge Indicator LEDs on a FlexVision inclinometer signify?",
+                options: [
+                    { text: "Amber indicates active charging; green indicates charging is complete", correct: true, why: "The Charge Indicator LED glows amber/orange while charging and turns green when fully charged (minimum 20-minute charge before binding). [MyoVision Manual]" },
+                    { text: "Amber indicates Bluetooth interference; green indicates the device is switched OFF", correct: false, why: "These LEDs indicate battery charging status when plugged into the ROM CHG Y-cable. [MyoVision Manual]" },
+                    { text: "Amber indicates cervical mode; green indicates lumbar mode", correct: false, why: "Region selection is controlled by the software, not the charging LED color. [MyoVision Manual]" },
+                    { text: "Amber indicates failed calibration; green indicates ±5° repeatability", correct: false, why: "Repeatability variance is displayed on the computer monitor, not via the charge LED. [MyoVision Manual]" }
+                ]
+            },
+            {
+                id: 45,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "medium",
+                priority: true,
+                stem: "Beyond measuring endpoint angles to 0.1° accuracy, what additional kinematic feature does FlexVision graph over time?",
+                options: [
+                    { text: "Quality of motion, revealing ratcheting or jerky guarded movement", correct: true, why: "FlexVision tracks both endpoint ROM (to 0.1°) and quality of motion over time, revealing patient 'ratcheting' on the time-motion graph. [MyoVision Manual]" },
+                    { text: "Intradiscal hydrostatic pressure in megapascals", correct: false, why: "External inclinometers cannot directly measure intradiscal pressure. [MyoVision Manual]" },
+                    { text: "Peripheral nerve conduction velocity in meters per second", correct: false, why: "Nerve conduction velocity requires electrodiagnostic stimulation, not inclinometry. [MyoVision Manual]" },
+                    { text: "Subcutaneous adipose tissue thickness", correct: false, why: "Inclinometers measure angular displacement relative to gravity. [MyoVision Manual]" }
+                ]
+            },
+            {
+                id: 46,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "easy",
+                priority: false,
+                stem: "Where in the MyoVision software can you switch between cervical-only, lumbar-only, or combined ROM Motion Sets?",
+                options: [
+                    { text: "Setup > Settings > ROM > Motion Sets", correct: true, why: "Navigate to Setup > Settings > ROM and click the Motion Sets button to select which motion sets are tested. [MyoVision Support]" },
+                    { text: "File > Export > CSV > Demographics", correct: false, why: "File export menus handle database output, not exam motion protocols. [MyoVision Support]" },
+                    { text: "Help > Check for Updates > Registration Key", correct: false, why: "The Help menu manages software licensing and updates. [MyoVision Support]" },
+                    { text: "Reports > Customize > Font Size", correct: false, why: "Report settings format printed summaries rather than active exam protocols. [MyoVision Support]" }
+                ]
+            },
+            {
+                id: 47,
+                subjectIndex: 0,
+                week: "Wk 1–4",
+                slideRef: "MyoVision FlexVision Training",
+                difficulty: "hard",
+                priority: false,
+                stem: "During routine clinic operation, how should the physical Power Switch on the FlexVision inclinometers be left when exams are finished?",
+                options: [
+                    { text: "Left in the ON position because the devices auto-shutoff unless transported", correct: true, why: "The FlexVision power switch should be left ON at all times (with auto-shutoff power management) and turned OFF only when transporting devices. [MyoVision Manual]" },
+                    { text: "Switched OFF immediately after every repetition to prevent overheating", correct: false, why: "Toggling the hardware switch off between repetitions is unnecessary and disrupts wireless binding. [MyoVision Manual]" },
+                    { text: "Set to the middle neutral detent so the pendulum drains static charge", correct: false, why: "The switch is a two-position ON/OFF slide switch with automatic power-down management. [MyoVision Manual]" },
+                    { text: "Turned OFF before plugging into the charger so the battery can charge", correct: false, why: "Leaving the hub and device switches ON allows proper recharging and readiness. [MyoVision Manual]" }
                 ]
             },
 
             /* =========================================================================
-               SUBJECT 1: KINETISENSE POSTURE ANALYSIS
+               SUBJECT 1: KINETISENSE POSTURE ANALYSIS (Wk 1–4)
                ========================================================================= */
             {
                 id: 13,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "easy",
                 priority: true,
                 stem: "What hardware platform and passcode are required to access the Kinetisense posture application?",
                 options: [
-                    { text: "iPad with passcode 333333", correct: true, why: "Notes state: 'iPad - posture analysis; code 333333'. [Page 2]" },
-                    { text: "Android tablet with passcode 123456", correct: false, why: "Hardware is an iPad and code is 333333. [Page 2]" },
-                    { text: "Desktop terminal with passcode 1234", correct: false, why: "1234 is the instructor code for Insight HRV, not Kinetisense. [Page 2, 3]" },
-                    { text: "Surface Pro with passcode 000000", correct: false, why: "Incorrect hardware and login credentials. [Page 2]" }
+                    { text: "iPad with passcode 333333", correct: true, why: "Kinetisense posture analysis runs on an iPad unlocked with passcode 333333. [Notes Page 2]" },
+                    { text: "Android tablet with passcode 123456", correct: false, why: "The platform is an iPad and the passcode is 333333. [Notes Page 2]" },
+                    { text: "Desktop terminal with passcode 1234", correct: false, why: "1234 is the instructor code for Insight HRV, not Kinetisense. [Notes Page 2, 3]" },
+                    { text: "Surface Pro with passcode 000000", correct: false, why: "Incorrect hardware platform and login credentials. [Notes Page 2]" }
                 ]
             },
             {
                 id: 14,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "easy",
                 priority: true,
-                stem: "Which two standard radiographic/postural views are captured during Kinetisense analysis?",
+                stem: "Which two standard postural views are captured during Kinetisense analysis?",
                 options: [
-                    { text: "Anteroposterior (AP) and lateral", correct: true, why: "Notes state: 'AP and lateral'. [Page 2]" },
-                    { text: "Posteroanterior (PA) and oblique", correct: false, why: "AP and lateral views are standard protocol. [Page 2]" },
-                    { text: "Bilateral obliques only", correct: false, why: "Oblique views are not part of basic 2-view Kinetisense screen. [Page 2]" },
-                    { text: "Axial vertex and lateral", correct: false, why: "Axial views are not used in Kinetisense posture capture. [Page 2]" }
+                    { text: "Anteroposterior and lateral", correct: true, why: "Kinetisense captures Anteroposterior (AP) and lateral postural views. [Notes Page 2]" },
+                    { text: "Posteroanterior and oblique", correct: false, why: "AP and lateral views are the standard two-view capture protocol. [Notes Page 2]" },
+                    { text: "Bilateral obliques only", correct: false, why: "Oblique views are not part of the standard Kinetisense screen. [Notes Page 2]" },
+                    { text: "Axial vertex and lateral", correct: false, why: "Axial views are not used in Kinetisense posture capture. [Notes Page 2]" }
                 ]
             },
             {
                 id: 15,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "medium",
                 priority: true,
-                stem: "Which clinical displacement anomaly is primary evaluated on the Kinetisense lateral posture capture?",
+                stem: "Which clinical displacement anomaly is evaluated on the Kinetisense lateral posture capture?",
                 options: [
-                    { text: "Anterior head carriage", correct: true, why: "Notes list 'anterior head carriage' and 'hyper/hypo kyphosis/lordosis'. [Page 2]" },
-                    { text: "Lateral pelvic tilt", correct: false, why: "Lateral pelvic unleveling is assessed on the AP view. [Page 2]" },
-                    { text: "Scapular winging asymmetry", correct: false, why: "Coronal plane finding assessed on AP/PA views. [Page 2]" },
-                    { text: "Rotational thoracic scoliosis", correct: false, why: "Assessed in the coronal/transverse plane, not purely sagittal. [Page 2]" }
+                    { text: "Anterior head carriage", correct: true, why: "Lateral Kinetisense analysis evaluates anterior head carriage along with hyper/hypo kyphosis and lordosis. [Notes Page 2]" },
+                    { text: "Lateral pelvic tilt", correct: false, why: "Lateral pelvic unleveling is assessed in the coronal plane on the AP view. [Notes Page 2]" },
+                    { text: "Scapular winging asymmetry", correct: false, why: "Scapular asymmetry is a coronal/posterior finding rather than sagittal lateral displacement. [Notes Page 2]" },
+                    { text: "Rotational thoracic scoliosis", correct: false, why: "Assessed in the coronal/transverse plane rather than purely sagittal lateral view. [Notes Page 2]" }
                 ]
             },
             {
                 id: 16,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "medium",
                 priority: false,
                 stem: "In addition to anterior head carriage, sagittal Kinetisense posture analysis screens for _______.",
                 options: [
-                    { text: "Hyper/hypo kyphosis and lordosis", correct: true, why: "Notes state: 'hyper/hypo kyphosis/Lordosis'. [Page 2]" },
-                    { text: "Scoliotic cobb angles", correct: false, why: "Requires diagnostic x-ray measurement, not photographic software screening. [Page 2]" },
-                    { text: "Rib cage structural gibbus", correct: false, why: "Detected via Adams forward bend test. [Page 2]" },
-                    { text: "Pronation and supination foot angles", correct: false, why: "Not listed in the primary core spinal metrics. [Page 2]" }
+                    { text: "Hyper/hypo kyphosis and lordosis", correct: true, why: "Sagittal posture screening evaluates hyper/hypo kyphosis and lordosis alongside anterior head carriage. [Notes Page 2]" },
+                    { text: "Scoliotic Cobb angles", correct: false, why: "Cobb angles require diagnostic radiographic measurement rather than surface posture screening. [Notes Page 2]" },
+                    { text: "Rib cage structural gibbus", correct: false, why: "Structural rib hump is evaluated via Adam's forward bend test. [Notes Page 2]" },
+                    { text: "Pronation and supination foot angles", correct: false, why: "Foot pronation/supination angles are not primary spinal sagittal metrics in Kinetisense. [Notes Page 2]" }
                 ]
             },
             {
                 id: 17,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "easy",
                 priority: false,
                 stem: "What patient demographic field must be entered prior to initiating Kinetisense posture capture?",
                 options: [
-                    { text: "Date of birth (DOB)", correct: true, why: "Notes state: 'enter DOB'. [Page 2]" },
-                    { text: "Social security number", correct: false, why: "Never entered into clinical functional screens. [Page 2]" },
-                    { text: "Driver's license number", correct: false, why: "Irrelevant for clinical posture normative data. [Page 2]" },
-                    { text: "Insurance policy group code", correct: false, why: "Administrative billing info not entered into the exam engine. [Page 2]" }
+                    { text: "Date of birth", correct: true, why: "Date of birth (DOB) must be entered before initiating Kinetisense posture capture. [Notes Page 2]" },
+                    { text: "Social security number", correct: false, why: "Social security numbers are never entered into clinical posture screens. [Notes Page 2]" },
+                    { text: "Driver's license number", correct: false, why: "Driver's license numbers are irrelevant for clinical posture normative data. [Notes Page 2]" },
+                    { text: "Insurance policy group code", correct: false, why: "Administrative billing codes are not entered into the Kinetisense capture engine. [Notes Page 2]" }
                 ]
             },
             {
                 id: 18,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "medium",
                 priority: true,
-                stem: "What visual on-screen alignment queue confirms the patient is properly positioned for Kinetisense calibration?",
+                stem: "What visual on-screen alignment cue confirms the patient is properly positioned for Kinetisense calibration?",
                 options: [
-                    { text: "Fitting the patient's body inside the green squares", correct: true, why: "Notes state: 'fit body inside green squares'. [Page 2]" },
-                    { text: "Aligning the crown of the head with a red crosshair", correct: false, why: "The system utilizes green bounding squares. [Page 2]" },
-                    { text: "Illumination of blue vertical laser guides", correct: false, why: "Kinetisense relies on tablet camera computer vision, not lasers. [Page 2]" },
-                    { text: "Auditory chime confirming proximity", correct: false, why: "The visual indicator is green squares. [Page 2]" }
+                    { text: "Fitting the patient's body inside the green squares", correct: true, why: "The operator aligns the patient so their body fits inside the on-screen green squares. [Notes Page 2]" },
+                    { text: "Aligning the crown of the head with a red crosshair", correct: false, why: "The interface uses green bounding squares rather than a red crosshair. [Notes Page 2]" },
+                    { text: "Illumination of blue vertical laser guides", correct: false, why: "Kinetisense uses iPad camera computer vision rather than physical laser beams. [Notes Page 2]" },
+                    { text: "Auditory chime confirming proximity", correct: false, why: "Alignment is confirmed visually by fitting the body inside the green squares. [Notes Page 2]" }
                 ]
             },
             {
                 id: 19,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "hard",
                 priority: true,
                 stem: "What is the exact 4-step execution sequence required for the Kinetisense AP view?",
                 options: [
-                    { text: "Calibrate -> Start -> Capture -> Stop", correct: true, why: "Notes state explicitly: 'AP calibrate, start, capture, stop'. [Page 2]" },
-                    { text: "Start -> Capture -> Calibrate -> Stop", correct: false, why: "Calibration must occur before starting data capture. [Page 2]" },
-                    { text: "Start -> Calibrate -> Stop -> Save", correct: false, why: "Violates the documented 4-step protocol sequence. [Page 2]" },
-                    { text: "Calibrate -> Capture -> Re-calibrate -> Finalize", correct: false, why: "Sequence does not match the clinical operational procedure. [Page 2]" }
+                    { text: "Calibrate, Start, Capture, Stop", correct: true, why: "The Kinetisense AP capture follows the exact 4-step sequence: Calibrate -> Start -> Capture -> Stop. [Notes Page 2]" },
+                    { text: "Start, Capture, Calibrate, Stop", correct: false, why: "Calibration must occur before starting data capture. [Notes Page 2]" },
+                    { text: "Start, Calibrate, Stop, Save", correct: false, why: "Violates the documented 4-step AP protocol sequence. [Notes Page 2]" },
+                    { text: "Calibrate, Capture, Re-calibrate, Finalize", correct: false, why: "Sequence does not match the clinical operational procedure. [Notes Page 2]" }
                 ]
             },
             {
                 id: 20,
                 subjectIndex: 1,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 2",
                 difficulty: "medium",
                 priority: true,
                 stem: "What is the exact operational sequence required for the Kinetisense lateral posture view?",
                 options: [
-                    { text: "Start -> Capture -> Stop", correct: true, why: "Notes state: 'Lateral - start, capture, stop' (calibration is only performed on the AP view). [Page 2]" },
-                    { text: "Calibrate -> Start -> Capture -> Stop", correct: false, why: "Calibration is performed during the initial AP setup, not repeated on lateral. [Page 2]" },
-                    { text: "Capture -> Calibrate -> Stop", correct: false, why: "Cannot capture before initiating the acquisition run. [Page 2]" },
-                    { text: "Start -> Calibrate -> Capture", correct: false, why: "Lateral view does not include a separate calibrate step. [Page 2]" }
+                    { text: "Start, Capture, Stop", correct: true, why: "The lateral view uses Start -> Capture -> Stop because calibration was already completed during the AP setup. [Notes Page 2]" },
+                    { text: "Calibrate, Start, Capture, Stop", correct: false, why: "Calibration is performed during the initial AP view, not repeated on the lateral view. [Notes Page 2]" },
+                    { text: "Capture, Calibrate, Stop", correct: false, why: "Capture cannot be initiated before pressing Start. [Notes Page 2]" },
+                    { text: "Start, Calibrate, Capture", correct: false, why: "The lateral view omits a separate calibrate step and concludes with Stop. [Notes Page 2]" }
                 ]
             },
 
             /* =========================================================================
-               SUBJECT 2: INSIGHT SUBLUXATION STATION (THERMAL, sEMG, HRV)
+               SUBJECT 2: INSIGHT SUBLUXATION STATION (Wk 1–4)
                ========================================================================= */
             {
                 id: 21,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "easy",
                 priority: true,
                 stem: "What is the user login passcode for the Insight Subluxation Station?",
                 options: [
-                    { text: "333333", correct: true, why: "Notes state: 'passcode: 333333'. [Page 3]" },
-                    { text: "1234", correct: false, why: "1234 is designated exclusively as the instructor code for HRV. [Page 3]" },
-                    { text: "000000", correct: false, why: "Incorrect default code. [Page 3]" },
-                    { text: "999999", correct: false, why: "Passcode is documented as 333333. [Page 3]" }
+                    { text: "333333", correct: true, why: "The user login passcode for the Insight Subluxation Station is 333333. [Notes Page 3]" },
+                    { text: "1234", correct: false, why: "1234 is designated exclusively as the instructor security code for HRV. [Notes Page 3]" },
+                    { text: "000000", correct: false, why: "000000 is not the documented login passcode. [Notes Page 3]" },
+                    { text: "999999", correct: false, why: "The station login passcode is 333333. [Notes Page 3]" }
                 ]
             },
             {
                 id: 22,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "easy",
                 priority: false,
                 stem: "The functional modalities of the Insight Subluxation Station are identified in the interface via _______.",
                 options: [
-                    { text: "Color-coded stations", correct: true, why: "Notes state: 'color-coded stations'. [Page 3]" },
-                    { text: "Alphabetical dropdown lists", correct: false, why: "Stations are color-coded for quick clinical navigation. [Page 3]" },
-                    { text: "Numeric IP addresses", correct: false, why: "Hardware displays graphical color-coded buttons. [Page 3]" },
-                    { text: "Biometric voice recognition", correct: false, why: "Modalities are selected manually via color-coded tiles. [Page 3]" }
+                    { text: "Color-coded stations", correct: true, why: "Insight Subluxation Station modalities are organized into color-coded stations. [Notes Page 3]" },
+                    { text: "Alphabetical dropdown lists", correct: false, why: "Stations are color-coded for quick clinical navigation rather than alphabetical lists. [Notes Page 3]" },
+                    { text: "Numeric IP addresses", correct: false, why: "The interface displays graphical color-coded station tiles. [Notes Page 3]" },
+                    { text: "Biometric voice recognition", correct: false, why: "Modalities are selected manually via color-coded tiles. [Notes Page 3]" }
                 ]
             },
             {
                 id: 23,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "medium",
                 priority: true,
                 stem: "What physiological parameter is directly measured by the Insight rolling thermography wheel?",
                 options: [
-                    { text: "Temperature of paraspinal muscles/tissues", correct: true, why: "Notes state: 'Thermography wheel... temperature of paraspinal muscles'. [Page 3]" },
-                    { text: "Active neuroelectrical firing frequency", correct: false, why: "Neuroelectrical activity is measured by surface EMG. [Page 3]" },
-                    { text: "Microvascular pulse wave velocity", correct: false, why: "Pulse dynamics are captured via HRV finger plethysmography. [Page 3]" },
-                    { text: "Sudomotor sweat gland galvanic impedance", correct: false, why: "Rolling thermography tracks infrared temperature differentials. [Page 3]" }
+                    { text: "Temperature of paraspinal muscles and tissues", correct: true, why: "The rolling thermography wheel measures temperature differentials along the paraspinal muscles/tissues. [Notes Page 3]" },
+                    { text: "Active neuroelectrical firing frequency", correct: false, why: "Neuroelectrical activity of paraspinal muscles is measured by surface EMG (sEMG). [Notes Page 3]" },
+                    { text: "Microvascular pulse wave velocity", correct: false, why: "Pulse dynamics are captured via the HRV finger sensor rather than rolling thermography. [Notes Page 3]" },
+                    { text: "Sudomotor sweat gland galvanic impedance", correct: false, why: "Rolling thermography tracks infrared thermal differentials rather than sweat gland impedance. [Notes Page 3]" }
                 ]
             },
             {
                 id: 24,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "medium",
                 priority: true,
                 stem: "What is the maximum allowable distance between the thermography sensor wheel and the skin surface during a scan?",
                 options: [
-                    { text: "1 cm max from skin", correct: true, why: "Notes state: '1cm max from skin'. [Page 3]" },
-                    { text: "3 cm max from skin", correct: false, why: "3 cm is too far away to read infrared differentials accurately. [Page 3]" },
-                    { text: "5 cm max from skin", correct: false, why: "Exceeds thermal pickup threshold. [Page 3]" },
-                    { text: "Direct firm pressure of at least 5 lbs", correct: false, why: "Wheel glides gently; excessive pressure produces artifact. [Page 3]" }
+                    { text: "1 cm maximum from skin", correct: true, why: "The thermography sensor must remain within 1 cm maximum from the skin surface during a rolling scan. [Notes Page 3]" },
+                    { text: "3 cm maximum from skin", correct: false, why: "3 cm exceeds the 1 cm infrared pickup threshold. [Notes Page 3]" },
+                    { text: "5 cm maximum from skin", correct: false, why: "5 cm is far beyond the 1 cm maximum distance limit. [Notes Page 3]" },
+                    { text: "Direct firm pressure of at least 5 lbs", correct: false, why: "The rolling wheel glides lightly within 1 cm; heavy pressure creates mechanical artifact. [Notes Page 3]" }
                 ]
             },
             {
                 id: 25,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "medium",
                 priority: true,
-                stem: "Insight surface electromyography (sEMG) evaluates which physiological variable?",
+                stem: "Insight surface electromyography evaluates which physiological variable?",
                 options: [
-                    { text: "Neuroelectrical activity of paraspinal muscles", correct: true, why: "Notes state: 'EMG - neuroelectrical activity of muscles'. [Page 3]" },
-                    { text: "Mechanical tensile contraction strength", correct: false, why: "Notes state EMG measures neuroelectrical activity, NOT physical mechanical force. [Page 3]" },
-                    { text: "Passive ligamentous collagen elasticity", correct: false, why: "EMG does not evaluate passive connective tissue elasticity. [Page 3]" },
-                    { text: "Paraspinal lactic acid accumulation", correct: false, why: "EMG cannot detect chemical metabolic substrates. [Page 3]" }
+                    { text: "Neuroelectrical activity of paraspinal muscles", correct: true, why: "Surface EMG (sEMG) measures the neuroelectrical activity of paraspinal muscles, not physical mechanical strength. [Notes Page 3]" },
+                    { text: "Mechanical tensile contraction strength", correct: false, why: "sEMG measures neuroelectrical motor unit activity, NOT mechanical muscle force. [Notes Page 3]" },
+                    { text: "Passive ligamentous collagen elasticity", correct: false, why: "sEMG does not evaluate passive connective tissue elasticity. [Notes Page 3]" },
+                    { text: "Paraspinal lactic acid accumulation", correct: false, why: "sEMG cannot detect chemical metabolic substrates. [Notes Page 3]" }
                 ]
             },
             {
                 id: 26,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "hard",
                 priority: true,
                 stem: "What visual confirmation must the operator verify before interpreting Insight sEMG sensor data?",
                 options: [
-                    { text: "Wait for 2 green bars; black lines represent readings", correct: true, why: "Notes state: 'Wait for 2 green bars; black lines = reading'. [Page 3]" },
-                    { text: "Wait for solid yellow flashing icons; white bars represent readings", correct: false, why: "The interface requires two green bars before acquisition. [Page 3]" },
-                    { text: "Wait for red baseline stabilization curves", correct: false, why: "Green bars confirm sensor contact and skin impedance readiness. [Page 3]" },
-                    { text: "Wait for blue tone auditory chime", correct: false, why: "Visual indicator is 2 green bars with black recording lines. [Page 3]" }
+                    { text: "Wait for 2 green bars while black lines represent readings", correct: true, why: "The operator must wait for 2 green bars to confirm proper contact before reading the black measurement lines. [Notes Page 3]" },
+                    { text: "Wait for solid yellow flashing icons while white bars represent readings", correct: false, why: "The interface requires two green bars and displays readings as black lines. [Notes Page 3]" },
+                    { text: "Wait for red baseline stabilization curves", correct: false, why: "Green bars confirm sensor contact and skin impedance readiness. [Notes Page 3]" },
+                    { text: "Wait for a blue tone auditory chime", correct: false, why: "The confirmation indicator is visual: 2 green bars with black recording lines. [Notes Page 3]" }
                 ]
             },
             {
                 id: 27,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "easy",
                 priority: false,
                 stem: "What does the clinical abbreviation HRV represent on the Insight station?",
                 options: [
-                    { text: "Heart Rate Variability", correct: true, why: "Notes state: 'HRV - heart rate variability'. [Page 3]" },
-                    { text: "High Resonant Velocity", correct: false, why: "Incorrect medical terminology. [Page 3]" },
-                    { text: "Hepatorenal Volume", correct: false, why: "Incorrect anatomical system. [Page 3]" },
-                    { text: "Hemodynamic Resistance Vector", correct: false, why: "HRV stands for Heart Rate Variability. [Page 3]" }
+                    { text: "Heart Rate Variability", correct: true, why: "HRV stands for Heart Rate Variability, assessing autonomic balance and adaptability. [Notes Page 3]" },
+                    { text: "High Resonant Velocity", correct: false, why: "Incorrect medical terminology. [Notes Page 3]" },
+                    { text: "Hepatorenal Volume", correct: false, why: "Incorrect anatomical system. [Notes Page 3]" },
+                    { text: "Hemodynamic Resistance Vector", correct: false, why: "HRV stands for Heart Rate Variability. [Notes Page 3]" }
                 ]
             },
             {
                 id: 28,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "hard",
                 priority: true,
                 stem: "Which three physiological parameters are simultaneously acquired by the Insight HRV sensor?",
                 options: [
-                    { text: "Heart rate, body temperature, and electrical impulses", correct: true, why: "Notes state HRV measures: 'heart rate, body temp, electrical impulses between digits 2:4'. [Page 3]" },
-                    { text: "Respiratory rate, pulse pressure, and galvanic skin resistance", correct: false, why: "Core trio is heart rate, body temp, and digit electrical impulses. [Page 3]" },
-                    { text: "Blood pressure, arterial stiffness, and muscle voltage", correct: false, why: "Blood pressure is not recorded by the finger sensor. [Page 3]" },
-                    { text: "SpO2 saturation, core temperature, and EEG alpha waves", correct: false, why: "EEG and SpO2 are not tracked by this station. [Page 3]" }
+                    { text: "Heart rate, body temperature, and electrical impulses", correct: true, why: "The Insight HRV unit measures heart rate, body temperature, and electrical impulses between digits 2, 3, and 4. [Notes Page 3]" },
+                    { text: "Respiratory rate, pulse pressure, and galvanic skin resistance", correct: false, why: "The core trio acquired is heart rate, body temperature, and inter-digit electrical impulses. [Notes Page 3]" },
+                    { text: "Blood pressure, arterial stiffness, and muscle voltage", correct: false, why: "Blood pressure is not recorded by the HRV finger harness. [Notes Page 3]" },
+                    { text: "Oxygen saturation, core temperature, and alpha brain waves", correct: false, why: "EEG alpha waves and SpO2 are not tracked by this station. [Notes Page 3]" }
                 ]
             },
             {
                 id: 29,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "hard",
                 priority: true,
                 stem: "Which specific digits are placed into the Insight HRV finger sensor harness?",
                 options: [
-                    { text: "Digits 2, 3, and 4", correct: true, why: "Notes emphasize: 'electrical impulses between digits 2:4' and 'uses digits 2, 3, AND 4'. [Page 3]" },
-                    { text: "Digits 1, 2, and 3", correct: false, why: "Thumb (digit 1) is never inserted into the sensor. [Page 3]" },
-                    { text: "Digits 3, 4, and 5", correct: false, why: "Digit 5 (pinky) is not used. [Page 3]" },
-                    { text: "Digits 1 and 5 only", correct: false, why: "Sensor specifically harnesses digits 2, 3, and 4 (index, middle, ring). [Page 3]" }
+                    { text: "Digits 2, 3, and 4", correct: true, why: "The Insight HRV harness uses digits 2, 3, and 4 (index, middle, and ring fingers) to measure electrical impulses across digits 2:4. [Notes Page 3]" },
+                    { text: "Digits 1, 2, and 3", correct: false, why: "The thumb (digit 1) is never inserted into the HRV sensor. [Notes Page 3]" },
+                    { text: "Digits 3, 4, and 5", correct: false, why: "Digit 5 (pinky) is excluded from the HRV sensor harness. [Notes Page 3]" },
+                    { text: "Digits 1 and 5 only", correct: false, why: "The harness specifically seats digits 2, 3, and 4. [Notes Page 3]" }
                 ]
             },
             {
                 id: 30,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "easy",
                 priority: true,
                 stem: "What is the specialized instructor security code for the Insight HRV module?",
                 options: [
-                    { text: "1234", correct: true, why: "Notes state: 'instructor code: 1234'. [Page 3]" },
-                    { text: "333333", correct: false, why: "333333 is the main general user passcode. [Page 3]" },
-                    { text: "0000", correct: false, why: "Incorrect security pin. [Page 3]" },
-                    { text: "4321", correct: false, why: "Documented instructor code is 1234. [Page 3]" }
+                    { text: "1234", correct: true, why: "1234 is the specialized instructor security code required for the Insight HRV module. [Notes Page 3]" },
+                    { text: "333333", correct: false, why: "333333 is the main general user login passcode, not the HRV instructor code. [Notes Page 3]" },
+                    { text: "0000", correct: false, why: "0000 is an incorrect security pin. [Notes Page 3]" },
+                    { text: "4321", correct: false, why: "The documented instructor code is 1234. [Notes Page 3]" }
                 ]
             },
             {
                 id: 31,
                 subjectIndex: 2,
-                week: "CIL II",
+                week: "Wk 1–4",
                 slideRef: "Notes Page 3",
                 difficulty: "easy",
                 priority: false,
                 stem: "What is the highest possible composite score obtainable on the Insight HRV assessment?",
                 options: [
-                    { text: "100", correct: true, why: "Notes state: 'highest score: 100'. [Page 3]" },
-                    { text: "10", correct: false, why: "Scale is calibrated out of 100. [Page 3]" },
-                    { text: "80", correct: false, why: "100 represents the theoretical optimal score. [Page 3]" },
-                    { text: "120", correct: false, why: "The maximum score cap is 100. [Page 3]" }
+                    { text: "100", correct: true, why: "100 is the highest possible composite score obtainable on the Insight HRV assessment. [Notes Page 3]" },
+                    { text: "10", correct: false, why: "The Insight HRV scale is calibrated out of 100, not 10. [Notes Page 3]" },
+                    { text: "80", correct: false, why: "100 represents the theoretical optimal ceiling score. [Notes Page 3]" },
+                    { text: "120", correct: false, why: "The maximum score cap is 100. [Notes Page 3]" }
+                ]
+            },
+
+            /* =========================================================================
+               SUBJECT 3: REPORT OF FINDINGS (ROF) FLOW & MEDICAL-LEGAL ETHICS (Wk 6)
+               ========================================================================= */
+            {
+                id: 48,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "easy",
+                priority: true,
+                stem: "In the standard clinical workflow acronym HXPR, what does the final letter R represent?",
+                options: [
+                    { text: "Report of Findings", correct: true, why: "HXPR stands for History, Exam, X-rays (if needed), Patient's diagnosis/care plan summary, and Report of Findings (ROF) prior to starting treatment. [Lecture Transcript]" },
+                    { text: "Radiographic Re-evaluation", correct: false, why: "X-rays are represented by the X step, and re-evaluation occurs weeks into the care plan. [Lecture Transcript]" },
+                    { text: "Rehabilitative Exercise", correct: false, why: "Exercises are discussed inside the care plan, whereas R stands for Report of Findings. [Lecture Transcript]" },
+                    { text: "Referral Authorization", correct: false, why: "R denotes the Report of Findings delivered before initiating treatment. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 49,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "medium",
+                priority: true,
+                stem: "What is the correct sequential order of the HXPR clinical workflow for a new chiropractic patient?",
+                options: [
+                    { text: "History, Exam, X-rays, Patient Diagnosis and Care Plan, Report of Findings, then Treatment", correct: true, why: "Every new patient follows HXPR: History -> Exam -> X-rays -> Patient diagnosis & care plan -> Report of Findings -> Treatment. [Lecture Transcript]" },
+                    { text: "Treatment, Report of Findings, History, Exam, X-rays, then Patient Diagnosis", correct: false, why: "You must never treat a patient before completing history, exam, diagnosis, and the Report of Findings with informed consent. [Lecture Transcript]" },
+                    { text: "X-rays, History, Report of Findings, Exam, Treatment, then Informed Consent", correct: false, why: "History precedes X-rays, and informed consent must be obtained at the end of the ROF before treatment begins. [Lecture Transcript]" },
+                    { text: "History, Report of Findings, Treatment, Exam, X-rays, then Care Plan", correct: false, why: "Exam and X-rays must be completed to formulate the diagnosis and care plan prior to delivering the ROF. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 50,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "easy",
+                priority: true,
+                stem: "Which legal tort is committed when a clinician verbally threatens or gestures to touch a patient without permission, without making physical contact?",
+                options: [
+                    { text: "Assault", correct: true, why: "Assault occurs when someone verbally threatens or gestures to touch another person without their permission, creating apprehension of contact. [Lecture Transcript]" },
+                    { text: "Battery", correct: false, why: "Battery requires actual intentional physical touching without permission, whereas assault occurs before contact. [Lecture Transcript]" },
+                    { text: "Defamation", correct: false, why: "Defamation involves false statements damaging reputation rather than threatened physical contact. [Lecture Transcript]" },
+                    { text: "Abandonment", correct: false, why: "Abandonment involves unilaterally terminating care without reasonable notice. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 51,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "easy",
+                priority: true,
+                stem: "Which legal tort occurs when a clinician intentionally touches or adjusts a patient without first obtaining their permission?",
+                options: [
+                    { text: "Battery", correct: true, why: "Battery is the intentional physical touching of someone without their consent/permission, which is why informed consent is mandatory before treatment. [Lecture Transcript]" },
+                    { text: "Assault", correct: false, why: "Assault is the threat or gesture to touch without permission prior to actual physical contact. [Lecture Transcript]" },
+                    { text: "Negligent charting", correct: false, why: "Unconsented physical contact constitutes battery rather than a documentation error. [Lecture Transcript]" },
+                    { text: "Vicarious liability", correct: false, why: "Vicarious liability assigns responsibility to a supervisor/employer rather than defining unconsented touching. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 52,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "medium",
+                priority: true,
+                stem: "What legal element distinguishes an accidental bump in a hallway from actionable battery?",
+                options: [
+                    { text: "Intent to touch the person without permission", correct: true, why: "Battery requires intent to touch someone without permission (though not necessarily malicious intent to injure); an accidental bump lacks intent. [Lecture Transcript]" },
+                    { text: "Presence of a signed financial contract", correct: false, why: "A financial contract does not govern accidental versus intentional physical contact. [Lecture Transcript]" },
+                    { text: "Use of a diagnostic instrument during contact", correct: false, why: "Whether hands or instruments are used, intent to make unconsented contact is the key legal element. [Lecture Transcript]" },
+                    { text: "Duration of contact exceeding ten seconds", correct: false, why: "Even brief intentional unconsented contact (such as poking) constitutes battery regardless of duration. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 53,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "medium",
+                priority: false,
+                stem: "Why does Title IX NOT govern unconsented physical contact between a clinician and a clinic outpatient?",
+                options: [
+                    { text: "Title IX applies strictly to students within an educational setting, not clinic patients", correct: true, why: "As clarified in lecture, Title IX protections apply specifically to students in educational programs, whereas unconsented patient contact falls under assault/battery and malpractice. [Lecture Transcript]" },
+                    { text: "Title IX only governs surgical procedures performed under general anesthesia", correct: false, why: "Title IX is an educational civil rights statute, not a surgical consent regulation. [Lecture Transcript]" },
+                    { text: "Title IX expires once a patient signs an intake form", correct: false, why: "Title IX never applies to general clinic patients regardless of intake forms. [Lecture Transcript]" },
+                    { text: "Title IX applies only to billing disputes over $500", correct: false, why: "Title IX is unrelated to healthcare billing thresholds. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 54,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 & Week 9 Transcripts",
+                difficulty: "hard",
+                priority: true,
+                stem: "What distinguishes true informed consent from basic permission to touch a patient?",
+                options: [
+                    { text: "Disclosing both treatment risks and benefits, outlining alternatives, and obtaining a dated signature", correct: true, why: "Informed consent requires explaining specific risks (e.g., sprain/strain, dislocation, rib fracture, <1 in 1,000,000 stroke risk) AND benefits, precautions taken, and alternatives before signing. [Lecture Transcript]" },
+                    { text: "Asking the patient verbally if they feel comfortable lying face down on the table", correct: false, why: "Simple verbal assent to position on a table is basic permission, not full informed consent. [Lecture Transcript]" },
+                    { text: "Having the patient pay for six weeks of care in advance at the front desk", correct: false, why: "Financial payment does not substitute for disclosing clinical risks, benefits, and alternatives. [Lecture Transcript]" },
+                    { text: "Explaining only the positive outcomes so the patient does not become anxious", correct: false, why: "Omitting material risks invalidates informed consent; both risks and benefits must be disclosed. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 55,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 & Week 9 Transcripts",
+                difficulty: "medium",
+                priority: true,
+                stem: "When presenting informed consent during an ROF, how should a clinician frame the risks versus benefits of chiropractic care?",
+                options: [
+                    { text: "Disclose concrete risks, explain exam precautions that minimize them, and emphasize that benefits far outweigh risks", correct: true, why: "Clinicians must disclose concrete risks (sprain/strain, dislocation, rib fracture, <1 in 1,000,000 stroke risk), explain precautions (history, exam, X-rays), and emphasize that benefits far outweigh risks. [Lecture Transcript]" },
+                    { text: "State that chiropractic adjustments carry zero medical risks whatsoever", correct: false, why: "Every healthcare procedure carries some risk; claiming zero risk is inaccurate and legally improper. [Lecture Transcript]" },
+                    { text: "Read the entire legal fine print verbatim for ten minutes without mentioning benefits", correct: false, why: "The verbal summary should be concise (~40 seconds), giving clear examples of risks while emphasizing benefits. [Lecture Transcript]" },
+                    { text: "Defer discussing risks until after the first three adjustments have been completed", correct: false, why: "Informed consent must be explained and signed prior to initiating any treatment. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 56,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 9 Transcript",
+                difficulty: "medium",
+                priority: false,
+                stem: "If a clinician wants to take photographs or video of a patient during care, how is consent handled?",
+                options: [
+                    { text: "The patient must sign a separate dedicated consent form for photos or video", correct: true, why: "Standard treatment informed consent covers clinical care only; a separate signed consent page is required for photography or video recording. [Lecture Transcript]" },
+                    { text: "Signing the general treatment informed consent automatically authorizes social media video", correct: false, why: "Treatment consent does not cover audio/visual recording; a separate release form is mandatory. [Lecture Transcript]" },
+                    { text: "Verbal permission from the clinic receptionist is legally sufficient", correct: false, why: "The patient themselves must sign a separate media consent form. [Lecture Transcript]" },
+                    { text: "Photos are permitted without consent as long as the patient's face is cropped out", correct: false, why: "Any patient photography or video requires a separate signed consent form. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 57,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "medium",
+                priority: true,
+                stem: "Why should the clinician begin the ROF by restating the patient's chief complaint and how it developed?",
+                options: [
+                    { text: "It verifies the correct patient file, demonstrates active listening, and builds clinical rapport", correct: true, why: "Restating the complaint and mechanism confirms you have the right chart (preventing mix-ups) and shows empathy/attentiveness to build rapport. [Lecture Transcript]" },
+                    { text: "It satisfies insurance billing requirements for Level 5 emergency visits", correct: false, why: "Restating the complaint is a clinical communication and safety check rather than an emergency billing code requirement. [Lecture Transcript]" },
+                    { text: "It allows the clinician to skip performing a physical examination", correct: false, why: "The physical exam is already completed prior to the ROF. [Lecture Transcript]" },
+                    { text: "It forces the patient to memorize anatomical Latin terminology", correct: false, why: "The clinician translates findings into clear lay language rather than quizzing the patient on jargon. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 58,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 9 Transcript",
+                difficulty: "hard",
+                priority: true,
+                stem: "When is a full Report of Findings required versus a focused mini-ROF in clinical practice?",
+                options: [
+                    { text: "Full ROF for every new patient; focused mini-ROF only when an established patient presents with a new condition", correct: true, why: "A full ROF is required for every new patient; established patients at routine re-exams do NOT need another ROF unless a new condition/injury arises, which warrants a mini-ROF. [Lecture Transcript]" },
+                    { text: "Full ROF at the beginning of every single treatment visit for twenty years", correct: false, why: "Repeating a full ROF at every visit is unnecessary once the patient has consented and understands care. [Lecture Transcript]" },
+                    { text: "Full ROF only at the 6-week re-evaluation after treatment has concluded", correct: false, why: "The full ROF must occur before starting initial treatment on a new patient. [Lecture Transcript]" },
+                    { text: "Mini-ROF for brand-new patients and full ROF only when discharging a patient", correct: false, why: "New patients receive the full ROF prior to care; established patients with a new complaint receive a mini-ROF. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 59,
+                subjectIndex: 3,
+                week: "Wk 6",
+                slideRef: "CIL 2 Week 9 Transcript",
+                difficulty: "medium",
+                priority: false,
+                stem: "During a focused mini-ROF for an established patient who develops a new injury, which elements can be streamlined?",
+                options: [
+                    { text: "Basic subluxation education and re-signing baseline informed consent can be omitted while covering the new diagnosis, treatment, and duration", correct: true, why: "An established patient already knows what a subluxation is and has signed baseline consent, so the mini-ROF focuses on the new condition, how it will be treated, and how long it will take. [Lecture Transcript]" },
+                    { text: "Explaining the new diagnosis and treatment duration can be skipped entirely", correct: false, why: "The clinician must still explain the new diagnosis, proposed treatment, and expected duration. [Lecture Transcript]" },
+                    { text: "All physical exams and X-rays are prohibited during a mini-ROF", correct: false, why: "Appropriate exam/imaging precedes the mini-ROF for a new injury. [Lecture Transcript]" },
+                    { text: "Only financial billing rates are discussed without mentioning clinical care", correct: false, why: "Clinical explanation of the new condition and care plan is the core of the mini-ROF. [Lecture Transcript]" }
+                ]
+            },
+
+            /* =========================================================================
+               SUBJECT 4: LIFE WEST ROF GRADING RUBRIC & PATIENT COMMUNICATION (Wk 9)
+               ========================================================================= */
+            {
+                id: 60,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "CIL 2 Week 6 Transcript & ROF Rubric",
+                difficulty: "easy",
+                priority: true,
+                stem: "How many passing Reports of Findings must a Life West intern complete in clinic as a graduation requirement?",
+                options: [
+                    { text: "5 passing Reports of Findings", correct: true, why: "Interns must complete a total of 5 passing Reports of Findings in clinic prior to graduation. [Lecture Transcript]" },
+                    { text: "3 passing Reports of Findings", correct: false, why: "3 passing ROFs is below the mandatory 5-ROF graduation requirement. [Lecture Transcript]" },
+                    { text: "10 passing Reports of Findings", correct: false, why: "The clinic graduation requirement is 5 passing ROFs, not 10. [Lecture Transcript]" },
+                    { text: "1 passing Report of Findings", correct: false, why: "A single ROF does not satisfy the 5-ROF graduation requirement. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 61,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric & Week 6 Transcript",
+                difficulty: "medium",
+                priority: true,
+                stem: "On the 1-to-4 Life West ROF grading rubric, which scores are passing and what happens if an intern scores a 2 in a single category?",
+                options: [
+                    { text: "Scores of 3 and 4 are passing; scoring a 1 or 2 in any single section fails the entire ROF", correct: true, why: "On the 1–4 rubric (1=Inadequate, 2=Novice, 3=Competent, 4=Proficient), 3 and 4 pass, and scoring 1 or 2 in any single section fails the entire ROF. [ROF Rubric]" },
+                    { text: "Scores of 2, 3, and 4 are passing as long as the overall average exceeds 2.5", correct: false, why: "There is no averaging loophole; any score of 1 or 2 fails the entire ROF. [ROF Rubric]" },
+                    { text: "Only a score of 4 passes, and scoring a 3 requires repeating the entire quarter", correct: false, why: "Both 3 (Competent) and 4 (Proficient) are passing scores. [ROF Rubric]" },
+                    { text: "Scores of 1 and 2 pass if the patient signs the informed consent form", correct: false, why: "Every rubric category must achieve at least a 3 to pass. [ROF Rubric]" }
+                ]
+            },
+            {
+                id: 62,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric & Week 6/9 Transcripts",
+                difficulty: "medium",
+                priority: true,
+                stem: "What is the target duration for achieving a Proficient score (4) in the Length of ROF rubric category?",
+                options: [
+                    { text: "6 minutes or less", correct: true, why: "Completing the ROF thoroughly in 6 minutes or less earns a Proficient (4); 6–10 minutes is Competent (3); >10 minutes fails. [ROF Rubric]" },
+                    { text: "6 to 10 minutes", correct: false, why: "6 to 10 minutes is passing (Competent, score 3), whereas 6 minutes or less earns the top score of 4. [ROF Rubric]" },
+                    { text: "10 to 15 minutes", correct: false, why: "10 to 15 minutes scores a 2 (Novice) and fails the ROF. [ROF Rubric]" },
+                    { text: "Over 15 minutes", correct: false, why: "Over 15 minutes scores a 1 (Inadequate) and fails the ROF. [ROF Rubric]" }
+                ]
+            },
+            {
+                id: 63,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric & Week 6 Transcript",
+                difficulty: "easy",
+                priority: true,
+                stem: "If an intern's Report of Findings takes 12 minutes to complete, what is the grading outcome?",
+                options: [
+                    { text: "The entire ROF does not pass because anything over 10 minutes is non-passing", correct: true, why: "10–15 minutes scores a 2 (Novice) on Length of ROF, and any score below 3 fails the entire ROF. [ROF Rubric]" },
+                    { text: "It passes with full credit because thoroughness overrides time limits", correct: false, why: "Exceeding 10 minutes results in a failing score in the Length of ROF category. [ROF Rubric]" },
+                    { text: "It receives a 3 (Competent) because the cutoff for failure is 20 minutes", correct: false, why: "The passing ceiling is 10 minutes (6–10 minutes = 3; <=6 minutes = 4). [ROF Rubric]" },
+                    { text: "Only the final 2 minutes are deducted from the rubric score", correct: false, why: "There is no partial point deduction; exceeding 10 minutes fails the ROF. [ROF Rubric]" }
+                ]
+            },
+            {
+                id: 64,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "Intern ROF Presentation",
+                difficulty: "hard",
+                priority: true,
+                stem: "What is the exact logical flow of topics in the Life West Intern ROF presentation template?",
+                options: [
+                    { text: "Welcome & Right Place, History/Exam/X-rays = Plan, Brain-Body & Subluxation, X-rays, Care Plan/Frequency/Cost, Goals, Additional Recommendations, Informed Consent", correct: true, why: "The Intern ROF deck follows: Welcome -> History + Exams + X-rays = Plan -> Brain-Body & Subluxation -> Your X-rays -> Chiropractic Care (Visits/Re-eval/Expense) -> Patient Goals -> Additional Recommendations (PT/Exercises/Home Care) -> Informed Consent & Alternatives. [Intern ROF Deck]" },
+                    { text: "Informed Consent, Cost of Care, X-ray Physics, History, Subluxation, Welcome, then Goals", correct: false, why: "Informed consent and alternatives to care are presented at the conclusion of the ROF, not first. [Intern ROF Deck]" },
+                    { text: "Cost of Care, Additional Exercises, Welcome, Diagnosis, X-rays, then Brain-Body Connection", correct: false, why: "Welcome and clinical findings precede financial cost and adjunctive home care recommendations. [Intern ROF Deck]" },
+                    { text: "Brain-Body Connection, Informed Consent, Welcome, Care Plan Frequency, then Chief Complaint", correct: false, why: "Addressing the patient's welcome/complaint and exam plan occurs at the beginning before consent. [Intern ROF Deck]" }
+                ]
+            },
+            {
+                id: 65,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "easy",
+                priority: true,
+                stem: "In the garden hose analogy used to explain vertebral subluxation to patients, what does stepping on the hose represent?",
+                options: [
+                    { text: "A misaligned vertebra causing nerve impingement and disrupted brain-body communication", correct: true, why: "Stepping on the hose disrupts water flow just as a vertebral misalignment impinges a nerve and interferes with brain-body signals; the adjustment lifts the foot off the hose. [Lecture Transcript]" },
+                    { text: "Increased arterial blood pressure flowing into the extremities", correct: false, why: "The garden hose analogy illustrates neurological communication flow rather than vascular hypertension. [Lecture Transcript]" },
+                    { text: "Dehydration caused by insufficient daily water intake", correct: false, why: "Although water intake is discussed in wellness care, the garden hose analogy specifically explains subluxation and nerve interference. [Lecture Transcript]" },
+                    { text: "Surgical decompression of a herniated intervertebral disc", correct: false, why: "Removing the foot from the hose represents a chiropractic spinal adjustment restoring nerve function. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 66,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric",
+                difficulty: "medium",
+                priority: false,
+                stem: "When explaining a patient's diagnosis during an ROF, what is the standard for a Proficient (4) communication score?",
+                options: [
+                    { text: "Explain the diagnosis clearly and concisely in lay terms without reiterating raw history and exam lists", correct: true, why: "The rubric specifies explaining the diagnosis clearly and concisely in lay language without tediously reiterating every history and exam finding. [ROF Rubric]" },
+                    { text: "Recite every orthopedic test name, millimeter measurement, and Latin anatomical term", correct: false, why: "Overloading patients with raw technical jargon confuses them and lowers the rubric score. [ROF Rubric]" },
+                    { text: "Tell the patient not to worry about the diagnosis because only the doctor needs to understand it", correct: false, why: "Talking down to patients violates doctor-patient rapport and fails communication criteria. [ROF Rubric]" },
+                    { text: "Introduce the concept of subluxation for the very first time without prior mention during exam", correct: false, why: "The ROF should review concepts already introduced during the history and physical exam. [ROF Rubric]" }
+                ]
+            },
+            {
+                id: 67,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric",
+                difficulty: "medium",
+                priority: true,
+                stem: "Which four components must be covered to earn a Proficient (4) score when explaining the proposed care plan?",
+                options: [
+                    { text: "Adjustment technique, visit frequency, adjunctive office/home care, and wellness issues with handouts", correct: true, why: "The rubric requires: (a) the adjustment, (b) frequency, (c) adjunctive care (office and/or home-based), and (d) wellness issues including handouts. [ROF Rubric]" },
+                    { text: "Surgical referral, pharmaceutical dosage, insurance deductibles, and X-ray radiation physics", correct: false, why: "These items are outside the four chiropractic care plan components defined on the rubric. [ROF Rubric]" },
+                    { text: "Only the adjustment technique and the total dollar balance due", correct: false, why: "Covering only two items limits the score and omits adjunctive care and wellness handouts. [ROF Rubric]" },
+                    { text: "Dietary supplements, gym membership pricing, blood lab panels, and MRI scheduling", correct: false, why: "Incorrect care plan components relative to the Life West ROF rubric. [ROF Rubric]" }
+                ]
+            },
+            {
+                id: 68,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric & Intern ROF Deck",
+                difficulty: "medium",
+                priority: true,
+                stem: "In the standard Intern ROF care plan example, what is the typical visit frequency, re-evaluation timeline, and student clinic visit cost?",
+                options: [
+                    { text: "2 times per week, re-evaluation at 6 weeks, and $30 per visit", correct: true, why: "The Intern ROF slides and lectures highlight 2x/week frequency, a 6-week re-evaluation, and $30/visit standard student clinic fee ($15 first responder discount; free for students). [Intern ROF Deck]" },
+                    { text: "5 times per week, re-evaluation at 12 months, and $250 per visit", correct: false, why: "Incorrect frequency, re-evaluation timeline, and clinic fee. [Intern ROF Deck]" },
+                    { text: "Once per month, re-evaluation at 1 week, and $5 per visit", correct: false, why: "Incorrect frequency, re-evaluation timeline, and clinic fee. [Intern ROF Deck]" },
+                    { text: "3 times per day, re-evaluation at 2 weeks, and $150 per visit", correct: false, why: "$50–$150 is cited as typical outside private practice fees, whereas the student clinic fee is $30/visit. [Intern ROF Deck]" }
+                ]
+            },
+            {
+                id: 69,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric",
+                difficulty: "hard",
+                priority: true,
+                stem: "Which three elements are required to earn a Proficient (4) when explaining the length of the care plan?",
+                options: [
+                    { text: "Frequency with objective outcome measures, date of re-evaluation, and importance of adhering to the care plan", correct: true, why: "The rubric requires: (a) frequency including objective measures of improvement, (b) date of re-evaluation, and (c) importance of care plan adherence. [ROF Rubric]" },
+                    { text: "Guaranteeing a permanent cure within two visits, waiving re-exams, and allowing random walk-in scheduling", correct: false, why: "Clinicians never guarantee cures, and adherence to scheduled visits and re-evaluation is mandatory. [ROF Rubric]" },
+                    { text: "Stating only that care will continue indefinitely until the patient gets tired of coming in", correct: false, why: "Undefined open-ended care without objective outcome measures or a re-exam date scores a 1 or 2. [ROF Rubric]" },
+                    { text: "Discussing only the clinic's holiday hours without mentioning visit frequency or re-evaluation", correct: false, why: "Omits all three required length-of-care criteria. [ROF Rubric]" }
+                ]
+            },
+            {
+                id: 70,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "Intern ROF Presentation",
+                difficulty: "easy",
+                priority: true,
+                stem: "In the Intern ROF goal-setting framework, what does the acronym SMART stand for?",
+                options: [
+                    { text: "Specific, Measurable, Agreed, Realistic, Time-bounded", correct: true, why: "The Intern ROF diagram defines SMART goals as Specific, Measurable, Agreed, Realistic, and Time-bounded. [Intern ROF Deck]" },
+                    { text: "Symptomatic, Mechanical, Anatomical, Radiographic, Therapeutic", correct: false, why: "Incorrect expansion of the SMART goal-setting acronym shown in the presentation. [Intern ROF Deck]" },
+                    { text: "Sequential, Manual, Active, Restorative, Targeted", correct: false, why: "Incorrect expansion of the SMART acronym. [Intern ROF Deck]" },
+                    { text: "Standardized, Monitored, Accredited, Reimbursed, Tracked", correct: false, why: "Incorrect expansion of the SMART acronym. [Intern ROF Deck]" }
+                ]
+            },
+            {
+                id: 71,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "CIL 2 Week 6 Transcript",
+                difficulty: "medium",
+                priority: false,
+                stem: "When recommending lifestyle improvements for a patient currently eating 1 serving of fruits/vegetables and drinking 4 glasses of water daily, what is the proper clinical approach?",
+                options: [
+                    { text: "Ramp up gradually to 2 servings of fruits/vegetables and 6 glasses of water rather than jumping immediately to 3 servings and 8 glasses", correct: true, why: "Clinicians should recommend gradual, realistic habit increments (1 -> 2 servings toward 3; 4 -> 6 glasses toward 8) so patients succeed. [Lecture Transcript]" },
+                    { text: "Demand an immediate jump to 10 servings of vegetables and 16 glasses of water starting the same afternoon", correct: false, why: "Extreme sudden jumps overwhelm patients and reduce compliance. [Lecture Transcript]" },
+                    { text: "Avoid mentioning nutrition or hydration because wellness habits are outside chiropractic scope", correct: false, why: "Addressing wellness and lifestyle habits is explicitly graded on the ROF rubric. [ROF Rubric]" },
+                    { text: "Tell the patient to stop drinking water entirely until their low back pain resolves", correct: false, why: "Contradicts basic health and wellness promotion. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 72,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "CIL 2 Week 9 Transcript & ROF Rubric",
+                difficulty: "hard",
+                priority: true,
+                stem: "Why is it clinically important to communicate the real-world dollar value of care ($50–$150/visit outside) even when treating a student patient for free?",
+                options: [
+                    { text: "It establishes perceived value so patients do not take care for granted, follow their care plan, and avoid cancelling appointments", correct: true, why: "Explaining the dollar value ($30 clinic fee; $50–$150 private practice value) helps free student patients appreciate the care, adhere to the plan, and avoid last-minute cancellations. [Lecture Transcript]" },
+                    { text: "It allows the intern to pocket cash tips directly from student patients after each adjustment", correct: false, why: "Student care is free; stating outside value builds commitment and reduces no-shows, not personal tipping. [Lecture Transcript]" },
+                    { text: "It replaces the need to explain total visit counts over the upcoming weeks", correct: false, why: "The rubric still requires a clear accounting of the number of visits over the coming weeks. [ROF Rubric]" },
+                    { text: "It legally binds the student patient to pay $150 if they arrive two minutes early", correct: false, why: "Cancellation fees apply only if missed appointments become a repeated habit/pattern (such as after 3 misses). [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 73,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "CIL 2 Week 9 Transcript",
+                difficulty: "medium",
+                priority: true,
+                stem: "In the Week 9 video critiques, what were the two primary clinical flaws in the borderline and poorly executed ROF examples?",
+                options: [
+                    { text: "Mechanical box-checking without genuine dialogue and allowing the patient to hijack the conversation off-topic", correct: true, why: "The critiques highlighted treating the ROF like a rushed checklist without engaging the patient, and letting a rambling patient hijack half the allotted time. [Lecture Transcript]" },
+                    { text: "Using too many visual X-ray diagrams and finishing in under four minutes", correct: false, why: "Finishing clearly in under 6 minutes with visual X-ray explanations is actually ideal. [Lecture Transcript]" },
+                    { text: "Giving the patient a written summary copy and asking if they had any questions at the end", correct: false, why: "Providing a written copy and inviting patient questions at the end are positive best practices. [Lecture Transcript]" },
+                    { text: "Explaining both short-term pain relief and long-term wellness maintenance plans", correct: false, why: "Outlining both short-term relief and long-term maintenance care is recommended. [Lecture Transcript]" }
+                ]
+            },
+            {
+                id: 74,
+                subjectIndex: 4,
+                week: "Wk 9",
+                slideRef: "ROF Rubric",
+                difficulty: "easy",
+                priority: true,
+                stem: "What final interactive step concludes the Life West ROF grading rubric after informed consent is addressed?",
+                options: [
+                    { text: "Allowing the patient the opportunity to ask questions", correct: true, why: "The final component on the Life West ROF rubric verifies whether the patient was allowed to ask questions. [ROF Rubric]" },
+                    { text: "Performing a full cervical and lumbar MyoVision ROM re-test", correct: false, why: "ROM testing occurs during the initial exam and at the 6-week re-evaluation, not at the end of the ROF. [ROF Rubric]" },
+                    { text: "Having the patient grade the intern's rubric sheet in front of the clinician", correct: false, why: "The supervising faculty clinician completes the grading rubric, not the patient. [ROF Rubric]" },
+                    { text: "Scheduling an immediate MRI before performing any chiropractic care", correct: false, why: "MRI is ordered only when clinically indicated, not as a routine conclusion to every ROF. [ROF Rubric]" }
                 ]
             }
         ];
@@ -702,28 +1381,60 @@
 
         let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
         let prioritizeMissed = false;
+        let highYieldOnly = false;
+        let orderMode = 'random'; // 'random' | 'tiered'
+        let viewMode = 'single';  // 'single' | 'all'
+        let unansweredOnlyAllView = false;
+        let muted = false;
+
         let quizQuestions = [];
         let activeBasePool = [];
         let userAnswers = [];
         let currentIndex = 0;
         let score = 0;
         let popupTimeout = null;
-        let muted = false;
-        let viewMode = 'single'; // 'single' | 'all'
 
         try { muted = localStorage.getItem('stfuErijah') === '1'; } catch (e) {}
         try { viewMode = localStorage.getItem('quizViewMode') || 'single'; } catch (e) {}
+        try { orderMode = localStorage.getItem('quizOrderMode') || 'random'; } catch (e) {}
 
         const $ = id => document.getElementById(id);
+
+        /* UNCONDITIONAL REFRESH & RELOAD CONFIRMATION GUARD */
+        window.addEventListener('keydown', (e) => {
+            const isRefreshKey = e.key === 'F5' || ((e.ctrlKey || e.metaKey) && (e.key === 'r' || e.key === 'R'));
+            if (isRefreshKey) {
+                if (!confirm('Are you sure you want to refresh the page? Current progress will be lost.')) {
+                    e.preventDefault();
+                }
+            }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            e.preventDefault();
+            e.returnValue = '';
+        });
 
         function updateHeaderStats() {
             const total = quizQuestions.length;
             const answeredCount = userAnswers.filter(a => a !== null).length;
+            const unansweredCount = total - answeredCount;
             const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
             const acc = answeredCount > 0 ? Math.round((score / answeredCount) * 100) : 0;
 
             $('progressBar').style.width = `${pct}%`;
             $('scorePill').textContent = `Score: ${score} / ${answeredCount} (${acc}%)`;
+
+            const unBtn = $('unansweredBtn');
+            if (unBtn) {
+                if (total > 0 && viewMode === 'all') {
+                    unBtn.style.display = 'inline-flex';
+                    unBtn.textContent = `Unanswered Only (${unansweredCount})`;
+                    unBtn.classList.toggle('active', unansweredOnlyAllView);
+                } else {
+                    unBtn.style.display = 'none';
+                }
+            }
 
             if (total === 0) {
                 $('progressPill').textContent = 'Q 0 of 0';
@@ -744,6 +1455,7 @@
         function toggleMode() {
             const prevScroll = window.scrollY;
             viewMode = viewMode === 'all' ? 'single' : 'all';
+            if (viewMode === 'single') unansweredOnlyAllView = false;
             try { localStorage.setItem('quizViewMode', viewMode); } catch (e) {}
             updateModeButton();
             if (quizQuestions.length > 0) {
@@ -752,6 +1464,14 @@
             } else {
                 renderHome();
             }
+        }
+
+        function toggleUnansweredOnly() {
+            if (quizQuestions.length === 0 || viewMode !== 'all') return;
+            const prevScroll = window.scrollY;
+            unansweredOnlyAllView = !unansweredOnlyAllView;
+            renderAllQuestions();
+            window.scrollTo(0, prevScroll);
         }
 
         function toggleErijah() {
@@ -764,6 +1484,14 @@
             }
         }
 
+        function getFilteredPool() {
+            return questionBank.filter(q => {
+                if (!selectedSubjects.has(q.subjectIndex)) return false;
+                if (highYieldOnly && !q.priority) return false;
+                return true;
+            });
+        }
+
         /* HOME / LAUNCHER VIEW */
         function renderHome() {
             quizQuestions = [];
@@ -771,49 +1499,89 @@
             userAnswers = [];
             currentIndex = 0;
             score = 0;
+            unansweredOnlyAllView = false;
             updateHeaderStats();
             updateModeButton();
 
             const missedCount = Object.keys(hist).filter(id => hist[id] > 0).length;
-            const filteredPool = questionBank.filter(q => selectedSubjects.has(q.subjectIndex));
-            const highYieldCount = filteredPool.filter(q => q.priority).length;
+            const uniqueWeeks = [...new Set(SUBJECTS.map(s => s.week))];
+            const filteredPool = getFilteredPool();
+            const allTopicsCount = questionBank.filter(q => !highYieldOnly || q.priority).length;
+            const allSelectedActive = selectedSubjects.size === SUBJECTS.length;
+
+            const weekChipsHtml = uniqueWeeks.map(wk => {
+                const modIndices = SUBJECTS.map((s, idx) => s.week === wk ? idx : -1).filter(idx => idx !== -1);
+                const allWeekSelected = modIndices.length > 0 && modIndices.every(idx => selectedSubjects.has(idx));
+                const wkCount = questionBank.filter(q => q.week === wk && (!highYieldOnly || q.priority)).length;
+                return `<div class="subject-chip ${allWeekSelected ? 'active' : ''}" onclick="toggleWeekFilter('${wk}')">[${wk} Only (${wkCount})]</div>`;
+            }).join('');
+
+            const moduleChipsHtml = SUBJECTS.map((sub, i) => {
+                const count = questionBank.filter(q => q.subjectIndex === i && (!highYieldOnly || q.priority)).length;
+                const active = selectedSubjects.has(i) ? 'active' : '';
+                return `<div class="subject-chip ${active}" onclick="toggleSubject(${i})">[${sub.week}] ${sub.title} (${count})</div>`;
+            }).join('');
 
             const html = `
                 <div class="dashboard-card">
+                    <div class="section-heading">Quick Week Filter</div>
+                    <div class="chip-grid">
+                        ${weekChipsHtml}
+                    </div>
+
                     <div class="section-heading">Module Selection</div>
                     <div class="chip-grid">
-                        ${SUBJECTS.map((sub, i) => {
-                            const count = questionBank.filter(q => q.subjectIndex === i).length;
-                            const active = selectedSubjects.has(i) ? 'active' : '';
-                            return `<div class="subject-chip ${active}" onclick="toggleSubject(${i})">[${sub.week}] ${sub.title} (${count})</div>`;
-                        }).join('')}
+                        <div class="subject-chip ${allSelectedActive ? 'active' : ''}" onclick="selectAllSubjects(true)">All Topics (${allTopicsCount})</div>
+                        ${moduleChipsHtml}
                     </div>
 
                     <div class="control-row">
                         <button class="btn" onclick="selectAllSubjects(true)">Select All</button>
                         <button class="btn" onclick="selectAllSubjects(false)">Clear</button>
+                    </div>
+
+                    <div class="section-heading">Filter, Order &amp; History Controls</div>
+                    <div class="control-row">
+                        <button class="btn ${orderMode === 'tiered' ? 'active' : ''}" onclick="toggleOrder()">Order: ${orderMode === 'tiered' ? 'Basics → Hard' : 'Random'}</button>
+                        <button class="btn ${highYieldOnly ? 'active' : ''}" onclick="toggleHighYield()">★ High Yield Only</button>
                         <button class="btn ${prioritizeMissed ? 'active' : ''}" onclick="togglePrioritizeMissed()">Prioritize Missed (${missedCount})</button>
+                        <button class="btn danger-btn" onclick="clearMissedHistory()">Clear Missed History</button>
                     </div>
 
                     <div class="pool-counter">
-                        Active Pool: <span>${filteredPool.length}</span> total questions (<span>${highYieldCount}</span> high-yield) across <span>${selectedSubjects.size}</span> module${selectedSubjects.size === 1 ? '' : 's'} selected.
+                        Active Pool: <span>${filteredPool.length}</span> ${highYieldOnly ? 'high-yield questions' : 'questions'} across <span>${selectedSubjects.size}</span> module${selectedSubjects.size === 1 ? '' : 's'} selected.
                     </div>
 
-                    <div class="section-heading">Display Presentation</div>
+                    <div class="section-heading">Display Mode Pre-Selector</div>
                     <div class="control-row">
-                        <button class="btn ${viewMode === 'single' ? 'active' : ''}" onclick="setDisplayMode('single')">One by One (Card View)</button>
-                        <button class="btn ${viewMode === 'all' ? 'active' : ''}" onclick="setDisplayMode('all')">All at Once (Continuous List)</button>
+                        <div class="subject-chip ${viewMode === 'single' ? 'active' : ''}" onclick="setDisplayMode('single')">One by One (Card View)</div>
+                        <div class="subject-chip ${viewMode === 'all' ? 'active' : ''}" onclick="setDisplayMode('all')">All at Once (Continuous List)</div>
                     </div>
 
-                    <div class="section-heading" style="margin-top:20px;">Launch Exam Mode</div>
+                    <div class="section-heading" style="margin-top:16px;">Exam Length Launcher</div>
                     <div class="launcher-grid">
-                        <div class="launch-btn" onclick="startQuiz(10)">Quickie (10 Qs)</div>
-                        <div class="launch-btn" onclick="startQuiz(20)">Standard (20 Qs)</div>
-                        <div class="launch-btn primary" onclick="startQuiz(${filteredPool.length})">All Selected (${filteredPool.length} Qs)</div>
+                        <div class="launcher-btn" onclick="launchQuiz(15)">Quickie (15)</div>
+                        <div class="launcher-btn" onclick="launchQuiz(25)">Foreplay (25)</div>
+                        <div class="launcher-btn" onclick="launchQuiz(35)">Play (35)</div>
+                        <div class="launcher-btn" onclick="launchQuiz(50)">Marathon (50)</div>
+                        <div class="launcher-btn" onclick="launchQuiz(100)">Sweat (100)</div>
+                        <div class="launcher-btn accent-border" onclick="launchQuiz(${filteredPool.length})">Chafing (All ${filteredPool.length})</div>
                     </div>
                 </div>
             `;
             $('appRoot').innerHTML = html;
+        }
+
+        function toggleWeekFilter(wk) {
+            const modIndices = SUBJECTS.map((s, idx) => s.week === wk ? idx : -1).filter(idx => idx !== -1);
+            const allSelected = modIndices.every(idx => selectedSubjects.has(idx));
+            if (allSelected) {
+                modIndices.forEach(idx => selectedSubjects.delete(idx));
+                if (selectedSubjects.size === 0) selectedSubjects.add(0);
+            } else {
+                modIndices.forEach(idx => selectedSubjects.add(idx));
+            }
+            renderHome();
         }
 
         function toggleSubject(idx) {
@@ -831,8 +1599,25 @@
             renderHome();
         }
 
+        function toggleOrder() {
+            orderMode = orderMode === 'random' ? 'tiered' : 'random';
+            try { localStorage.setItem('quizOrderMode', orderMode); } catch (e) {}
+            renderHome();
+        }
+
+        function toggleHighYield() {
+            highYieldOnly = !highYieldOnly;
+            renderHome();
+        }
+
         function togglePrioritizeMissed() {
             prioritizeMissed = !prioritizeMissed;
+            renderHome();
+        }
+
+        function clearMissedHistory() {
+            hist = {};
+            try { localStorage.removeItem('quiz_missed_history'); } catch (e) {}
             renderHome();
         }
 
@@ -842,49 +1627,59 @@
             renderHome();
         }
 
-        /* QUIZ ENGINE WITH TWO-WAY FISHER-YATES SHUFFLE */
-        function buildShuffledQuiz(pool, count) {
-            let orderedPool;
-            if (prioritizeMissed) {
-                // Shuffle first so ties in miss count are randomly ordered, then sort highest missed first
-                orderedPool = fisherYatesShuffle(pool).sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
+        /* QUIZ ENGINE WITH TWO-WAY FISHER-YATES SHUFFLE & TIERED PROGRESSION */
+        function launchQuiz(limitOrPool) {
+            let workingPool;
+            if (Array.isArray(limitOrPool)) {
+                workingPool = fisherYatesShuffle(limitOrPool);
             } else {
-                orderedPool = fisherYatesShuffle(pool);
+                let pool = getFilteredPool();
+                if (pool.length === 0) pool = [...questionBank];
+                pool = fisherYatesShuffle(pool);
+
+                if (prioritizeMissed) {
+                    pool.sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
+                }
+
+                const sliceCount = Math.max(1, Math.min(Number(limitOrPool) || pool.length, pool.length));
+                workingPool = pool.slice(0, sliceCount);
+                if (!prioritizeMissed) {
+                    workingPool = fisherYatesShuffle(workingPool);
+                }
             }
 
-            const sliced = orderedPool.slice(0, Math.min(count, orderedPool.length));
-            // Shuffle both question order and each question's 4 answer choices
-            return fisherYatesShuffle(sliced).map(q => cloneAndShuffleQuestion(q));
-        }
+            if (orderMode === 'tiered') {
+                workingPool.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
+            }
 
-        function startQuiz(count) {
-            let pool = questionBank.filter(q => selectedSubjects.has(q.subjectIndex));
-            if (pool.length === 0) pool = [...questionBank];
-
-            activeBasePool = pool;
-            quizQuestions = buildShuffledQuiz(pool, count);
+            activeBasePool = workingPool.map(q => ({ ...q }));
+            quizQuestions = workingPool.map(q => cloneAndShuffleQuestion(q));
             userAnswers = new Array(quizQuestions.length).fill(null);
             currentIndex = 0;
             score = 0;
+            unansweredOnlyAllView = false;
             window.scrollTo(0, 0);
             renderActiveQuiz();
         }
 
-        function retakeSameExam() {
-            const count = quizQuestions.length;
-            const pool = activeBasePool.length > 0 ? activeBasePool : [...questionBank];
-            quizQuestions = buildShuffledQuiz(pool, count);
-            userAnswers = new Array(quizQuestions.length).fill(null);
-            currentIndex = 0;
-            score = 0;
-            window.scrollTo(0, 0);
-            renderActiveQuiz();
+        function retakeCurrentSet() {
+            const base = activeBasePool.length > 0 ? activeBasePool : getFilteredPool();
+            launchQuiz(base);
+        }
+
+        function reviewMissed() {
+            const missedItems = quizQuestions.filter((q, idx) => userAnswers[idx] !== null && !q.options[userAnswers[idx]].correct);
+            if (missedItems.length === 0) {
+                retakeCurrentSet();
+                return;
+            }
+            launchQuiz(missedItems);
         }
 
         function renderActiveQuiz() {
             updateHeaderStats();
             if (viewMode === 'all') renderAllQuestions();
-            else renderQuestion();
+            else renderSingleQuestion();
         }
 
         function buildExplanationHtml(q, chosenIdx) {
@@ -908,18 +1703,21 @@
             `;
         }
 
-        /* MODE 1: ONE BY ONE */
-        function renderQuestion() {
+        /* MODE A: ONE BY ONE */
+        function renderSingleQuestion() {
             const q = quizQuestions[currentIndex];
             const chosenIdx = userAnswers[currentIndex];
-            const answered = chosenIdx !== null;
+            const hasAnswered = chosenIdx !== null;
             const sub = SUBJECTS[q.subjectIndex];
+            const phaseBannerHtml = orderMode === 'tiered'
+                ? `<div class="phase-banner">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>`
+                : '';
 
             updateHeaderStats();
 
             const optionsHtml = q.options.map((opt, i) => {
                 let cls = 'option-item';
-                if (answered) {
+                if (hasAnswered) {
                     cls += ' locked';
                     if (opt.correct) cls += ' correct';
                     else if (chosenIdx === i) cls += ' incorrect';
@@ -931,8 +1729,17 @@
                 </div>`;
             }).join('');
 
+            const prevBtnHtml = currentIndex > 0
+                ? `<button class="btn" onclick="navigateStep(-1)">Previous</button>`
+                : `<div></div>`;
+
+            const nextBtnHtml = (hasAnswered && currentIndex < quizQuestions.length - 1)
+                ? `<button class="nav-btn" onclick="navigateStep(1)">Next Question &rarr;</button>`
+                : `<div></div>`;
+
             const html = `
                 <div class="quiz-card">
+                    ${phaseBannerHtml}
                     <div class="card-meta">
                         <div class="meta-tags">
                             <span class="pill-tag">${sub.week}</span>
@@ -945,20 +1752,15 @@
                     <div class="options-list">${optionsHtml}</div>
                     ${buildExplanationHtml(q, chosenIdx)}
                     <div class="bottom-nav">
-                        <button class="btn" onclick="navigateStep(-1)" ${currentIndex === 0 ? 'disabled' : ''}>Previous</button>
-                        ${answered ? 
-                            (currentIndex === quizQuestions.length - 1 ? 
-                                `<button class="nav-btn" onclick="showSummary()">Finish & View Score</button>` : 
-                                `<button class="nav-btn" onclick="navigateStep(1)">Next Question</button>`) : 
-                            `<div></div>`
-                        }
+                        ${prevBtnHtml}
+                        ${nextBtnHtml}
                     </div>
                 </div>
             `;
             $('appRoot').innerHTML = html;
         }
 
-        /* MODE 2: ALL AT ONCE */
+        /* MODE B: ALL AT ONCE */
         function renderAllQuestions() {
             const answeredCount = userAnswers.filter(a => a !== null).length;
             updateHeaderStats();
@@ -966,7 +1768,13 @@
             let html = quizQuestions.map((q, qIndex) => {
                 const chosenIdx = userAnswers[qIndex];
                 const answered = chosenIdx !== null;
+                if (unansweredOnlyAllView && answered) return '';
+
                 const sub = SUBJECTS[q.subjectIndex];
+                const cardClass = answered ? 'quiz-card' : 'quiz-card unanswered-highlight';
+                const phaseBannerHtml = orderMode === 'tiered'
+                    ? `<div class="phase-banner">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>`
+                    : '';
 
                 const optionsHtml = q.options.map((opt, i) => {
                     let cls = 'option-item';
@@ -983,12 +1791,15 @@
                 }).join('');
 
                 return `
-                    <div class="quiz-card" id="card-${qIndex}">
+                    <div class="${cardClass}" id="card-${qIndex}">
+                        ${phaseBannerHtml}
                         <div class="card-meta">
                             <div class="meta-tags">
                                 <span class="pill-tag" style="background:var(--accent-color); color:#000;">Q${qIndex + 1}</span>
+                                <span class="pill-tag">${sub.week}</span>
                                 <span class="pill-tag">${sub.title}</span>
                                 ${q.priority ? '<span class="pill-tag priority">HIGH YIELD</span>' : ''}
+                                ${!answered ? '<span class="pill-tag unanswered-badge">UNANSWERED</span>' : ''}
                             </div>
                             <span class="pill-tag">${q.difficulty.toUpperCase()}</span>
                         </div>
@@ -999,10 +1810,19 @@
                 `;
             }).join('');
 
+            if (unansweredOnlyAllView && answeredCount === quizQuestions.length) {
+                html += `
+                    <div class="dashboard-card" style="text-align:center;">
+                        <p style="color:#dcfce7; font-weight:700; margin-bottom:14px;">All questions have been answered!</p>
+                        <button class="btn" onclick="toggleUnansweredOnly()">Show All Questions</button>
+                    </div>
+                `;
+            }
+
             if (answeredCount === quizQuestions.length) {
                 html += `
                     <div style="text-align:center; margin:30px 0;">
-                        <button class="nav-btn" style="font-size:16px; padding:14px 32px;" onclick="showSummary()">View Final Exam Breakdown</button>
+                        <button class="nav-btn" style="font-size:15px; padding:14px 32px;" onclick="showSummary()">View Complete Performance Analysis &rarr;</button>
                     </div>
                 `;
             }
@@ -1014,7 +1834,7 @@
         function handleOptionSelect(optIdx) {
             if (userAnswers[currentIndex] !== null) return;
             evaluateSelection(currentIndex, optIdx);
-            renderQuestion();
+            renderSingleQuestion();
         }
 
         function handleOptionSelectAllMode(qIdx, optIdx) {
@@ -1056,7 +1876,7 @@
                 if (popupTimeout) clearTimeout(popupTimeout);
                 popupTimeout = setTimeout(() => {
                     popup.classList.add('hidden');
-                }, 1200);
+                }, 2000);
             }
         }
 
@@ -1064,30 +1884,39 @@
             const nextIdx = currentIndex + delta;
             if (nextIdx >= 0 && nextIdx < quizQuestions.length) {
                 currentIndex = nextIdx;
-                renderQuestion();
+                renderSingleQuestion();
             }
         }
 
         /* RESULTS BREAKDOWN */
         function showSummary() {
-            const pct = Math.round((score / quizQuestions.length) * 100);
+            unansweredOnlyAllView = false;
+            const total = quizQuestions.length;
+            const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+            const missedTotal = quizQuestions.filter((q, idx) => userAnswers[idx] !== null && !q.options[userAnswers[idx]].correct).length;
             $('progressBar').style.width = '100%';
 
-            let gradeComment = "Keep drilling to solidify clinical reflexes.";
-            if (pct >= 90) gradeComment = "Outstanding mastery. You are fully board ready on this technical instrumentation.";
-            else if (pct >= 75) gradeComment = "Solid passing performance. Review missed kinematic setups.";
+            let gradeComment = "You really didn’t fucking know that.";
+            if (pct >= 90) gradeComment = "Absolute Gigachad. You drained that test dry.";
+            else if (pct >= 70) gradeComment = "You lasted less than 30 seconds. Time for a rematch.";
+
+            const reviewBtnHtml = missedTotal > 0
+                ? `<button class="nav-btn" onclick="reviewMissed()">Review Missed (${missedTotal})</button>`
+                : '';
 
             const html = `
                 <div class="summary-card">
                     <div class="score-circle">
                         <span>${pct}%</span>
-                        <span class="score-label">${score} / ${quizQuestions.length} Correct</span>
+                        <span class="score-label">${score} / ${total} Correct</span>
                     </div>
                     <h2 style="margin-bottom:10px;">${gradeComment}</h2>
-                    <p style="color:var(--text-muted); margin-bottom:24px;">Performance records updated in local browser cache.</p>
-                    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-                        <button class="btn" style="padding:10px 20px; font-weight:800;" onclick="renderHome()">Return to Dashboard</button>
-                        <button class="nav-btn" onclick="retakeSameExam()">Retake Same Exam</button>
+                    <p style="color:var(--text-muted); margin-bottom:20px;">Missed-question tracking updated in local browser storage.</p>
+                    <div class="summary-actions">
+                        <button class="nav-btn" onclick="retakeCurrentSet()">Retake Current Set</button>
+                        ${reviewBtnHtml}
+                        <button class="btn" style="padding:10px 20px; font-weight:800;" onclick="renderHome()">Back to Menu</button>
+                        <a href="index.html" class="btn hub-btn" style="padding:10px 20px; font-weight:800;">Back to Hub</a>
                     </div>
                 </div>
             `;
