@@ -989,15 +989,14 @@ let viewMode = lsGet("quizViewMode", "single") === "all" ? "all" : "single";
 let stfu = lsGet("stfuErijah", "0") === "1";
 let hist = {}; try { hist = JSON.parse(lsGet("quiz_missed_history", "{}")) || {}; } catch(e) { hist = {}; }
 let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
-let highYieldOnly = false, onlySmarts = false, prioritizeMissed = false, unansweredOnly = false;
+let highYieldOnly = false, prioritizeMissed = false, unansweredOnly = false;
 let quizQuestions = [], answers = {}, idx = 0, score = 0, inQuiz = false, inSummary = false;
 
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function fy(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const isSmart = q => /Practice Quiz/i.test(q.slideRef);
 const answeredCount = () => Object.keys(answers).length;
-const cnt = fn => questionBank.filter(q => fn(q) && (!highYieldOnly || q.priority) && (!onlySmarts || isSmart(q))).length;
-const poolFor = () => questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority) && (!onlySmarts || isSmart(q)));
+const cnt = fn => questionBank.filter(q => fn(q) && (!highYieldOnly || q.priority)).length;
+const poolFor = () => questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority));
 const missedCount = () => Object.keys(hist).filter(id => questionBank.some(q => String(q.id) === id)).length;
 
 // ---------- Refresh & Unload Guards ----------
@@ -1041,7 +1040,6 @@ function renderHome() {
   inQuiz = false; inSummary = false; unansweredOnly = false;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
   const total = poolFor().length, totalAll = cnt(() => true);
-  const smartsCount = questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority) && isSmart(q)).length;
   let h = '<div class="panel"><h2>Filter by Week</h2><div class="chips">';
   weeks.forEach(wk => {
     const idxs = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i >= 0);
@@ -1055,9 +1053,8 @@ function renderHome() {
   });
   h += '<button class="chip" onclick="selectAll()">Select All</button><button class="chip" onclick="clearAll()">Clear</button></div>';
   h += '<h2>Display Mode</h2><div class="chips"><button class="chip' + (viewMode === "single" ? " active" : "") + '" onclick="setMode(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode === "all" ? " active" : "") + '" onclick="setMode(\'all\')">All at Once (Continuous List)</button></div>';
-  h += '<p class="muted" style="margin-bottom:12px">Active Pool: ' + total + " " + (onlySmarts ? "OnlySmarts questions" : highYieldOnly ? "high-yield questions" : "questions") + " across " + selectedSubjects.size + " modules selected.</p>";
+  h += '<p class="muted" style="margin-bottom:12px">Active Pool: ' + total + " " + (highYieldOnly ? "high-yield questions" : "questions") + " across " + selectedSubjects.size + " modules selected.</p>";
   h += '<div class="row"><button class="chip' + (highYieldOnly ? " active" : "") + '" onclick="toggleHighYield()">★ High Yield Only</button>';
-  h += '<button class="chip' + (onlySmarts ? " active" : "") + '" onclick="toggleOnlySmarts()">OnlySmarts (' + smartsCount + ')</button>';
   h += '<button class="chip' + (prioritizeMissed ? " active" : "") + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedCount() + ')</button>';
   h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div></div>';
   h += '<div class="launcher-grid">';
@@ -1080,7 +1077,6 @@ function selectAll() { selectedSubjects = new Set(SUBJECTS.map((_, i) => i)); re
 function clearAll() { selectedSubjects = new Set(); renderHome(); }
 function setMode(m) { viewMode = m; lsSet("quizViewMode", m); renderHome(); }
 function toggleHighYield() { highYieldOnly = !highYieldOnly; renderHome(); }
-function toggleOnlySmarts() { onlySmarts = !onlySmarts; renderHome(); }
 function togglePrioritizeMissed() { prioritizeMissed = !prioritizeMissed; renderHome(); }
 function clearMissedHistory() { hist = {}; try { localStorage.removeItem("quiz_missed_history"); } catch(e) {} renderHome(); }
 
@@ -1106,7 +1102,6 @@ function cardHTML(i) {
   h += '<div class="meta-tags">' + (all ? '<span class="tag qnum">Q' + (i + 1) + "</span>" : "") +
        '<span class="tag">' + sub.week + " · " + esc(sub.title) + '</span><span class="tag">' + q.difficulty + "</span>" +
        (q.priority ? '<span class="tag star">★ High Yield</span>' : "") +
-       (isSmart(q) ? '<span class="tag star">OnlySmarts</span>' : "") +
        (all && !a ? '<span class="tag un">UNANSWERED</span>' : "") + "</div>";
   h += '<div class="stem">' + esc(q.stem) + "</div>";
   q.options.forEach((o, oi) => {
