@@ -2798,181 +2798,75 @@
     // =========================================================================
     // STATE & PERSISTENCE
     // =========================================================================
-    const MISSED_STORAGE_KEY = "reg1_lab_missed_history";
-    const DIFF_RANK = { easy: 1, medium: 2, hard: 3 };
+const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
+    const PHASE_LABEL = [
+        "Phase 1: Basics",
+        "Phase 2: Core Concepts",
+        "Phase 3: Application / Hard"
+    ];
 
-    let missedHistory = {};
-    try { missedHistory = JSON.parse(localStorage.getItem(MISSED_STORAGE_KEY) || "{}"); } catch (e) {}
-    function saveMissedHistory() {
-        try { localStorage.setItem(MISSED_STORAGE_KEY, JSON.stringify(missedHistory)); } catch (e) {}
-    }
-
-    let formatMode = "mc";         // "mc" | "typein"
-    let viewMode = "all";          // "one" | "all"
-    let orderMode = "random";      // "random" | "basics_to_hard"
+    let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+    let viewMode = "single";
+    let orderMode = "random";
+    let quizFormat = "mc";
+    let highYieldOnly = false;
+    let prioritizeMissed = false;
     let unansweredOnlyAllView = false;
-    let quizCompleted = false;
 
-    let activePool = [];
-    let userAnswers = [];
-    let currentIndex = 0;
-    let sessionMissedIds = [];
-    let popupTimeout = null;
+    try {
+        const savedView = localStorage.getItem("quizViewMode");
+        if (savedView === "single" || savedView === "all") viewMode = savedView;
+        const savedOrder = localStorage.getItem("quizOrderMode");
+        if (savedOrder === "random" || savedOrder === "tiered") orderMode = savedOrder;
+    } catch (e) {}
+
     let muted = false;
-
     try { muted = localStorage.getItem("stfuErijah") === "1"; } catch (e) {}
-    try { viewMode = localStorage.getItem("quizViewMode") || "all"; } catch (e) {}
-    try { orderMode = localStorage.getItem("quizOrderMode") || "random"; } catch (e) {}
 
-    window.addEventListener("beforeunload", function (e) {
-        if (!quizCompleted && userAnswers.some(a => a !== null)) {
-            e.preventDefault();
-            e.returnValue = "";
-        }
-    });
+    let hist = {};
+    try {
+        const rawHist = localStorage.getItem("quiz_missed_history");
+        if (rawHist) hist = JSON.parse(rawHist) || {};
+    } catch (e) { hist = {}; }
 
-    // =========================================================================
-    // INITIALIZATION & FILTER DROPDOWNS
-    // =========================================================================
-    function initFilterDropdowns() {
-        const weekSel = document.getElementById("weekFilter");
-        const weeks = [...new Set(questionBank.map(q => q.weekNum))].sort((a, b) => a - b);
-        weeks.forEach(w => {
-            const opt = document.createElement("option");
-            opt.value = String(w);
-            opt.textContent = `Week ${w} Only`;
-            weekSel.appendChild(opt);
-        });
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let userResponses = {};
+    let inQuiz = false;
+    let popupTimeout = null;
 
-        const subjSel = document.getElementById("subjectFilter");
-        SUBJECTS.forEach((s, idx) => {
-            const opt = document.createElement("option");
-            opt.value = String(idx);
-            opt.textContent = `[${s.week}] ${s.title}`;
-            subjSel.appendChild(opt);
-        });
+    function saveHistory() {
+        try { localStorage.setItem("quiz_missed_history", JSON.stringify(hist)); } catch (e) {}
     }
 
-    function fisherYates(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
+    function getMissedCount() {
+        return Object.keys(hist).filter(id => hist[id] > 0).length;
     }
 
-function rebuildActivePool() {
-  const wkVal = document.getElementById("weekFilter").value;
-  const subVal = document.getElementById("subjectFilter").value;
-  const diffVal = document.getElementById("diffFilter").value;
-  const statusVal = document.getElementById("statusFilter").value;
-  const lenVal = document.getElementById("lengthFilter").value;
-
-  let filtered = questionBank.filter(q => {
-    if (wkVal !== "all" && String(q.week) !== wkVal) return false;
-    if (subVal !== "all" && String(q.subjectIndex) !== subVal) return false;
-    if (diffVal !== "all" && q.difficulty !== diffVal) return false;
-    if (statusVal === "unanswered" && userAnswers[q.id]) return false;
-    if (statusVal === "missed" && !(missedHist[q.id] > 0)) return false;
-    return true;
-  });
-
-  if (lenVal !== "all") {
-    filtered = filtered.slice(0, Math.min(Number(lenVal), filtered.length));
-  }
-
-  activeQuizList = filtered;
-  currentIndex = 0;
-  renderQuiz();
-}
-
-    function shuffleAndRebuild() {
-        fisherYates(questionBank);
-        rebuildActivePool();
+    function clearMissedHistory() {
+        hist = {};
+        try { localStorage.removeItem("quiz_missed_history"); } catch (e) {}
+        renderHome();
     }
 
-    function resetQuiz() {
-        document.getElementById("statusFilter").value = "all";
-        unansweredOnlyAllView = false;
-        rebuildActivePool();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    // =========================================================================
-    // TOGGLES & HEADER UPDATES
-    // =========================================================================
-    function updateHeader() {
-        const stfuBtn = document.getElementById("stfuBtn");
-        stfuBtn.textContent = muted ? "Bring Back Erijah" : "STFU Erijah";
-        stfuBtn.classList.toggle("active", muted);
+    function updateStfuButton() {
+        const btn = document.getElementById("stfuBtn");
+        if (!btn) return;
+        btn.textContent = muted ? "Bring Back Erijah" : "STFU Erijah";
+        btn.classList.toggle("btn-muted-active", muted);
         if (muted) {
-            const a = document.getElementById("wrongAudio");
-            if (a) { a.pause(); a.currentTime = 0; }
+            const audio = document.getElementById("wrongAudio");
+            if (audio) { audio.pause(); audio.currentTime = 0; }
             clearTimeout(popupTimeout);
-            document.getElementById("wrongPopup").classList.add("hidden");
+            const popup = document.getElementById("wrongPopup");
+            if (popup) popup.classList.add("hidden");
         }
-
-        const formatBtn = document.getElementById("formatBtn");
-        formatBtn.textContent = formatMode === "mc" ? "Format: Multiple Choice" : "Format: Type-In";
-        formatBtn.classList.toggle("active", formatMode === "typein");
-
-        const modeBtn = document.getElementById("modeBtn");
-        modeBtn.textContent = viewMode === "one" ? "View: One by One" : "View: All at Once";
-        modeBtn.classList.toggle("active", viewMode === "one");
-
-        const orderBtn = document.getElementById("orderBtn");
-        orderBtn.textContent = orderMode === "random" ? "Order: Random" : "Order: Basics → Hard";
-        orderBtn.classList.toggle("active", orderMode === "basics_to_hard");
-
-        const total = activePool.length;
-        const answeredCount = userAnswers.filter(a => a !== null).length;
-        const correctCount = userAnswers.filter(a => a && a.isCorrect).length;
-        const unansweredCount = total - answeredCount;
-        const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
-
-        document.getElementById("scorePill").textContent = `Score: ${correctCount} / ${answeredCount} (${pct}%)`;
-        document.getElementById("progressBar").style.width = `${total > 0 ? Math.round((answeredCount / total) * 100) : 0}%`;
-
-        const unansweredBtn = document.getElementById("unansweredBtn");
-        if (viewMode === "all" && !quizCompleted) {
-            unansweredBtn.classList.remove("hidden");
-            unansweredBtn.textContent = `Unanswered Only (${unansweredCount})`;
-            unansweredBtn.classList.toggle("active", unansweredOnlyAllView);
-            document.getElementById("progressPill").textContent = `Answered ${answeredCount} of ${total}`;
-        } else {
-            unansweredBtn.classList.add("hidden");
-            document.getElementById("progressPill").textContent = `Q ${Math.min(currentIndex + 1, total)} of ${total}`;
-        }
-    }
-
-    function toggleFormatMode() {
-        formatMode = formatMode === "mc" ? "typein" : "mc";
-        renderQuiz();
-    }
-
-    function toggleViewMode() {
-        viewMode = viewMode === "one" ? "all" : "one";
-        try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
-        if (viewMode === "one") unansweredOnlyAllView = false;
-        renderQuiz();
-    }
-
-    function toggleOrderMode() {
-        orderMode = orderMode === "random" ? "basics_to_hard" : "random";
-        try { localStorage.setItem("quizOrderMode", orderMode); } catch (e) {}
-        rebuildActivePool();
-    }
-
-    function toggleUnansweredFilter() {
-        if (viewMode !== "all") return;
-        unansweredOnlyAllView = !unansweredOnlyAllView;
-        renderQuiz();
     }
 
     function toggleStfu() {
         muted = !muted;
         try { localStorage.setItem("stfuErijah", muted ? "1" : "0"); } catch (e) {}
-        updateHeader();
+        updateStfuButton();
     }
 
     function triggerWrongFeedback() {
@@ -2983,368 +2877,668 @@ function rebuildActivePool() {
             audio.play().catch(() => {});
         }
         const popup = document.getElementById("wrongPopup");
-        popup.classList.remove("hidden");
-        clearTimeout(popupTimeout);
-        popupTimeout = setTimeout(() => {
-            popup.classList.add("hidden");
-        }, 2000);
-    }
-
-    // =========================================================================
-    // IMAGE FALLBACK & LEVENSHTEIN SPELLING ENGINE
-    // =========================================================================
-    function handleImgError(imgEl, weekNum, filename) {
-        const attempt = Number(imgEl.dataset.attempt || 0);
-        const basePath = `Images/Reg 1/Week ${weekNum}/${filename}`;
-        const encPath = `Images/Reg%201/Week%20${weekNum}/${encodeURIComponent(filename)}`;
-        const relPath = `./Images/Reg 1/Week ${weekNum}/${filename}`;
-        const parentPath = `../Images/Reg 1/Week ${weekNum}/${filename}`;
-        const lowerPath = `images/Reg 1/Week ${weekNum}/${filename}`;
-        const altExt = filename.endsWith(".png")
-            ? `Images/Reg 1/Week ${weekNum}/${filename.slice(0, -4)}.PNG`
-            : `Images/Reg 1/Week ${weekNum}/${filename.slice(0, -4)}.png`;
-
-        const candidates = [encPath, relPath, parentPath, lowerPath, altExt];
-        if (attempt < candidates.length) {
-            imgEl.dataset.attempt = String(attempt + 1);
-            imgEl.src = candidates[attempt];
-        } else {
-            imgEl.parentElement.innerHTML = `<div class="img-missing-msg">Missing image: <strong>${filename}</strong> in <code>${basePath}</code></div>`;
+        if (popup) {
+            popup.classList.remove("hidden");
+            clearTimeout(popupTimeout);
+            popupTimeout = setTimeout(() => {
+                popup.classList.add("hidden");
+            }, 2000);
         }
     }
 
-    function getLevenshtein(a, b) {
-        const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-        for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-        for (let i = 1; i <= a.length; i++) {
-            for (let j = 1; j <= b.length; j++) {
-                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-                dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-            }
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
         }
-        return dp[a.length][b.length];
     }
 
-    function evaluateTypeIn(rawInput, acceptedList) {
-        const cleaned = rawInput.trim().toLowerCase().replace(/[^a-z0-9\s\-]/g, "").replace(/\s+/g, " ");
-        if (!cleaned) return { status: "empty" };
-
-        let bestDist = Infinity;
-        let closestTerm = acceptedList[0];
-
-        for (const cand of acceptedList) {
-            const cleanCand = cand.trim().toLowerCase().replace(/[^a-z0-9\s\-]/g, "").replace(/\s+/g, " ");
-            if (cleaned === cleanCand) {
-                return { status: "exact", match: cand };
-            }
-            const dist = getLevenshtein(cleaned, cleanCand);
-            if (dist < bestDist) {
-                bestDist = dist;
-                closestTerm = cand;
-            }
-        }
-
-        const threshold = closestTerm.length > 7 ? 2 : 1;
-        if (bestDist <= threshold) {
-            return { status: "typo", match: closestTerm };
-        }
-        return { status: "wrong", match: acceptedList[0] };
-    }
-
-    // =========================================================================
-    // CARD & FEEDBACK RENDERING (.feedback-box ARCHITECTURE)
-    // =========================================================================
-    function buildQuestionCardHTML(q, idx) {
-        const letters = ["A", "B", "C", "D"];
-        const state = userAnswers[idx];
-        const locked = state !== null;
-        const subj = SUBJECTS[q.subjectIndex] || { title: "Lower Extremity", week: q.week };
-
-        const cardClasses = ["q-card"];
-        if (viewMode === "all" && !locked) cardClasses.push("unanswered-highlight");
-
-        const tags = [
-            `<span class="badge week">${q.week}</span>`,
-            `<span class="badge">${subj.title}</span>`,
-            `<span class="badge">${q.difficulty.toUpperCase()}</span>`
-        ];
-        if (q.priority) tags.push(`<span class="badge priority">&#9733; High Yield</span>`);
-        if (viewMode === "all" && !locked) tags.push(`<span class="badge unanswered">UNANSWERED</span>`);
-
-        let interactiveHTML = "";
-        if (formatMode === "mc") {
-            const buttons = q.options.map((opt, optIdx) => {
-                let cls = "opt-btn";
-                if (locked) {
-                    if (opt.correct) cls += " correct";
-                    else if (state.selectedIdx === optIdx) cls += " incorrect";
-                    else cls += " dimmed";
+    function levenshteinDistance(a, b) {
+        const m = [];
+        for (let i = 0; i <= b.length; i++) m[i] = [i];
+        for (let j = 0; j <= a.length; j++) m[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                    m[i][j] = m[i - 1][j - 1];
+                } else {
+                    m[i][j] = Math.min(m[i - 1][j - 1] + 1, m[i][j - 1] + 1, m[i - 1][j] + 1);
                 }
-                return `<button class="${cls}" onclick="handleSelectMC(${idx}, ${optIdx})" ${locked ? "disabled" : ""}>
-                    <span class="opt-letter">${letters[optIdx]}.</span>
-                    <span>${opt.text}</span>
-                </button>`;
-            }).join("");
-            interactiveHTML = `<div class="options-list">${buttons}</div>`;
+            }
+        }
+        return m[b.length][a.length];
+    }
+
+    function checkAnswerFuzzy(userInput, acceptedList) {
+        const cleanInput = userInput.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
+        if (!cleanInput) return { isExact: false, isTypo: false, closestMatch: "", distance: 99 };
+        let lowestDistance = 999;
+        let matchedTarget = acceptedList[0];
+
+        for (const target of acceptedList) {
+            const cleanTarget = target.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
+            if (cleanInput === cleanTarget) {
+                return { isExact: true, isTypo: false, closestMatch: target, distance: 0 };
+            }
+            const dist = levenshteinDistance(cleanInput, cleanTarget);
+            if (dist < lowestDistance) {
+                lowestDistance = dist;
+                matchedTarget = target;
+            }
+        }
+        const allowedTypos = matchedTarget.length > 7 ? 2 : 1;
+        return {
+            isExact: false,
+            isTypo: lowestDistance <= allowedTypos,
+            closestMatch: matchedTarget,
+            distance: lowestDistance
+        };
+    }
+
+    function getFilteredPool() {
+        return questionBank.filter(q => {
+            if (!selectedSubjects.has(q.subjectIndex)) return false;
+            if (highYieldOnly && !q.priority) return false;
+            return true;
+        });
+    }
+
+    function toggleWeekFilter(wk) {
+        const indices = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
+        const allSelected = indices.every(i => selectedSubjects.has(i));
+        if (allSelected) {
+            indices.forEach(i => selectedSubjects.delete(i));
         } else {
-            const val = locked ? state.typedText : "";
-            interactiveHTML = `
-                <div class="typein-row">
-                    <input type="text" class="typein-input" id="typein-${idx}" placeholder="Type exact anatomical structure name..." value="${val.replace(/"/g, "&quot;")}" ${locked ? "disabled" : ""} onkeydown="if(event.key==='Enter') handleTypeIn(${idx})">
-                    <button class="typein-submit" id="submit-${idx}" onclick="handleTypeIn(${idx})" ${locked ? "disabled" : ""}>Submit</button>
-                </div>
-            `;
+            indices.forEach(i => selectedSubjects.add(i));
+        }
+        renderHome();
+    }
+
+    function toggleSubject(idx) {
+        if (selectedSubjects.has(idx)) {
+            selectedSubjects.delete(idx);
+        } else {
+            selectedSubjects.add(idx);
+        }
+        renderHome();
+    }
+
+    function selectAllSubjects() {
+        selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+        renderHome();
+    }
+
+    function clearAllSubjects() {
+        selectedSubjects.clear();
+        renderHome();
+    }
+
+    function toggleOrder() {
+        orderMode = (orderMode === "random") ? "tiered" : "random";
+        try { localStorage.setItem("quizOrderMode", orderMode); } catch (e) {}
+        renderHome();
+    }
+
+    function toggleHighYield() {
+        highYieldOnly = !highYieldOnly;
+        renderHome();
+    }
+
+    function togglePrioritizeMissed() {
+        prioritizeMissed = !prioritizeMissed;
+        renderHome();
+    }
+
+    function setFormatMode(fmt) {
+        quizFormat = fmt;
+        renderHome();
+    }
+
+    function setInitialViewMode(vm) {
+        viewMode = vm;
+        try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
+        updateHeaderControls();
+        renderHome();
+    }
+
+    function toggleViewMode() {
+        viewMode = (viewMode === "single") ? "all" : "single";
+        try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
+        if (viewMode === "single") unansweredOnlyAllView = false;
+        updateHeaderControls();
+        if (inQuiz) {
+            renderActiveQuiz();
+        } else {
+            renderHome();
+        }
+    }
+
+    function toggleUnansweredFilter() {
+        unansweredOnlyAllView = !unansweredOnlyAllView;
+        updateHeaderControls();
+        if (inQuiz && viewMode === "all") {
+            renderAllQuestions();
+        }
+    }
+
+    function updateHeaderControls() {
+        const modeBtn = document.getElementById("modeBtn");
+        const menuBtn = document.getElementById("menuBtn");
+        const progressPill = document.getElementById("progressPill");
+        const unansweredBtn = document.getElementById("unansweredBtn");
+        const scorePill = document.getElementById("scorePill");
+        const progressBar = document.getElementById("progressBar");
+
+        modeBtn.textContent = viewMode === "single" ? "View: One by One" : "View: All at Once";
+
+        if (!inQuiz) {
+            menuBtn.classList.add("hidden");
+            progressPill.classList.add("hidden");
+            unansweredBtn.classList.add("hidden");
+            scorePill.textContent = "Score: 0 / 0 (0%)";
+            progressBar.style.width = "0%";
+            return;
         }
 
-        const correctOpt = q.options.find(o => o.correct) || q.options[0];
-        let feedbackHTML = `<div class="feedback-box" id="feedback-${idx}"></div>`;
+        menuBtn.classList.remove("hidden");
+        progressPill.classList.remove("hidden");
 
-        if (locked) {
-            const boxType = state.isCorrect ? "correct" : "incorrect";
-            const bannerText = state.isCorrect ? "Correct!" : "Incorrect.";
-            const coreTakeaway = `<strong>${correctOpt.text}:</strong> ${correctOpt.why}`;
-            const listItems = q.options.map((opt, i) => {
-                const tag = opt.correct ? "[CORRECT]" : "[INCORRECT]";
-                return `<li><strong>${letters[i]}) ${opt.text} ${tag}:</strong> ${opt.why}</li>`;
-            }).join("");
+        const total = quizQuestions.length;
+        const answered = Object.keys(userResponses).length;
+        const correct = Object.values(userResponses).filter(r => r.isCorrect).length;
+        const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
 
-            feedbackHTML = `
-                <div class="feedback-box show ${boxType}" id="feedback-${idx}">
-                    <div class="status-banner">${bannerText}</div>
-                    <div class="explanation-text">${coreTakeaway}</div>
-                    <ul class="rationales-list">${listItems}</ul>
-                </div>
-            `;
+        scorePill.textContent = `Score: ${correct} / ${answered} (${pct}%)`;
+        progressBar.style.width = total > 0 ? `${Math.round((answered / total) * 100)}%` : "0%";
+
+        if (viewMode === "single") {
+            progressPill.textContent = `Q ${Math.min(currentIndex + 1, total)} of ${total}`;
+            unansweredBtn.classList.add("hidden");
+        } else {
+            progressPill.textContent = `Answered ${answered} of ${total}`;
+            const remaining = Math.max(0, total - answered);
+            unansweredBtn.classList.remove("hidden");
+            unansweredBtn.textContent = `Unanswered Only (${remaining})`;
+            unansweredBtn.classList.toggle("btn-accent", unansweredOnlyAllView);
         }
+    }
 
-        let navHTML = "";
-        if (viewMode === "one") {
-            const isLast = idx === activePool.length - 1;
-            const nextAction = isLast ? "showSummary()" : "stepCard(1)";
-            const nextLabel = isLast ? "Finish &amp; View Summary &rarr;" : "Next &rarr;";
-            navHTML = `
-                <div class="nav-bar">
-                    <button onclick="stepCard(-1)" ${idx === 0 ? "disabled" : ""}>&larr; Previous</button>
-                    <span>Question ${idx + 1} of ${activePool.length}</span>
-                    <button onclick="${nextAction}">${nextLabel}</button>
-                </div>
-            `;
-        }
+    function renderHome() {
+        inQuiz = false;
+        unansweredOnlyAllView = false;
+        updateHeaderControls();
 
-        return `
-            <div class="${cardClasses.join(" ")}" id="card-${idx}">
-                <div class="q-meta">
-                    <span>#${idx + 1} &bull; ${q.slideRef}</span>
-                    <div class="meta-tags">${tags.join("")}</div>
+        const root = document.getElementById("appRoot");
+        const filteredPool = getFilteredPool();
+        const totalFiltered = filteredPool.length;
+        const totalAll = questionBank.filter(q => !highYieldOnly || q.priority).length;
+        const uniqueWeeks = [...new Set(SUBJECTS.map(s => s.week))];
+        const missedCount = getMissedCount();
+
+        let weekChipsHTML = uniqueWeeks.map(wk => {
+            const modIndices = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
+            const active = modIndices.length > 0 && modIndices.every(i => selectedSubjects.has(i));
+            const count = questionBank.filter(q => q.week === wk && (!highYieldOnly || q.priority)).length;
+            return `<button class="chip ${active ? "active" : ""}" onclick="toggleWeekFilter('${wk}')">${wk} Only (${count})</button>`;
+        }).join("");
+
+        let moduleChipsHTML = SUBJECTS.map((sub, idx) => {
+            const active = selectedSubjects.has(idx);
+            const count = questionBank.filter(q => q.subjectIndex === idx && (!highYieldOnly || q.priority)).length;
+            return `<button class="chip module-chip ${active ? "active" : ""}" onclick="toggleSubject(${idx})">
+                <span>[${sub.week}] ${sub.title}</span>
+                <span>(${count})</span>
+            </button>`;
+        }).join("");
+
+        const disabledAttr = totalFiltered === 0 ? "disabled" : "";
+
+        root.innerHTML = `
+            <div class="dashboard-card">
+                <div class="dash-section">
+                    <span class="section-label">1. Quick Week &amp; Module Filter</span>
+                    <div class="chip-row" style="margin-bottom: 10px;">
+                        ${weekChipsHTML}
+                    </div>
+                    <div class="chip-row">
+                        <button class="chip ${selectedSubjects.size === SUBJECTS.length ? "active" : ""}" onclick="selectAllSubjects()">All Topics (${totalAll})</button>
+                        <button class="chip" onclick="selectAllSubjects()">Select All</button>
+                        <button class="chip" onclick="clearAllSubjects()">Clear</button>
+                    </div>
+                    <div class="module-grid">
+                        ${moduleChipsHTML}
+                    </div>
                 </div>
-                <div class="image-wrapper">
-                    <img src="Images/Reg 1/Week ${q.imgFolderWeek}/${q.image}" data-attempt="0" style="max-height: 460px; max-width: 100%; border-radius: 6px;" onerror="handleImgError(this, ${q.imgFolderWeek}, '${q.image.replace(/'/g, "\\'")}')" alt="Anatomical Plate">
+
+                <div class="dash-section">
+                    <span class="section-label">2. Lab Practical Format &amp; Display Mode</span>
+                    <div class="chip-row" style="margin-bottom: 10px;">
+                        <button class="chip ${quizFormat === "mc" ? "active" : ""}" onclick="setFormatMode('mc')">Multiple Choice (Identification)</button>
+                        <button class="chip ${quizFormat === "typein" ? "active" : ""}" onclick="setFormatMode('typein')">Type-In (Lab Spelling Enforcement)</button>
+                    </div>
+                    <div class="chip-row">
+                        <button class="chip ${viewMode === "single" ? "active" : ""}" onclick="setInitialViewMode('single')">One by One (Card View)</button>
+                        <button class="chip ${viewMode === "all" ? "active" : ""}" onclick="setInitialViewMode('all')">All at Once (Continuous List)</button>
+                    </div>
                 </div>
-                <div class="q-stem">${q.stem}</div>
-                ${interactiveHTML}
-                ${feedbackHTML}
-                ${navHTML}
+
+                <div class="dash-section">
+                    <span class="section-label">3. Progression, Priority &amp; History Filters</span>
+                    <div class="chip-row">
+                        <button class="chip ${orderMode === "tiered" ? "active" : ""}" onclick="toggleOrder()">
+                            ${orderMode === "random" ? "Order: Random" : "Order: Basics → Hard"}
+                        </button>
+                        <button class="chip ${highYieldOnly ? "active" : ""}" onclick="toggleHighYield()">
+                            &#9733; High Yield Only
+                        </button>
+                        <button class="chip ${prioritizeMissed ? "active" : ""}" onclick="togglePrioritizeMissed()">
+                            Prioritize Missed (${missedCount})
+                        </button>
+                        <button class="chip" onclick="clearMissedHistory()">
+                            Clear Missed History
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dash-section">
+                    <div class="pool-banner">
+                        <div>Active Pool: <span class="highlight">${totalFiltered} ${highYieldOnly ? "high-yield structures" : "structures"}</span> across <span class="highlight">${selectedSubjects.size}</span> modules selected.</div>
+                        <div>Format: <span class="highlight">${quizFormat === "mc" ? "Multiple Choice" : "Type-In Spelling"}</span></div>
+                    </div>
+                </div>
+
+                <div class="dash-section">
+                    <span class="section-label">4. Launch Lab Identification Drill</span>
+                    <div class="launcher-grid">
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(15)">Quickie (15)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(25)">Foreplay (25)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(35)">Play (35)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(50)">Marathon (50)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(100)">Sweat (100)</button>
+                        <button class="launcher-btn chafing" ${disabledAttr} onclick="launchQuiz(${totalFiltered})">Chafing (All ${totalFiltered})</button>
+                    </div>
+                </div>
             </div>
         `;
     }
 
-    function renderQuiz() {
-        const container = document.getElementById("mainContainer");
-        updateHeader();
+    function launchQuiz(limitOrPool) {
+        let pool = [];
+        if (Array.isArray(limitOrPool)) {
+            pool = JSON.parse(JSON.stringify(limitOrPool));
+            shuffleArray(pool);
+        } else {
+            const rawFiltered = getFilteredPool();
+            if (!rawFiltered.length) return;
+            pool = JSON.parse(JSON.stringify(rawFiltered));
+            shuffleArray(pool);
 
-        if (activePool.length === 0) {
-            container.innerHTML = `<div class="q-card" style="text-align:center; color:var(--muted);">No questions match the selected filters.</div>`;
-            return;
+            if (prioritizeMissed) {
+                pool.sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
+            }
+            const cap = Math.min(limitOrPool, pool.length);
+            pool = pool.slice(0, cap);
         }
 
-        if (viewMode === "one") {
-            container.innerHTML = buildQuestionCardHTML(activePool[currentIndex], currentIndex);
-            return;
+        if (orderMode === "tiered") {
+            pool.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
         }
 
-        const statusVal = document.getElementById("statusFilter").value;
-        const cards = activePool
-            .map((q, idx) => ({ q, idx }))
-            .filter(({ idx }) => {
-                if ((unansweredOnlyAllView || statusVal === "unanswered") && userAnswers[idx] !== null) return false;
-                return true;
-            })
-            .map(({ q, idx }) => buildQuestionCardHTML(q, idx))
-            .join("");
+        pool.forEach(q => shuffleArray(q.options));
 
-        const allDone = userAnswers.every(a => a !== null);
-        const finishHTML = allDone
-            ? `<div style="text-align:center; margin-top: 12px;"><button class="btn" onclick="showSummary()">View Final Results Summary</button></div>`
+        quizQuestions = pool;
+        currentIndex = 0;
+        userResponses = {};
+        unansweredOnlyAllView = false;
+        inQuiz = true;
+
+        updateHeaderControls();
+        renderActiveQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderActiveQuiz() {
+        if (viewMode === "single") {
+            renderSingleQuestion();
+        } else {
+            renderAllQuestions();
+        }
+    }
+
+    function buildImageHTML(q, displayNum) {
+        const wkFolder = `Week ${q.imgFolderWeek}`;
+        const encWkFolder = encodeURIComponent(wkFolder);
+        const encFile = encodeURIComponent(q.image);
+        const altExt = q.image.endsWith(".png")
+            ? `${q.image.slice(0, -4)}.PNG`
+            : `${q.image.slice(0, -4)}.png`;
+        const fallbacks = [
+            `Images/Reg%201/${encWkFolder}/${encFile}`,
+            `Images/Reg 1/${wkFolder}/${q.image}`,
+            `./Images/Reg 1/${wkFolder}/${q.image}`,
+            `../Images/Reg 1/${wkFolder}/${q.image}`,
+            `Images/Reg 1/${wkFolder}/${altExt}`,
+            `Images/Reg 1/${q.image}`
+        ];
+        const safeFallbacks = JSON.stringify(fallbacks).replace(/"/g, "&quot;");
+        return `
+            <div class="image-wrapper">
+                <img src="${fallbacks[0]}"
+                     alt="Lower Extremity Plate ${displayNum}"
+                     data-idx="0"
+                     data-paths="${safeFallbacks}"
+                     onerror="handleImgFallback(this, '${q.image.replace(/'/g, "\\'")}', '${wkFolder}')">
+            </div>
+        `;
+    }
+
+    function handleImgFallback(imgEl, filename, wkFolder) {
+        const paths = JSON.parse(imgEl.dataset.paths || "[]");
+        let idx = parseInt(imgEl.dataset.idx || "0", 10) + 1;
+        if (idx < paths.length) {
+            imgEl.dataset.idx = String(idx);
+            imgEl.src = paths[idx];
+        } else {
+            const parent = imgEl.parentElement;
+            imgEl.style.display = "none";
+            if (!parent.querySelector(".img-err-msg")) {
+                const msg = document.createElement("div");
+                msg.className = "img-err-msg";
+                msg.style.color = "#f87171";
+                msg.style.fontSize = "0.85rem";
+                msg.style.padding = "14px";
+                msg.innerHTML = `Image not found: <code>Images/Reg 1/${wkFolder}/${filename}</code>`;
+                parent.appendChild(msg);
+            }
+        }
+    }
+
+    function buildRationaleHTML(q, resp) {
+        const letters = ["A", "B", "C", "D"];
+        const bannerText = resp.isCorrect ? "Correct!" : "Incorrect.";
+        const panelClass = resp.isCorrect ? "is-correct" : "is-incorrect";
+        const typedNote = (quizFormat === "typein" && !resp.isCorrect)
+            ? `<div style="margin-bottom:8px;font-weight:700;color:#fca5a5;">Expected Structure: ${q.options.find(o => o.correct).text}</div>`
             : "";
 
-        container.innerHTML = (cards || `<div class="q-card" style="text-align:center; color:var(--muted);">All filtered questions have been answered.</div>`) + finishHTML;
+        const items = q.options.map((opt, idx) => {
+            const tag = opt.correct ? "[CORRECT]" : "[INCORRECT]";
+            const cls = opt.correct ? "rat-right" : "rat-wrong";
+            return `<div class="rat-item ${cls}"><strong>${letters[idx]}) ${opt.text} ${tag}:</strong> ${opt.why}</div>`;
+        }).join("");
+
+        return `
+            <div class="rationale-panel ${panelClass}">
+                <div class="status-banner">${bannerText}</div>
+                ${typedNote}
+                <div class="rat-list">${items}</div>
+            </div>
+        `;
     }
 
-    function recordOutcome(q, isCorrect) {
+    function buildQuestionCardHTML(q, qIdx, isAllMode) {
+        const resp = userResponses[q.id];
+        const isAnswered = !!resp;
+        const subTitle = SUBJECTS[q.subjectIndex].title;
+        const letters = ["A", "B", "C", "D"];
+
+        let phaseHTML = "";
+        if (orderMode === "tiered") {
+            const rank = DIFF_RANK[q.difficulty];
+            phaseHTML = `<div class="phase-banner">${PHASE_LABEL[rank]}</div>`;
+        }
+
+        const unansweredBadge = (isAllMode && !isAnswered)
+            ? `<span class="badge unanswered-tag">UNANSWERED</span>`
+            : "";
+
+        let interactionHTML = "";
+        if (quizFormat === "mc") {
+            const optsHTML = q.options.map((opt, oIdx) => {
+                let cls = "opt-btn";
+                if (isAnswered) {
+                    if (opt.correct) cls += " correct";
+                    else if (resp.chosenIndex === oIdx) cls += " incorrect";
+                    else cls += " dimmed";
+                }
+                return `
+                    <button class="${cls}" ${isAnswered ? "disabled" : ""} onclick="handleSelectMC(${qIdx}, ${oIdx})">
+                        <span class="opt-letter">${letters[oIdx]}.</span>
+                        <span>${opt.text}</span>
+                    </button>
+                `;
+            }).join("");
+            interactionHTML = `<div class="options-list">${optsHTML}</div>`;
+        } else {
+            const valAttr = isAnswered && resp.typedText ? `value="${resp.typedText.replace(/"/g, "&quot;")}"` : "";
+            interactionHTML = `
+                <div class="typein-row">
+                    <input type="text"
+                           class="typein-field"
+                           id="typein-${q.id}"
+                           placeholder="Type exact anatomical structure name..."
+                           autocomplete="off"
+                           autocorrect="off"
+                           spellcheck="false"
+                           ${valAttr}
+                           ${isAnswered ? "disabled" : ""}
+                           onkeydown="if(event.key==='Enter'){handleTypeIn(${qIdx});}">
+                    <button class="btn btn-accent" id="checkbtn-${q.id}" ${isAnswered ? "disabled" : ""} onclick="handleTypeIn(${qIdx})">Check</button>
+                </div>
+                <div id="warn-${q.id}"></div>
+            `;
+        }
+
+        const rationaleHTML = isAnswered ? buildRationaleHTML(q, resp) : "";
+        const cardClasses = `q-card ${(isAllMode && !isAnswered) ? "unanswered-all" : ""}`;
+
+        return `
+            <div class="${cardClasses}" id="card-${q.id}">
+                ${phaseHTML}
+                <div class="meta-tags">
+                    <span class="badge week">Q${qIdx + 1}</span>
+                    <span class="badge week">${q.week}</span>
+                    <span class="badge">${subTitle}</span>
+                    <span class="badge">Difficulty: ${q.difficulty.toUpperCase()}</span>
+                    ${q.priority ? `<span class="badge priority">&#9733; High-Yield Board</span>` : ""}
+                    ${unansweredBadge}
+                </div>
+                ${buildImageHTML(q, qIdx + 1)}
+                <div class="q-stem">${qIdx + 1}. ${q.stem}</div>
+                ${interactionHTML}
+                ${rationaleHTML}
+            </div>
+        `;
+    }
+
+    function renderSingleQuestion() {
+        const root = document.getElementById("appRoot");
+        if (!quizQuestions.length) {
+            renderHome();
+            return;
+        }
+        const q = quizQuestions[currentIndex];
+        const hasAnswered = !!userResponses[q.id];
+        const showPrev = currentIndex > 0;
+        const showNext = hasAnswered && currentIndex < quizQuestions.length - 1;
+
+        root.innerHTML = `
+            ${buildQuestionCardHTML(q, currentIndex, false)}
+            <div class="single-nav">
+                ${showPrev ? `<button class="btn" onclick="navSingle(-1)">&larr; Previous</button>` : `<div></div>`}
+                <span style="color:var(--text-muted);font-size:0.85rem;font-weight:700;">Question ${currentIndex + 1} of ${quizQuestions.length}</span>
+                ${showNext ? `<button class="btn btn-accent" onclick="navSingle(1)">Next Question &rarr;</button>` : `<div></div>`}
+            </div>
+        `;
+        updateHeaderControls();
+    }
+
+    function renderAllQuestions() {
+        const root = document.getElementById("appRoot");
+        const answeredCount = Object.keys(userResponses).length;
+        const total = quizQuestions.length;
+
+        const cardsHTML = quizQuestions.map((q, idx) => {
+            if (unansweredOnlyAllView && userResponses[q.id]) return "";
+            return buildQuestionCardHTML(q, idx, true);
+        }).join("");
+
+        const emptyUnansweredMsg = (unansweredOnlyAllView && answeredCount === total)
+            ? `<div class="dashboard-card" style="text-align:center;margin-bottom:16px;"><p style="color:var(--accent);font-weight:700;">All questions have been answered!</p></div>`
+            : "";
+
+        const finishBanner = (answeredCount === total)
+            ? `<div style="text-align:center;margin-top:16px;"><button class="btn btn-accent" style="padding:14px 28px;font-size:1rem;" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>`
+            : "";
+
+        root.innerHTML = `${emptyUnansweredMsg}${cardsHTML}${finishBanner}`;
+        updateHeaderControls();
+    }
+
+    function navSingle(delta) {
+        currentIndex = Math.max(0, Math.min(quizQuestions.length - 1, currentIndex + delta));
+        renderSingleQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function recordAnswer(q, isCorrect, chosenIndex, typedText) {
+        userResponses[q.id] = { isCorrect, chosenIndex, typedText };
         if (isCorrect) {
-            if (missedHistory[q.id]) {
-                delete missedHistory[q.id];
-                saveMissedHistory();
+            if (hist[q.id] && hist[q.id] > 0) {
+                hist[q.id] = Math.max(0, hist[q.id] - 1);
+                if (hist[q.id] === 0) delete hist[q.id];
             }
         } else {
-            missedHistory[q.id] = (missedHistory[q.id] || 0) + 1;
-            saveMissedHistory();
-            if (!sessionMissedIds.includes(q.id)) sessionMissedIds.push(q.id);
+            hist[q.id] = (hist[q.id] || 0) + 1;
             triggerWrongFeedback();
         }
+        saveHistory();
+        updateHeaderControls();
     }
 
-    function handleSelectMC(idx, optIdx) {
-        if (userAnswers[idx] !== null) return;
-        const q = activePool[idx];
-        const isCorrect = Boolean(q.options[optIdx].correct);
-        userAnswers[idx] = { isCorrect, selectedIdx: optIdx };
-        recordOutcome(q, isCorrect);
+    function handleSelectMC(qIdx, optIdx) {
+        const q = quizQuestions[qIdx];
+        if (!q || userResponses[q.id]) return;
 
-        updateHeader();
-        if (viewMode === "one") {
-            renderQuiz();
+        const isCorrect = q.options[optIdx].correct;
+        recordAnswer(q, isCorrect, optIdx, null);
+
+        if (viewMode === "single") {
+            renderSingleQuestion();
         } else {
-            const cardEl = document.getElementById(`card-${idx}`);
-            if (cardEl) cardEl.outerHTML = buildQuestionCardHTML(q, idx);
-            if (userAnswers.every(a => a !== null) && !document.getElementById("allDoneSummaryBtn")) {
-                document.getElementById("mainContainer").insertAdjacentHTML(
-                    "beforeend",
-                    `<div id="allDoneSummaryBtn" style="text-align:center; margin-top: 12px;"><button class="btn" onclick="showSummary()">View Final Results Summary</button></div>`
-                );
+            const existingCard = document.getElementById(`card-${q.id}`);
+            if (existingCard) {
+                if (unansweredOnlyAllView) {
+                    renderAllQuestions();
+                } else {
+                    existingCard.outerHTML = buildQuestionCardHTML(q, qIdx, true);
+                    if (Object.keys(userResponses).length === quizQuestions.length) {
+                        renderAllQuestions();
+                    }
+                }
             }
         }
     }
 
-    function handleTypeIn(idx) {
-        if (userAnswers[idx] !== null) return;
-        const q = activePool[idx];
-        const inputEl = document.getElementById(`typein-${idx}`);
-        const fbEl = document.getElementById(`feedback-${idx}`);
+    function handleTypeIn(qIdx) {
+        const q = quizQuestions[qIdx];
+        if (!q || userResponses[q.id]) return;
+
+        const inputEl = document.getElementById(`typein-${q.id}`);
+        const warnEl = document.getElementById(`warn-${q.id}`);
         if (!inputEl) return;
 
         const rawVal = inputEl.value;
-        const check = evaluateTypeIn(rawVal, q.accepted);
-        if (check.status === "empty") return;
+        if (!rawVal.trim()) return;
 
-        if (check.status === "typo") {
-            fbEl.className = "feedback-box show warning";
-            fbEl.innerHTML = `
-                <div class="status-banner">Spelling Mistake &mdash; Fix &amp; Resubmit</div>
-                <div class="spelling-note">Close match detected near <strong>"${check.match}"</strong>. Correct your spelling and resubmit to earn credit.</div>
-            `;
+        const check = checkAnswerFuzzy(rawVal, q.accepted);
+        if (check.isExact) {
+            recordAnswer(q, true, null, rawVal.trim());
+            if (viewMode === "single") {
+                renderSingleQuestion();
+            } else if (unansweredOnlyAllView || Object.keys(userResponses).length === quizQuestions.length) {
+                renderAllQuestions();
+            } else {
+                const existingCard = document.getElementById(`card-${q.id}`);
+                if (existingCard) existingCard.outerHTML = buildQuestionCardHTML(q, qIdx, true);
+            }
+        } else if (check.isTypo) {
+            inputEl.classList.add("spelling-warn");
             inputEl.focus();
             inputEl.select();
-            return;
-        }
-
-        const isCorrect = check.status === "exact";
-        userAnswers[idx] = { isCorrect, typedText: rawVal.trim() };
-        recordOutcome(q, isCorrect);
-
-        updateHeader();
-        if (viewMode === "one") {
-            renderQuiz();
+            if (warnEl) {
+                warnEl.innerHTML = `
+                    <div class="rationale-panel is-warning" style="margin-top:8px;">
+                        <div class="status-banner">Spelling Mistake — Correct &amp; Re-Submit!</div>
+                        <div>Close! Minor spelling error detected near <strong>"${check.closestMatch}"</strong>. Fix the spelling to earn credit.</div>
+                    </div>
+                `;
+            }
         } else {
-            const cardEl = document.getElementById(`card-${idx}`);
-            if (cardEl) cardEl.outerHTML = buildQuestionCardHTML(q, idx);
-            if (userAnswers.every(a => a !== null) && !document.getElementById("allDoneSummaryBtn")) {
-                document.getElementById("mainContainer").insertAdjacentHTML(
-                    "beforeend",
-                    `<div id="allDoneSummaryBtn" style="text-align:center; margin-top: 12px;"><button class="btn" onclick="showSummary()">View Final Results Summary</button></div>`
-                );
+            recordAnswer(q, false, null, rawVal.trim());
+            if (viewMode === "single") {
+                renderSingleQuestion();
+            } else if (unansweredOnlyAllView || Object.keys(userResponses).length === quizQuestions.length) {
+                renderAllQuestions();
+            } else {
+                const existingCard = document.getElementById(`card-${q.id}`);
+                if (existingCard) existingCard.outerHTML = buildQuestionCardHTML(q, qIdx, true);
             }
         }
     }
 
-    function stepCard(delta) {
-        const next = currentIndex + delta;
-        if (next >= 0 && next < activePool.length) {
-            if (document.getElementById("statusFilter").value === "unanswered") {
-                const remaining = activePool
-                    .map((q, i) => ({ q, i }))
-                    .filter(({ i }) => userAnswers[i] === null);
-                if (remaining.length > 0) {
-                    currentIndex = remaining[0].i;
-                    renderQuiz();
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                    return;
-                }
-            }
-            currentIndex = next;
-            renderQuiz();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-    }
-
-    // =========================================================================
-    // COMPLETION SUMMARY & RETAKE CONTROLS
-    // =========================================================================
     function showSummary() {
-        quizCompleted = true;
         unansweredOnlyAllView = false;
-        updateHeader();
-
-        const total = activePool.length;
-        const correct = userAnswers.filter(a => a && a.isCorrect).length;
+        const total = quizQuestions.length;
+        const correct = Object.values(userResponses).filter(r => r.isCorrect).length;
         const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
 
-        let tierText = "";
-        if (pct >= 90) tierText = "Absolute Gigachad. You drained that test dry.";
-        else if (pct >= 70) tierText = "You lasted less than 30 seconds. Time for a rematch.";
-        else tierText = "You really didn\u2019t fucking know that.";
+        let tierMsg = "";
+        if (pct >= 90) {
+            tierMsg = "Absolute Gigachad. You drained that test dry.";
+        } else if (pct >= 70) {
+            tierMsg = "You lasted less than 30 seconds. Time for a rematch.";
+        } else {
+            tierMsg = "You really didn’t fucking know that.";
+        }
 
-        const reviewMissedBtn = sessionMissedIds.length > 0
-            ? `<button class="btn" onclick="reviewMissedOnly()">Review Missed (${sessionMissedIds.length})</button>`
+        const missedPool = quizQuestions.filter(q => !userResponses[q.id] || !userResponses[q.id].isCorrect);
+        const reviewBtnHTML = missedPool.length > 0
+            ? `<button class="btn btn-accent" id="summaryReviewBtn">Review Missed (${missedPool.length})</button>`
             : "";
 
-        document.getElementById("mainContainer").innerHTML = `
+        document.getElementById("unansweredBtn").classList.add("hidden");
+        document.getElementById("progressPill").textContent = "Complete";
+        document.getElementById("scorePill").textContent = `Score: ${correct} / ${total} (${pct}%)`;
+        document.getElementById("progressBar").style.width = "100%";
+
+        const root = document.getElementById("appRoot");
+        root.innerHTML = `
             <div class="summary-card">
-                <h2>Lab Practical Complete!</h2>
-                <div class="summary-score">${correct} / ${total} (${pct}%)</div>
-                <div class="summary-tier">${tierText}</div>
-                <div>
-                    <button class="btn" onclick="retakeCurrentSet()">Retake Current Set</button>
-                    ${reviewMissedBtn}
-                    <button class="btn" onclick="resetQuiz()">Reset Quiz</button>
-                    <a href="index.html" class="btn btn-hub">Back to Hub</a>
+                <h2>Lower Extremity Practical Complete</h2>
+                <div class="summary-score">Final Score: ${correct} / ${total} (${pct}%)</div>
+                <div class="summary-tier">${tierMsg}</div>
+                <div class="summary-actions">
+                    <button class="btn btn-accent" id="summaryRetakeBtn">Retake Current Set</button>
+                    ${reviewBtnHTML}
+                    <button class="btn" onclick="renderHome()">Back to Menu</button>
+                    <a href="index.html" class="btn">Back to Hub</a>
                 </div>
             </div>
         `;
+
+        document.getElementById("summaryRetakeBtn").addEventListener("click", () => {
+            launchQuiz(quizQuestions);
+        });
+        const revBtn = document.getElementById("summaryReviewBtn");
+        if (revBtn) {
+            revBtn.addEventListener("click", () => {
+                launchQuiz(missedPool);
+            });
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function retakeCurrentSet() {
-        activePool = fisherYates(activePool.map(q => ({
-            ...q,
-            options: fisherYates(q.options.map(o => ({ ...o })))
-        })));
-        userAnswers = new Array(activePool.length).fill(null);
-        sessionMissedIds = [];
-        currentIndex = 0;
-        quizCompleted = false;
-        unansweredOnlyAllView = false;
-        renderQuiz();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function reviewMissedOnly() {
-        const missedSet = activePool.filter(q => sessionMissedIds.includes(q.id));
-        if (missedSet.length === 0) return;
-        activePool = fisherYates(missedSet.map(q => ({
-            ...q,
-            options: fisherYates(q.options.map(o => ({ ...o })))
-        })));
-        userAnswers = new Array(activePool.length).fill(null);
-        sessionMissedIds = [];
-        currentIndex = 0;
-        quizCompleted = false;
-        unansweredOnlyAllView = false;
-        renderQuiz();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    
     window.addEventListener("keydown", (e) => {
         const isRefreshKey = e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r");
         if (isRefreshKey) {
@@ -3358,6 +3552,7 @@ function rebuildActivePool() {
         e.preventDefault();
         e.returnValue = "";
     });
+
     window.onload = function() {
         updateStfuButton();
         renderHome();
