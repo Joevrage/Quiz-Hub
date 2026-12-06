@@ -3231,17 +3231,22 @@
       return html;
     }
 
-    function renderSingleQuestion() {
+function renderSingleQuestion() {
       const qObj = quizQuestions[currentIndex];
       const hasAnswered = Boolean(userAnswers[qObj.id]);
+      const allAnswered = Object.keys(userAnswers).length === quizQuestions.length;
       const showPrev = currentIndex > 0;
       const showNext = hasAnswered && currentIndex < quizQuestions.length - 1;
+      const showFinish = allAnswered && currentIndex === quizQuestions.length - 1;
 
       let navHtml = "";
-      if (showPrev || showNext) {
+      if (showPrev || showNext || showFinish) {
         navHtml = `<div class="nav-bar">
           <div>${showPrev ? `<button type="button" class="btn" onclick="navigateSingle(-1)">&larr; Previous</button>` : ""}</div>
-          <div>${showNext ? `<button type="button" class="btn primary" onclick="navigateSingle(1)">Next Question &rarr;</button>` : ""}</div>
+          <div>
+            ${showNext ? `<button type="button" class="btn primary" onclick="navigateSingle(1)">Next Question &rarr;</button>` : ""}
+            ${showFinish ? `<button type="button" class="btn primary" onclick="showSummary()">View Results &rarr;</button>` : ""}
+          </div>
         </div>`;
       }
 
@@ -3281,7 +3286,7 @@
       }
     }
 
-    function handleSelect(qId, optIdx) {
+function handleSelect(qId, optIdx) {
       if (userAnswers[qId]) return;
       const qObj = quizQuestions.find(item => item.id === qId);
       if (!qObj) return;
@@ -3293,18 +3298,13 @@
         missedHist[qId] = (missedHist[qId] || 0) + 1;
         saveMissedHistory();
         triggerWrongFeedback();
+      } else if (missedHist[qId]) {
+        missedHist[qId] = Math.max(0, missedHist[qId] - 1);
+        if (missedHist[qId] === 0) delete missedHist[qId];
+        saveMissedHistory();
       }
 
-      const answeredCount = Object.keys(userAnswers).length;
-
       if (viewMode === "single") {
-        if (answeredCount === quizQuestions.length && currentIndex === quizQuestions.length - 1) {
-          renderQuizView();
-          setTimeout(() => {
-            showSummary();
-          }, 900);
-          return;
-        }
         renderQuizView();
       } else {
         const scrollY = window.scrollY;
