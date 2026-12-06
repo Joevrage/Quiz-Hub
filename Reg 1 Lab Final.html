@@ -1,6 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <div class="controls">
+  <select id="weekFilter" onchange="rebuildActivePool()">
+    <option value="all">All Weeks</option>
+  </select>
+
+  <select id="subjectFilter" onchange="rebuildActivePool()">
+    <option value="all">All Modules</option>
+  </select>
+
+  <select id="diffFilter" onchange="rebuildActivePool()">
+    <option value="all">All Difficulties</option>
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+  </select>
+
+  <select id="statusFilter" onchange="rebuildActivePool()">
+    <option value="all">All Questions</option>
+    <option value="unanswered">Unanswered Only</option>
+    <option value="missed">Missed Only</option>
+  </select>
+
+  <select id="lengthFilter" onchange="rebuildActivePool()">
+    <option value="all">Length: Chafing (All)</option>
+    <option value="15">Length: Quickie (15 Qs)</option>
+    <option value="25">Length: Foreplay (25 Qs)</option>
+    <option value="35">Length: Play (35 Qs)</option>
+    <option value="50">Length: Marathon (50 Qs)</option>
+    <option value="100">Length: Sweat (100 Qs)</option>
+  </select>
+
+  <button id="viewToggle">View: All at Once</button>
+  <button id="shuffleBtn">Shuffle Questions</button>
+  <button id="resetBtn" class="primary">Reset Quiz</button>
+</div>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Regional Anatomy I — Lower Extremity Lab Practical Identification (Weeks 6–8)</title>
@@ -2889,44 +2924,30 @@
         return arr;
     }
 
-    function rebuildActivePool() {
-        const weekVal = document.getElementById("weekFilter").value;
-        const subjVal = document.getElementById("subjectFilter").value;
-        const diffVal = document.getElementById("diffFilter").value;
-        const statusVal = document.getElementById("statusFilter").value;
-        const lenVal = document.getElementById("lengthFilter").value;
+function rebuildActivePool() {
+  const wkVal = document.getElementById("weekFilter").value;
+  const subVal = document.getElementById("subjectFilter").value;
+  const diffVal = document.getElementById("diffFilter").value;
+  const statusVal = document.getElementById("statusFilter").value;
+  const lenVal = document.getElementById("lengthFilter").value;
 
-        let filtered = questionBank.filter(q => {
-            if (weekVal !== "all" && q.weekNum !== Number(weekVal)) return false;
-            if (subjVal !== "all" && q.subjectIndex !== Number(subjVal)) return false;
-            if (diffVal !== "all" && q.difficulty !== diffVal) return false;
-            if (statusVal === "missed" && !(missedHistory[q.id] > 0)) return false;
-            return true;
-        }).map(q => {
-            const clone = { ...q, options: q.options.map(o => ({ ...o })) };
-            fisherYates(clone.options);
-            return clone;
-        });
+  let filtered = questionBank.filter(q => {
+    if (wkVal !== "all" && String(q.week) !== wkVal) return false;
+    if (subVal !== "all" && String(q.subjectIndex) !== subVal) return false;
+    if (diffVal !== "all" && q.difficulty !== diffVal) return false;
+    if (statusVal === "unanswered" && userAnswers[q.id]) return false;
+    if (statusVal === "missed" && !(missedHist[q.id] > 0)) return false;
+    return true;
+  });
 
-        if (orderMode === "basics_to_hard") {
-            filtered.sort((a, b) => (DIFF_RANK[a.difficulty] || 2) - (DIFF_RANK[b.difficulty] || 2) || a.id - b.id);
-        } else {
-            fisherYates(filtered);
-        }
+  if (lenVal !== "all") {
+    filtered = filtered.slice(0, Math.min(Number(lenVal), filtered.length));
+  }
 
-        if (lenVal !== "all") {
-            const limit = Number(lenVal);
-            filtered = filtered.slice(0, Math.min(limit, filtered.length));
-        }
-
-        activePool = filtered;
-        userAnswers = new Array(activePool.length).fill(null);
-        sessionMissedIds = [];
-        currentIndex = 0;
-        quizCompleted = false;
-        unansweredOnlyAllView = false;
-        renderQuiz();
-    }
+  activeQuizList = filtered;
+  currentIndex = 0;
+  renderQuiz();
+}
 
     function shuffleAndRebuild() {
         fisherYates(questionBank);
