@@ -3,23 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Regional Anatomy I — Lower Extremity Lab Practical Identification (Weeks 6–8)</title>
+    <title>Regional Anatomy I — Lower Extremity Lab Practical (Weeks 6–8)</title>
     <style>
         :root {
-            --bg: #0f0f0f;
-            --surface: #1a1a1a;
-            --surface-hover: #242424;
-            --border: #2e2e2e;
-            --text: #ffffff;
-            --muted: #a0a0a0;
+            --bg-canvas: #0f0f0f;
+            --bg-card: #1a1a1a;
+            --bg-elevated: #242424;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
             --accent: #ff9900;
-            --accent-dim: rgba(255, 153, 0, 0.16);
-            --green: #22c55e;
-            --green-bg: #14532d;
-            --red: #ef4444;
-            --red-bg: #7f1d1d;
-            --yellow: #eab308;
-            --yellow-bg: rgba(161, 98, 7, 0.35);
+            --accent-dim: rgba(255, 153, 0, 0.15);
+            --border-default: #2a2a2a;
+            --border-subtle: #333333;
+            --correct-bg: #14532d;
+            --correct-border: #22c55e;
+            --incorrect-bg: #7f1d1d;
+            --incorrect-border: #ef4444;
+            --warning-bg: rgba(161, 98, 7, 0.35);
+            --warning-border: #eab308;
+            --warning-text: #fef08a;
         }
 
         * {
@@ -30,121 +32,111 @@
         }
 
         body {
-            background-color: var(--bg);
-            color: var(--text);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
             line-height: 1.5;
-            padding-bottom: 80px;
+            min-height: 100vh;
         }
 
-        /* Sticky Top Header */
-        header {
+        .sticky-header {
             position: sticky;
             top: 0;
             z-index: 1000;
-            background-color: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 12px 18px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+        }
+
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 12px 16px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+            gap: 10px;
         }
 
         .header-left {
             display: flex;
             align-items: center;
             gap: 12px;
-            flex-wrap: wrap;
         }
 
-        .title-block h1 {
-            font-size: 1.1rem;
+        .title-group h1 {
+            font-size: 1.08rem;
             font-weight: 800;
             color: var(--accent);
-            letter-spacing: 0.2px;
+            letter-spacing: 0.3px;
         }
 
-        .title-block span {
-            display: block;
+        .title-group .subtitle {
             font-size: 0.78rem;
-            color: var(--muted);
-            margin-top: 2px;
+            color: var(--text-muted);
         }
 
         .header-right {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
         }
 
         .btn {
-            background-color: var(--surface-hover);
-            color: var(--text);
-            border: 1px solid var(--border);
-            border-radius: 6px;
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 7px;
             padding: 6px 12px;
             font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
-            font-family: inherit;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+            justify-content: center;
+            transition: all 0.15s ease;
+            font-family: inherit;
         }
 
         .btn:hover:not(:disabled) {
             border-color: var(--accent);
-            color: var(--accent);
+            background-color: #2d2d2d;
         }
 
-        .btn.active {
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-accent,
+        .btn-muted-active {
             background-color: var(--accent);
             color: #000000;
             border-color: var(--accent);
         }
 
-        .btn.accent-btn {
-            background-color: var(--accent);
-            color: #000000;
-            border-color: var(--accent);
-            font-weight: 800;
-        }
-
-        .btn.accent-btn:hover:not(:disabled) {
-            opacity: 0.92;
-            color: #000000;
+        .btn-accent:hover:not(:disabled) {
+            background-color: #ffad33;
         }
 
         .pill {
-            background-color: var(--surface-hover);
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-size: 0.82rem;
-            font-weight: 700;
-            padding: 5px 12px;
+            background-color: var(--accent-dim);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 11px;
             border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
             white-space: nowrap;
         }
 
-        .pill.score {
-            border-color: var(--accent);
-            color: var(--accent);
-            background-color: var(--accent-dim);
-        }
-
         .progress-track {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            width: 100%;
             height: 3px;
-            background-color: #252525;
+            background-color: var(--border-default);
         }
 
         .progress-fill {
@@ -154,57 +146,64 @@
             transition: width 0.25s ease;
         }
 
-        /* Main Container */
-        .container {
+        .main-wrap {
             max-width: 960px;
-            margin: 20px auto;
-            padding: 0 14px;
+            margin: 0 auto;
+            padding: 18px 14px 48px;
         }
 
-        /* Dashboard Cards */
-        .dash-card {
-            background-color: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 16px;
+        .dashboard-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 20px;
         }
 
-        .dash-title {
-            font-size: 0.85rem;
+        .dash-section {
+            margin-bottom: 20px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border-default);
+        }
+
+        .dash-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .section-label {
+            display: block;
+            font-size: 0.78rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            color: var(--accent);
+            color: var(--text-muted);
             margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
         }
 
         .chip-row {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
+            align-items: center;
         }
 
         .chip {
-            background-color: var(--surface-hover);
-            color: var(--text);
-            border: 1px solid var(--border);
+            background-color: var(--bg-elevated);
+            color: var(--text-muted);
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
             padding: 7px 12px;
             font-size: 0.82rem;
             font-weight: 700;
             cursor: pointer;
-            font-family: inherit;
             transition: all 0.15s ease;
+            font-family: inherit;
         }
 
         .chip:hover {
             border-color: var(--accent);
+            color: var(--text-main);
         }
 
         .chip.active {
@@ -213,20 +212,38 @@
             border-color: var(--accent);
         }
 
-        .pool-banner {
-            background-color: #141414;
-            border: 1px solid var(--accent);
-            border-radius: 8px;
-            padding: 11px 15px;
-            font-size: 0.9rem;
-            font-weight: 800;
-            color: var(--accent);
-            margin-bottom: 16px;
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .module-chip {
+            text-align: left;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
             gap: 8px;
+        }
+
+        .pool-banner {
+            background-color: var(--accent-dim);
+            border: 1px solid rgba(255, 153, 0, 0.4);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pool-banner span.highlight {
+            color: var(--accent);
         }
 
         .launcher-grid {
@@ -236,27 +253,32 @@
         }
 
         .launcher-btn {
-            background-color: var(--surface-hover);
-            color: var(--text);
-            border: 1.5px solid var(--border);
-            border-radius: 8px;
-            padding: 13px 14px;
-            font-size: 0.9rem;
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
             font-weight: 800;
             cursor: pointer;
-            font-family: inherit;
             text-align: center;
             transition: all 0.15s ease;
+            font-family: inherit;
         }
 
         .launcher-btn:hover:not(:disabled) {
+            background-color: var(--accent);
+            color: #000000;
             border-color: var(--accent);
-            background-color: #2c2c2c;
             transform: translateY(-1px);
         }
 
         .launcher-btn.chafing {
-            border-color: var(--accent);
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .launcher-btn.chafing:hover:not(:disabled) {
             background-color: var(--accent);
             color: #000000;
         }
@@ -266,92 +288,95 @@
             cursor: not-allowed;
         }
 
-        /* Question Card */
         .q-card {
-            background-color: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
             padding: 18px;
             margin-bottom: 18px;
+            transition: border-color 0.2s ease;
         }
 
-        .q-card.unanswered-highlight {
+        .q-card.unanswered-all {
             border-color: rgba(255, 153, 0, 0.45);
         }
 
-        .q-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
+        .phase-banner {
+            background-color: var(--accent-dim);
+            border-left: 4px solid var(--accent);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 6px 10px;
+            border-radius: 4px;
             margin-bottom: 12px;
-            font-size: 0.8rem;
-            color: var(--muted);
-            font-weight: 700;
         }
 
         .meta-tags {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
+            margin-bottom: 12px;
             align-items: center;
         }
 
         .badge {
-            background-color: var(--surface-hover);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.74rem;
-            font-weight: 800;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background-color: var(--bg-elevated);
+            color: var(--text-muted);
+            border: 1px solid var(--border-subtle);
         }
 
         .badge.week {
-            border-color: var(--accent);
             color: var(--accent);
+            border-color: var(--accent);
         }
 
         .badge.priority {
             background-color: var(--accent-dim);
-            border-color: var(--accent);
             color: var(--accent);
+            border-color: var(--accent);
         }
 
-        .badge.unanswered {
-            background-color: rgba(255, 153, 0, 0.18);
-            border-color: rgba(255, 153, 0, 0.55);
+        .badge.unanswered-tag {
+            background-color: rgba(255, 153, 0, 0.2);
             color: var(--accent);
+            border-color: var(--accent);
         }
 
         .image-wrapper {
-            background: #000000;
-            border-radius: 8px;
-            padding: 8px;
             text-align: center;
             margin-bottom: 14px;
-            border: 1px solid var(--border);
+            background-color: #050505;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-default);
+            min-height: 210px;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 200px;
         }
 
-        .img-missing-msg {
-            color: var(--red);
-            background: rgba(239, 68, 68, 0.14);
-            border: 1px dashed var(--red);
-            padding: 14px;
+        .image-wrapper img {
+            max-width: 100%;
+            max-height: 460px;
+            height: auto;
             border-radius: 6px;
-            font-size: 0.86rem;
+            display: block;
+            margin: 0 auto;
         }
 
         .q-stem {
-            font-size: 1.04rem;
+            font-size: 1.03rem;
             font-weight: 700;
-            color: var(--text);
+            color: var(--text-main);
             margin-bottom: 14px;
+            line-height: 1.45;
         }
 
         .options-list {
@@ -363,25 +388,19 @@
         .opt-btn {
             width: 100%;
             text-align: left;
-            background-color: var(--surface-hover);
-            color: var(--text);
-            border: 1.5px solid var(--border);
-            border-radius: 7px;
-            padding: 11px 14px;
+            background-color: var(--bg-elevated);
+            color: var(--text-main);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 12px 14px;
             font-size: 0.94rem;
-            font-weight: 600;
-            font-family: inherit;
+            font-weight: 500;
             cursor: pointer;
             display: flex;
             align-items: flex-start;
             gap: 10px;
-            transition: border-color 0.15s, background-color 0.15s;
-        }
-
-        .opt-btn .opt-letter {
-            color: var(--accent);
-            font-weight: 800;
-            min-width: 20px;
+            transition: all 0.15s ease;
+            font-family: inherit;
         }
 
         .opt-btn:hover:not(:disabled) {
@@ -393,169 +412,166 @@
             cursor: default;
         }
 
-        .opt-btn.correct {
-            background-color: var(--green-bg) !important;
-            border-color: var(--green) !important;
-            color: #ffffff !important;
+        .opt-btn.dimmed {
+            opacity: 0.55;
         }
 
-        .opt-btn.correct .opt-letter {
-            color: #4ade80 !important;
+        .opt-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: #ffffff !important;
+            opacity: 1 !important;
+            font-weight: 700;
         }
 
         .opt-btn.incorrect {
-            background-color: var(--red-bg) !important;
-            border-color: var(--red) !important;
+            background-color: var(--incorrect-bg) !important;
+            border-color: var(--incorrect-border) !important;
             color: #ffffff !important;
+            opacity: 1 !important;
+            font-weight: 700;
         }
 
+        .opt-letter {
+            color: var(--accent);
+            font-weight: 800;
+            min-width: 18px;
+        }
+
+        .opt-btn.correct .opt-letter,
         .opt-btn.incorrect .opt-letter {
-            color: #fca5a5 !important;
+            color: #ffffff;
         }
 
-        /* Type-In Mode */
         .typein-row {
             display: flex;
             gap: 8px;
+            margin-bottom: 10px;
         }
 
-        .typein-input {
+        .typein-field {
             flex: 1;
-            background-color: var(--surface-hover);
-            color: var(--text);
-            border: 1.5px solid var(--border);
-            border-radius: 7px;
+            background-color: var(--bg-elevated);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 8px;
             padding: 11px 14px;
             font-size: 0.96rem;
-            font-family: inherit;
+            color: var(--text-main);
             outline: none;
+            font-family: inherit;
         }
 
-        .typein-input:focus {
+        .typein-field:focus {
             border-color: var(--accent);
         }
 
-        .typein-input:disabled {
-            opacity: 0.75;
+        .typein-field.spelling-warn {
+            border-color: var(--warning-border) !important;
+            background-color: rgba(66, 32, 6, 0.45) !important;
+        }
+
+        .typein-field:disabled {
+            opacity: 0.7;
             cursor: not-allowed;
         }
 
-        .typein-submit {
-            background-color: var(--accent);
-            color: #000000;
-            border: none;
-            border-radius: 7px;
-            padding: 0 20px;
-            font-weight: 800;
-            font-size: 0.9rem;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .typein-submit:disabled {
-            background-color: #3a3a3a;
-            color: #888888;
-            cursor: not-allowed;
-        }
-
-        .spell-warning {
-            margin-top: 9px;
-            padding: 10px 14px;
-            background-color: var(--yellow-bg);
-            border: 1px solid var(--yellow);
-            color: #fef08a;
-            border-radius: 6px;
-            font-size: 0.88rem;
-            font-weight: 700;
-        }
-
-        /* Rationale Box */
-        .rationale-box {
+        .rationale-panel {
             margin-top: 14px;
-            padding: 14px;
-            background-color: #141414;
-            border: 1px solid var(--border);
             border-radius: 8px;
+            padding: 14px;
             font-size: 0.88rem;
+        }
+
+        .rationale-panel.is-correct {
+            background-color: rgba(20, 83, 45, 0.32);
+            border: 1px solid var(--correct-border);
+        }
+
+        .rationale-panel.is-incorrect {
+            background-color: rgba(127, 29, 29, 0.32);
+            border: 1px solid var(--incorrect-border);
+        }
+
+        .rationale-panel.is-warning {
+            background-color: var(--warning-bg);
+            border: 1.5px solid var(--warning-border);
+            color: var(--warning-text);
         }
 
         .status-banner {
+            font-size: 1rem;
             font-weight: 800;
-            font-size: 0.98rem;
-            margin-bottom: 10px;
-            letter-spacing: 0.3px;
+            margin-bottom: 8px;
         }
 
-        .status-banner.is-right {
-            color: var(--green);
+        .rationale-panel.is-correct .status-banner {
+            color: #4ade80;
         }
 
-        .status-banner.is-wrong {
-            color: var(--red);
+        .rationale-panel.is-incorrect .status-banner {
+            color: #f87171;
         }
 
-        .rationale-item {
+        .rationale-panel.is-warning .status-banner {
+            color: #facc15;
+        }
+
+        .rat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .rat-item {
             padding: 7px 10px;
-            margin-bottom: 6px;
-            border-radius: 5px;
+            border-radius: 6px;
+            line-height: 1.42;
             border-left: 3px solid transparent;
         }
 
-        .rationale-item.is-right {
-            background-color: rgba(34, 197, 94, 0.14);
-            border-left-color: var(--green);
-            color: #dcfce7;
+        .rat-item.rat-right {
+            background-color: rgba(20, 83, 45, 0.45);
+            border-left-color: var(--correct-border);
+            color: #ecfdf5;
         }
 
-        .rationale-item.is-wrong {
-            background-color: rgba(239, 68, 68, 0.14);
-            border-left-color: var(--red);
-            color: #fee2e2;
+        .rat-item.rat-wrong {
+            background-color: rgba(127, 29, 29, 0.35);
+            border-left-color: var(--incorrect-border);
+            color: #fef2f2;
         }
 
-        .nav-bar {
+        .single-nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background-color: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px 16px;
+            gap: 10px;
             margin-top: 12px;
         }
 
-        .nav-bar span {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--muted);
-        }
-
-        /* Summary Card */
         .summary-card {
-            background-color: var(--surface);
+            background-color: var(--bg-card);
             border: 2px solid var(--accent);
-            border-radius: 10px;
-            padding: 24px;
+            border-radius: 12px;
+            padding: 26px 20px;
             text-align: center;
-            margin-top: 16px;
         }
 
         .summary-card h2 {
             color: var(--accent);
-            font-size: 1.4rem;
-            margin-bottom: 8px;
+            font-size: 1.45rem;
+            margin-bottom: 10px;
         }
 
         .summary-score {
-            font-size: 2rem;
-            font-weight: 900;
-            color: var(--text);
-            margin: 8px 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
         }
 
         .summary-tier {
             font-size: 1.05rem;
-            font-weight: 800;
+            font-weight: 700;
             color: var(--accent);
             margin-bottom: 18px;
         }
@@ -565,10 +581,12 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 10px;
-            margin-top: 14px;
         }
 
-        /* Wrong Popup */
+        .hidden {
+            display: none !important;
+        }
+
         .wrong-popup {
             position: fixed;
             top: 50%;
@@ -576,24 +594,21 @@
             transform: translate(-50%, -50%);
             z-index: 2500;
             pointer-events: none;
-            animation: popIn 0.15s ease-out;
+            animation: popIn 0.14s ease-out;
         }
 
         .wrong-popup img {
-            max-width: 80vw;
-            max-height: 55vh;
+            max-width: 78vw;
+            max-height: 52vh;
             border-radius: 12px;
-            border: 3px solid var(--red);
+            border: 3px solid var(--incorrect-border);
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9);
-            background: #111111;
-        }
-
-        .hidden {
-            display: none !important;
+            background-color: #111;
+            object-fit: contain;
         }
 
         @keyframes popIn {
-            from { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+            from { transform: translate(-50%, -50%) scale(0.86); opacity: 0; }
             to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
         }
     </style>
@@ -606,31 +621,33 @@
 </audio>
 
 <div id="wrongPopup" class="wrong-popup hidden">
-    <img id="wrongImage" src="Erijah.png" onerror="this.onerror=null;this.src='wrong-answer.png';" alt="Wrong Answer">
+    <img id="wrongImage" src="Erijah.png" alt="Wrong Answer" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='wrong-answer.png';}else{this.parentElement.classList.add('hidden');}">
 </div>
 
-<header>
-    <div class="header-left">
-        <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
-        <div class="title-block">
-            <h1>Regional Anatomy I — Lower Extremity Lab Practical</h1>
-            <span>Weeks 6–8 Visual Identification (Gluteal, Thigh, Knee, Leg, Ankle &amp; Foot)</span>
+<header class="sticky-header">
+    <div class="header-inner">
+        <div class="header-left">
+            <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+            <div class="title-group">
+                <h1>Regional Anatomy I — Lower Extremity Lab Practical</h1>
+                <div class="subtitle">Weeks 6–8 Visual Structure Identification</div>
+            </div>
         </div>
-    </div>
-    <div class="header-right">
-        <button class="btn hidden" id="unansweredBtn" onclick="toggleUnansweredFilter()">Unanswered Only (0)</button>
-        <button class="btn" id="modeBtn" onclick="toggleViewMode()">View: All at Once</button>
-        <button class="btn" id="stfuBtn" onclick="toggleStfu()">STFU Erijah</button>
-        <button class="btn hidden" id="menuBtn" onclick="renderHome()">Back to Menu</button>
-        <div class="pill" id="progressPill">Answered 0 of 0</div>
-        <div class="pill score" id="scorePill">Score: 0 / 0 (0%)</div>
+        <div class="header-right">
+            <div class="pill" id="scorePill">Score: 0 / 0 (0%)</div>
+            <div class="pill hidden" id="progressPill">Q 1 of 1</div>
+            <button class="btn hidden" id="unansweredBtn" onclick="toggleUnansweredFilter()">Unanswered Only (0)</button>
+            <button class="btn" id="modeBtn" onclick="toggleViewMode()">View: One by One</button>
+            <button class="btn" id="stfuBtn" onclick="toggleStfu()">STFU Erijah</button>
+            <button class="btn hidden" id="menuBtn" onclick="renderHome()">Back to Menu</button>
+        </div>
     </div>
     <div class="progress-track">
         <div class="progress-fill" id="progressBar"></div>
     </div>
 </header>
 
-<main class="container" id="mainContainer"></main>
+<main class="main-wrap" id="appRoot"></main>
 
 <script>
     const SUBJECTS = [
@@ -643,7 +660,7 @@
     ];
 
     const questionBank = [
-        // ==================== WEEK 6 (39 ITEMS) ====================
+        // ==================== WEEK 6 (40 ITEMS) ====================
         {
             id: 6001,
             subjectIndex: 1,
@@ -674,11 +691,11 @@
             slideRef: "Wk6-Spaces",
             difficulty: "medium",
             priority: true,
-            stem: "Identify the highlighted subsartorial neurovascular passageway in the anatomical plate above:",
+            stem: "Identify the highlighted neurovascular passageway deep to the sartorius in the anatomical plate above:",
             options: [
-                { text: "Adductor Canal", correct: true, why: "Also called Hunter's canal or subsartorial canal; extends from the apex of the femoral triangle to the adductor hiatus, transmitting the femoral artery, femoral vein, and saphenous nerve. [Wk 6 • Lab Hit List]" },
+                { text: "Adductor Canal", correct: true, why: "Also called Hunter's canal or subsartorial canal; extends from the apex of the femoral triangle to the adductor hiatus and transmits the femoral artery, femoral vein, and saphenous nerve. [Wk 6 • Lab Hit List]" },
                 { text: "Femoral Triangle", correct: false, why: "Proximal subfascial space bounded by the inguinal ligament superiorly, sartorius laterally, and adductor longus medially. [Wk 6 • Slide/Transcript]" },
-                { text: "Adductor Hiatus", correct: false, why: "Distal opening in adductor magnus where femoral vessels exit posteriorly into the popliteal fossa. [Wk 6 • Slide/Transcript]" },
+                { text: "Adductor Hiatus", correct: false, why: "Distal opening in adductor magnus where femoral vessels exit posteriorly into the popliteal space. [Wk 6 • Slide/Transcript]" },
                 { text: "Popliteal Fossa", correct: false, why: "Diamond-shaped region posterior to the knee joint containing popliteal vessels and tibial/common peroneal nerves. [Wk 6 • Slide/Transcript]" }
             ]
         },
@@ -695,7 +712,7 @@
             priority: true,
             stem: "Identify the highlighted distal tendinous opening in the adductor magnus in the anatomical plate above:",
             options: [
-                { text: "Adductor Hiatus", correct: true, why: "Gap between the adductor and hamstring parts of adductor magnus through which the femoral artery and vein pass into the popliteal fossa and become popliteal vessels. [Wk 6 • Lab Hit List]" },
+                { text: "Adductor Hiatus", correct: true, why: "Gap between the adductor and hamstring parts of adductor magnus through which the femoral artery and vein pass into the popliteal fossa and become popliteal vessels (saphenous nerve exits the canal earlier, not the hiatus). [Wk 6 • Lab Hit List/Transcript]" },
                 { text: "Adductor Canal", correct: false, why: "Proximal subsartorial tunnel deep to sartorius preceding the hiatus. [Wk 6 • Slide/Transcript]" },
                 { text: "Obturator Canal", correct: false, why: "Superior pelvic opening transmitting the obturator nerve and vessels into the medial thigh. [Wk 6 • Slide/Transcript]" },
                 { text: "Femoral Triangle", correct: false, why: "Proximal triangle on the anterior thigh bounded by the inguinal ligament, sartorius, and adductor longus. [Wk 6 • Slide/Transcript]" }
@@ -965,6 +982,25 @@
                 { text: "Sartorius", correct: false, why: "Crosses obliquely from lateral (ASIS) to medial (pes anserinus) and is innervated by the femoral nerve. [Wk 6 • Slide/Transcript]" },
                 { text: "Adductor Longus", correct: false, why: "Inserts onto the middle third of the linea aspera rather than crossing the knee. [Wk 6 • Slide/Transcript]" },
                 { text: "Semitendinosus", correct: false, why: "Posterior compartment hamstring joining the pes anserinus from behind. [Wk 6 • Slide/Transcript]" }
+            ]
+        },
+        {
+            id: 60170,
+            subjectIndex: 1,
+            week: "Wk 6",
+            weekNum: 6,
+            imgFolderWeek: 6,
+            image: "Gracilis A.png",
+            accepted: ["gracilis", "gracilis muscle"],
+            slideRef: "Wk6-MedialThigh",
+            difficulty: "easy",
+            priority: true,
+            stem: "Identify the highlighted medial thigh muscle in the anatomical plate above:",
+            options: [
+                { text: "Gracilis", correct: true, why: "Thin strap-like muscle running along the medial border of the thigh from the inferior pubic ramus to the pes anserinus on the medial proximal tibia; innervated by the obturator nerve. [Wk 6 • Lab Hit List]" },
+                { text: "Sartorius", correct: false, why: "Courses obliquely from lateral (ASIS) to medial (pes anserinus) across the anterior thigh and is innervated by the femoral nerve. [Wk 6 • Slide/Transcript]" },
+                { text: "Adductor Longus", correct: false, why: "Fans inferolaterally to insert onto the middle third of the linea aspera rather than descending to the tibia. [Wk 6 • Slide/Transcript]" },
+                { text: "Pectineus", correct: false, why: "Short quadrilateral muscle on the superior medial thigh attaching to the pectineal line of the femur. [Wk 6 • Slide/Transcript]" }
             ]
         },
         {
@@ -1531,7 +1567,7 @@
             priority: true,
             stem: "Identify the highlighted cutaneous femoral nerve branch descending along the medial limb:",
             options: [
-                { text: "Saphenous Nerve", correct: true, why: "Longest sensory branch of the femoral nerve; accompanies the femoral vessels through the adductor canal and supplies cutaneous sensation to the medial leg. [Wk 6 • Lab Hit List]" },
+                { text: "Saphenous Nerve", correct: true, why: "Longest sensory branch of the femoral nerve; enters the adductor canal and exits through the subsartorial fascia (before the adductor hiatus) to supply medial leg sensation. [Wk 6 • Lab Hit List/Transcript]" },
                 { text: "Femoral Nerve", correct: false, why: "Main parent nerve trunk in the proximal femoral triangle prior to branching. [Wk 6 • Slide/Transcript]" },
                 { text: "Obturator Nerve", correct: false, why: "Supplies the medial thigh adductors via the obturator canal. [Wk 6 • Slide/Transcript]" },
                 { text: "Tibial Nerve", correct: false, why: "Descends posteriorly through the popliteal space. [Wk 6 • Slide/Transcript]" }
@@ -1766,7 +1802,7 @@
             ]
         },
 
-        // ==================== WEEK 7 (29 ITEMS) ====================
+        // ==================== WEEK 7 (28 ITEMS) ====================
         {
             id: 7001,
             subjectIndex: 3,
@@ -1797,7 +1833,7 @@
             slideRef: "Wk7-Knee",
             difficulty: "medium",
             priority: true,
-            stem: "Identify the highlighted intracapsular knee ligament (posterior view) in the anatomical plate above:",
+            stem: "Identify the highlighted intracapsular knee ligament in the anatomical plate above:",
             options: [
                 { text: "Anterior Cruciate Ligament", correct: true, why: "Courses from the posterior medial lateral femoral condyle to the anterior intercondylar tibia, limiting anterior tibial displacement on the femur. [Wk 7 • Lab Hit List]" },
                 { text: "Posterior Cruciate Ligament", correct: false, why: "Courses from superior-medial to inferior-lateral and prevents posterior tibial translation. [Wk 7 • Slide/Transcript]" },
@@ -1816,7 +1852,7 @@
             slideRef: "Wk7-Knee",
             difficulty: "easy",
             priority: true,
-            stem: "Identify the highlighted intracapsular knee ligament (anterior view) in the anatomical plate above:",
+            stem: "Identify the highlighted intracapsular knee ligament in the anatomical plate above:",
             options: [
                 { text: "Anterior Cruciate Ligament", correct: true, why: "Runs from superior-lateral to inferior-medial inside the knee joint to prevent anterior tibial translation and hyperextension. [Wk 7 • Lab Hit List]" },
                 { text: "Posterior Cruciate Ligament", correct: false, why: "Lies posteriorly and runs from superior-medial to inferior-lateral. [Wk 7 • Slide/Transcript]" },
@@ -1900,7 +1936,6 @@
                 { text: "Extensor Hallucis Brevis", correct: false, why: "Intrinsic dorsal foot muscle inserting onto the proximal phalanx of the hallux. [Wk 8 • Slide/Transcript]" }
             ]
         },
-
         {
             id: 7009,
             subjectIndex: 3,
@@ -2045,7 +2080,7 @@
             slideRef: "Wk7-Knee",
             difficulty: "medium",
             priority: true,
-            stem: "Identify the highlighted lateral meniscus (anterior view) in the anatomical plate above:",
+            stem: "Identify the highlighted lateral fibrocartilage pad in the anatomical plate above:",
             options: [
                 { text: "Lateral Meniscus", correct: true, why: "Nearly circular fibrocartilage pad on the lateral tibial plateau; not attached to the lateral collateral ligament. [Wk 7 • Lab Hit List]" },
                 { text: "Medial Meniscus", correct: false, why: "C-shaped fibrocartilage pad on the medial tibial plateau attached to the medial collateral ligament. [Wk 7 • Slide/Transcript]" },
@@ -2064,7 +2099,7 @@
             slideRef: "Wk7-Knee",
             difficulty: "medium",
             priority: true,
-            stem: "Identify the highlighted lateral meniscus (posterior view) in the anatomical plate above:",
+            stem: "Identify the highlighted lateral fibrocartilage pad in the anatomical plate above:",
             options: [
                 { text: "Lateral Meniscus", correct: true, why: "Articular fibrocartilage pad on the lateral tibial plateau separated from the lateral collateral ligament by popliteus. [Wk 7 • Lab Hit List]" },
                 { text: "Medial Meniscus", correct: false, why: "Located on the medial tibial plateau above the medial tibia. [Wk 7 • Slide/Transcript]" },
@@ -2102,7 +2137,7 @@
             slideRef: "Wk7-Knee",
             difficulty: "medium",
             priority: true,
-            stem: "Identify the highlighted medial meniscus (anterior view) in the anatomical plate above:",
+            stem: "Identify the highlighted medial fibrocartilage pad in the anatomical plate above:",
             options: [
                 { text: "Medial Meniscus", correct: true, why: "C-shaped fibrocartilage cushion on the medial tibial plateau firmly attached to the medial collateral ligament. [Wk 7 • Lab Hit List]" },
                 { text: "Lateral Meniscus", correct: false, why: "More circular fibrocartilage cushion on the lateral tibial plateau. [Wk 7 • Slide/Transcript]" },
@@ -2121,7 +2156,7 @@
             slideRef: "Wk7-Knee",
             difficulty: "medium",
             priority: true,
-            stem: "Identify the highlighted medial meniscus (posterior view) in the anatomical plate above:",
+            stem: "Identify the highlighted medial fibrocartilage pad in the anatomical plate above:",
             options: [
                 { text: "Medial Meniscus", correct: true, why: "Fibrocartilage pad on the medial tibial plateau anchored posteriorly and attached to the tibial collateral ligament. [Wk 7 • Lab Hit List]" },
                 { text: "Lateral Meniscus", correct: false, why: "Located on the lateral tibial plateau above the fibular head. [Wk 7 • Slide/Transcript]" },
@@ -2262,7 +2297,6 @@
                 { text: "Deep Fibular Nerve", correct: false, why: "Anterior leg nerve traveling with the anterior tibial artery. [Wk 7 • Slide/Transcript]" }
             ]
         },
- 
         {
             id: 7029,
             subjectIndex: 4,
@@ -2506,7 +2540,7 @@
             priority: true,
             stem: "Identify the highlighted Layer 3 plantar muscle acting on the 5th digit:",
             options: [
-                { text: "Flexor Digiti Minimi (Brevis)", correct: true, why: "Located in Layer 3 along the plantar 5th metatarsal to flex the 5th digit; innervated by the lateral plantar nerve. [Wk 8 • Lab Hit List]" },
+                { text: "Flexor Digiti Minimi", correct: true, why: "Also called flexor digiti minimi brevis; located in Layer 3 along the plantar 5th metatarsal to flex the 5th digit via the lateral plantar nerve. [Wk 8 • Lab Hit List]" },
                 { text: "Abductor Digiti Minimi", correct: false, why: "Superficial Layer 1 muscle running along the outer lateral border of the sole. [Wk 8 • Slide/Transcript]" },
                 { text: "Plantar Interossei", correct: false, why: "Deep Layer 4 muscles adducting digits 3–5 toward the 2nd toe. [Wk 8 • Slide/Transcript]" },
                 { text: "Quadratus Plantae", correct: false, why: "Layer 2 muscle attaching into the flexor digitorum longus tendons. [Wk 8 • Slide/Transcript]" }
@@ -2764,167 +2798,75 @@
     // =========================================================================
     // STATE & PERSISTENCE
     // =========================================================================
-    const MISSED_STORAGE_KEY = "quiz_missed_history";
-    const DIFF_RANK = { easy: 1, medium: 2, hard: 3 };
-
-    let hist = {};
-    try { hist = JSON.parse(localStorage.getItem(MISSED_STORAGE_KEY) || "{}"); } catch (e) {}
-    const saveHist = () => {
-        try { localStorage.setItem(MISSED_STORAGE_KEY, JSON.stringify(hist)); } catch (e) {}
-    };
+const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
+    const PHASE_LABEL = [
+        "Phase 1: Basics",
+        "Phase 2: Core Concepts",
+        "Phase 3: Application / Hard"
+    ];
 
     let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
-    let selectedFormat = "mc";       // "mc" | "typein"
-    let viewMode = "all";          // "one" | "all"
-    let orderMode = "random";      // "random" | "basics_to_hard"
+    let viewMode = "single";
+    let orderMode = "random";
+    let quizFormat = "mc";
     let highYieldOnly = false;
     let prioritizeMissed = false;
     let unansweredOnlyAllView = false;
-    let isInQuiz = false;
 
-    let activeQuiz = [];
-    let userAnswers = [];
-    let currentIndex = 0;
-    let sessionMissedIds = [];
-    let popupTimeout = null;
+    try {
+        const savedView = localStorage.getItem("quizViewMode");
+        if (savedView === "single" || savedView === "all") viewMode = savedView;
+        const savedOrder = localStorage.getItem("quizOrderMode");
+        if (savedOrder === "random" || savedOrder === "tiered") orderMode = savedOrder;
+    } catch (e) {}
+
     let muted = false;
-
     try { muted = localStorage.getItem("stfuErijah") === "1"; } catch (e) {}
-    try { viewMode = localStorage.getItem("quizViewMode") || "all"; } catch (e) {}
-    try { orderMode = localStorage.getItem("quizOrderMode") || "random"; } catch (e) {}
 
-    // =========================================================================
-    // SHUFFLE, ORDERING & POOL LOGIC
-    // =========================================================================
-    function neutralStem(q) {
-    const s = q.stem.toLowerCase();
-    if (s.includes("red arrow")) return "Identify the structure indicated by the red arrow:";
-    if (s.includes("circled")) return "Identify the circled region:";
-    const v = q.stem.match(/\((anterior|posterior) view\)/i);
-    return "Identify the highlighted structure" + (v ? ` (${v[1].toLowerCase()} view)` : "") + ":";
-}
-    
-    function fisherYates(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
+    let hist = {};
+    try {
+        const rawHist = localStorage.getItem("quiz_missed_history");
+        if (rawHist) hist = JSON.parse(rawHist) || {};
+    } catch (e) { hist = {}; }
+
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let userResponses = {};
+    let inQuiz = false;
+    let popupTimeout = null;
+
+    function saveHistory() {
+        try { localStorage.setItem("quiz_missed_history", JSON.stringify(hist)); } catch (e) {}
     }
 
-    function getBasePool() {
-        return questionBank.filter(q => {
-            if (!selectedSubjects.has(q.subjectIndex)) return false;
-            if (highYieldOnly && !q.priority) return false;
-            return true;
-        });
+    function getMissedCount() {
+        return Object.keys(hist).filter(id => hist[id] > 0).length;
     }
 
-    function buildOrderedPool(limit) {
-        let pool = getBasePool().map(q => {
-            const copy = {
-                ...q,
-                options: q.options.map(o => ({ ...o }))
-            };
-            fisherYates(copy.options);
-            return copy;
-        });
-
-        if (orderMode === "basics_to_hard") {
-            pool.sort((a, b) => (DIFF_RANK[a.difficulty] || 2) - (DIFF_RANK[b.difficulty] || 2) || a.id - b.id);
-        } else {
-            fisherYates(pool);
-        }
-
-        if (prioritizeMissed) {
-            pool.sort((a, b) => {
-                const ma = (hist[a.id] || 0) > 0 ? 1 : 0;
-                const mb = (hist[b.id] || 0) > 0 ? 1 : 0;
-                return mb - ma;
-            });
-        }
-
-        if (typeof limit === "number") {
-            pool = pool.slice(0, Math.min(limit, pool.length));
-        }
-        return pool;
+    function clearMissedHistory() {
+        hist = {};
+        try { localStorage.removeItem("quiz_missed_history"); } catch (e) {}
+        renderHome();
     }
 
-    // =========================================================================
-    // HEADER & FEEDBACK CONTROLS
-    // =========================================================================
-    function updateHeader() {
-        const stfuBtn = document.getElementById("stfuBtn");
-        stfuBtn.textContent = muted ? "Bring Back Erijah" : "STFU Erijah";
-        stfuBtn.classList.toggle("muted", muted);
+    function updateStfuButton() {
+        const btn = document.getElementById("stfuBtn");
+        if (!btn) return;
+        btn.textContent = muted ? "Bring Back Erijah" : "STFU Erijah";
+        btn.classList.toggle("btn-muted-active", muted);
         if (muted) {
-            const a = document.getElementById("wrongAudio");
-            if (a) { a.pause(); a.currentTime = 0; }
+            const audio = document.getElementById("wrongAudio");
+            if (audio) { audio.pause(); audio.currentTime = 0; }
             clearTimeout(popupTimeout);
-            document.getElementById("wrongPopup").classList.add("hidden");
-        }
-
-        const modeBtn = document.getElementById("modeBtn");
-        modeBtn.textContent = viewMode === "one" ? "View: One by One" : "View: All at Once";
-        modeBtn.classList.toggle("active", viewMode === "one");
-
-        const menuBtn = document.getElementById("menuBtn");
-        const unansweredBtn = document.getElementById("unansweredBtn");
-        const progressPill = document.getElementById("progressPill");
-        const scorePill = document.getElementById("scorePill");
-        const progressBar = document.getElementById("progressBar");
-
-        if (!isInQuiz) {
-            menuBtn.classList.add("hidden");
-            unansweredBtn.classList.add("hidden");
-            progressPill.textContent = `Bank: ${questionBank.length} Plates`;
-            scorePill.textContent = "Score: 0 / 0 (0%)";
-            progressBar.style.width = "0%";
-            return;
-        }
-
-        menuBtn.classList.remove("hidden");
-
-        const total = activeQuiz.length;
-        const answeredCount = userAnswers.filter(a => a !== null).length;
-        const correctCount = userAnswers.filter(a => a && a.isCorrect).length;
-        const unansweredCount = total - answeredCount;
-        const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
-
-        scorePill.textContent = `Score: ${correctCount} / ${answeredCount} (${pct}%)`;
-        progressBar.style.width = `${total > 0 ? Math.round((answeredCount / total) * 100) : 0}%`;
-
-        if (viewMode === "one") {
-            unansweredBtn.classList.add("hidden");
-            progressPill.textContent = `Q ${Math.min(currentIndex + 1, total)} of ${total}`;
-        } else {
-            unansweredBtn.classList.remove("hidden");
-            unansweredBtn.textContent = `Unanswered Only (${unansweredCount})`;
-            unansweredBtn.classList.toggle("active", unansweredOnlyAllView);
-            progressPill.textContent = `Answered ${answeredCount} of ${total}`;
+            const popup = document.getElementById("wrongPopup");
+            if (popup) popup.classList.add("hidden");
         }
     }
 
     function toggleStfu() {
         muted = !muted;
         try { localStorage.setItem("stfuErijah", muted ? "1" : "0"); } catch (e) {}
-        updateHeader();
-    }
-
-    function toggleViewMode() {
-        viewMode = viewMode === "one" ? "all" : "one";
-        try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
-        if (viewMode === "one") unansweredOnlyAllView = false;
-        updateHeader();
-        if (isInQuiz) renderQuizView();
-        else renderHome();
-    }
-
-    function toggleUnansweredFilter() {
-        if (!isInQuiz || viewMode !== "all") return;
-        unansweredOnlyAllView = !unansweredOnlyAllView;
-        updateHeader();
-        renderQuizView();
+        updateStfuButton();
     }
 
     function triggerWrongFeedback() {
@@ -2935,91 +2877,74 @@
             audio.play().catch(() => {});
         }
         const popup = document.getElementById("wrongPopup");
-        popup.classList.remove("hidden");
-        clearTimeout(popupTimeout);
-        popupTimeout = setTimeout(() => {
-            popup.classList.add("hidden");
-        }, 2000);
+        if (popup) {
+            popup.classList.remove("hidden");
+            clearTimeout(popupTimeout);
+            popupTimeout = setTimeout(() => {
+                popup.classList.add("hidden");
+            }, 2000);
+        }
     }
 
-    // =========================================================================
-    // HOME DASHBOARD (renderHome)
-    // =========================================================================
-    function renderHome() {
-        isInQuiz = false;
-        unansweredOnlyAllView = false;
-        updateHeader();
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
 
-        const weeks = [...new Set(SUBJECTS.map(s => s.week))];
-        const missedCount = Object.values(hist).filter(v => v > 0).length;
-        const filteredPool = getBasePool();
-        const totalFiltered = filteredPool.length;
+    function levenshteinDistance(a, b) {
+        const m = [];
+        for (let i = 0; i <= b.length; i++) m[i] = [i];
+        for (let j = 0; j <= a.length; j++) m[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                    m[i][j] = m[i - 1][j - 1];
+                } else {
+                    m[i][j] = Math.min(m[i - 1][j - 1] + 1, m[i][j - 1] + 1, m[i - 1][j] + 1);
+                }
+            }
+        }
+        return m[b.length][a.length];
+    }
 
-        const weekChipsHTML = weeks.map(wk => {
-            const subjIndices = SUBJECTS
-                .map((s, i) => (s.week === wk ? i : -1))
-                .filter(i => i !== -1);
-            const allActive = subjIndices.every(i => selectedSubjects.has(i));
-            const count = questionBank.filter(q => subjIndices.includes(q.subjectIndex) && (!highYieldOnly || q.priority)).length;
-            return `<button class="chip ${allActive ? "active" : ""}" onclick="toggleWeekFilter('${wk}')">${wk} Only (${count})</button>`;
-        }).join("");
+    function checkAnswerFuzzy(userInput, acceptedList) {
+        const cleanInput = userInput.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
+        if (!cleanInput) return { isExact: false, isTypo: false, closestMatch: "", distance: 99 };
+        let lowestDistance = 999;
+        let matchedTarget = acceptedList[0];
 
-        const subjectChipsHTML = SUBJECTS.map((s, idx) => {
-            const active = selectedSubjects.has(idx);
-            const count = questionBank.filter(q => q.subjectIndex === idx && (!highYieldOnly || q.priority)).length;
-            return `<button class="chip ${active ? "active" : ""}" onclick="toggleSubject(${idx})">[${s.week}] ${s.title} (${count})</button>`;
-        }).join("");
+        for (const target of acceptedList) {
+            const cleanTarget = target.trim().toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "");
+            if (cleanInput === cleanTarget) {
+                return { isExact: true, isTypo: false, closestMatch: target, distance: 0 };
+            }
+            const dist = levenshteinDistance(cleanInput, cleanTarget);
+            if (dist < lowestDistance) {
+                lowestDistance = dist;
+                matchedTarget = target;
+            }
+        }
+        const allowedTypos = matchedTarget.length > 7 ? 2 : 1;
+        return {
+            isExact: false,
+            isTypo: lowestDistance <= allowedTypos,
+            closestMatch: matchedTarget,
+            distance: lowestDistance
+        };
+    }
 
-        const allTopicsActive = selectedSubjects.size === SUBJECTS.length;
-
-        document.getElementById("mainContainer").innerHTML = `
-            <div class="dash-card">
-                <div class="dash-title">
-                    <span>1. Week &amp; Module Filter</span>
-                    <div class="chip-row">
-                        <button class="chip ${allTopicsActive ? "active" : ""}" onclick="selectAllSubjects()">All Topics (${questionBank.length})</button>
-                        <button class="chip" onclick="selectAllSubjects()">Select All</button>
-                        <button class="chip" onclick="clearSubjects()">Clear</button>
-                    </div>
-                </div>
-                <div class="chip-row" style="margin-bottom: 10px;">${weekChipsHTML}</div>
-                <div class="chip-row">${subjectChipsHTML}</div>
-            </div>
-
-            <div class="dash-card">
-                <div class="dash-title">2. Format, Display &amp; Priority Controls</div>
-                <div class="chip-row" style="margin-bottom: 10px;">
-                    <button class="chip ${selectedFormat === "mc" ? "active" : ""}" onclick="setPreFormat('mc')">Multiple Choice (Identification)</button>
-                    <button class="chip ${selectedFormat === "typein" ? "active" : ""}" onclick="setPreFormat('typein')">Type-In (Lab Spelling Enforcement)</button>
-                    <button class="chip ${viewMode === "one" ? "active" : ""}" onclick="setPreView('one')">One by One (Card View)</button>
-                    <button class="chip ${viewMode === "all" ? "active" : ""}" onclick="setPreView('all')">All at Once (Continuous List)</button>
-                </div>
-                <div class="chip-row">
-                    <button class="chip" onclick="toggleOrder()">${orderMode === "random" ? "Order: Random" : "Order: Basics &rarr; Hard"}</button>
-                    <button class="chip ${highYieldOnly ? "active" : ""}" onclick="toggleHighYield()">&#9733; High Yield Only</button>
-                    <button class="chip ${prioritizeMissed ? "active" : ""}" onclick="togglePrioritizeMissed()">Prioritize Missed (${missedCount})</button>
-                    <button class="chip" onclick="clearMissedHistory()">Clear Missed History</button>
-                </div>
-            </div>
-
-            <div class="pool-banner">
-                <span>Active Pool: ${totalFiltered} structures across ${selectedSubjects.size} modules selected.</span>
-                <span>Format: ${selectedFormat === "mc" ? "Multiple Choice" : "Type-In"}</span>
-            </div>
-
-            <div class="launcher-grid">
-                <button class="launcher-btn" onclick="launchQuiz(15)" ${totalFiltered === 0 ? "disabled" : ""}>Quickie (15)</button>
-                <button class="launcher-btn" onclick="launchQuiz(25)" ${totalFiltered === 0 ? "disabled" : ""}>Foreplay (25)</button>
-                <button class="launcher-btn" onclick="launchQuiz(35)" ${totalFiltered === 0 ? "disabled" : ""}>Play (35)</button>
-                <button class="launcher-btn" onclick="launchQuiz(50)" ${totalFiltered === 0 ? "disabled" : ""}>Marathon (50)</button>
-                <button class="launcher-btn" onclick="launchQuiz(100)" ${totalFiltered === 0 ? "disabled" : ""}>Sweat (100)</button>
-                <button class="launcher-btn chafing" onclick="launchQuiz(${totalFiltered})" ${totalFiltered === 0 ? "disabled" : ""}>Chafing (All ${totalFiltered})</button>
-            </div>
-        `;
+    function getFilteredPool() {
+        return questionBank.filter(q => {
+            if (!selectedSubjects.has(q.subjectIndex)) return false;
+            if (highYieldOnly && !q.priority) return false;
+            return true;
+        });
     }
 
     function toggleWeekFilter(wk) {
-        const indices = SUBJECTS.map((s, i) => (s.week === wk ? i : -1)).filter(i => i !== -1);
+        const indices = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
         const allSelected = indices.every(i => selectedSubjects.has(i));
         if (allSelected) {
             indices.forEach(i => selectedSubjects.delete(i));
@@ -3030,8 +2955,11 @@
     }
 
     function toggleSubject(idx) {
-        if (selectedSubjects.has(idx)) selectedSubjects.delete(idx);
-        else selectedSubjects.add(idx);
+        if (selectedSubjects.has(idx)) {
+            selectedSubjects.delete(idx);
+        } else {
+            selectedSubjects.add(idx);
+        }
         renderHome();
     }
 
@@ -3040,24 +2968,13 @@
         renderHome();
     }
 
-    function clearSubjects() {
+    function clearAllSubjects() {
         selectedSubjects.clear();
         renderHome();
     }
 
-    function setPreFormat(fmt) {
-        selectedFormat = fmt;
-        renderHome();
-    }
-
-    function setPreView(mode) {
-        viewMode = mode;
-        try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
-        renderHome();
-    }
-
     function toggleOrder() {
-        orderMode = orderMode === "random" ? "basics_to_hard" : "random";
+        orderMode = (orderMode === "random") ? "tiered" : "random";
         try { localStorage.setItem("quizOrderMode", orderMode); } catch (e) {}
         renderHome();
     }
@@ -3072,343 +2989,574 @@
         renderHome();
     }
 
-    function clearMissedHistory() {
-        hist = {};
-        saveHist();
+    function setFormatMode(fmt) {
+        quizFormat = fmt;
         renderHome();
     }
 
-    // =========================================================================
-    // QUIZ LAUNCH, IMAGE LOADER & SPELLING ENFORCEMENT
-    // =========================================================================
-    function launchQuiz(limit) {
-        activeQuiz = buildOrderedPool(limit);
-        if (activeQuiz.length === 0) return;
-        userAnswers = new Array(activeQuiz.length).fill(null);
-        sessionMissedIds = [];
-        currentIndex = 0;
+    function setInitialViewMode(vm) {
+        viewMode = vm;
+        try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
+        updateHeaderControls();
+        renderHome();
+    }
+
+    function toggleViewMode() {
+        viewMode = (viewMode === "single") ? "all" : "single";
+        try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
+        if (viewMode === "single") unansweredOnlyAllView = false;
+        updateHeaderControls();
+        if (inQuiz) {
+            renderActiveQuiz();
+        } else {
+            renderHome();
+        }
+    }
+
+    function toggleUnansweredFilter() {
+        unansweredOnlyAllView = !unansweredOnlyAllView;
+        updateHeaderControls();
+        if (inQuiz && viewMode === "all") {
+            renderAllQuestions();
+        }
+    }
+
+    function updateHeaderControls() {
+        const modeBtn = document.getElementById("modeBtn");
+        const menuBtn = document.getElementById("menuBtn");
+        const progressPill = document.getElementById("progressPill");
+        const unansweredBtn = document.getElementById("unansweredBtn");
+        const scorePill = document.getElementById("scorePill");
+        const progressBar = document.getElementById("progressBar");
+
+        modeBtn.textContent = viewMode === "single" ? "View: One by One" : "View: All at Once";
+
+        if (!inQuiz) {
+            menuBtn.classList.add("hidden");
+            progressPill.classList.add("hidden");
+            unansweredBtn.classList.add("hidden");
+            scorePill.textContent = "Score: 0 / 0 (0%)";
+            progressBar.style.width = "0%";
+            return;
+        }
+
+        menuBtn.classList.remove("hidden");
+        progressPill.classList.remove("hidden");
+
+        const total = quizQuestions.length;
+        const answered = Object.keys(userResponses).length;
+        const correct = Object.values(userResponses).filter(r => r.isCorrect).length;
+        const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+
+        scorePill.textContent = `Score: ${correct} / ${answered} (${pct}%)`;
+        progressBar.style.width = total > 0 ? `${Math.round((answered / total) * 100)}%` : "0%";
+
+        if (viewMode === "single") {
+            progressPill.textContent = `Q ${Math.min(currentIndex + 1, total)} of ${total}`;
+            unansweredBtn.classList.add("hidden");
+        } else {
+            progressPill.textContent = `Answered ${answered} of ${total}`;
+            const remaining = Math.max(0, total - answered);
+            unansweredBtn.classList.remove("hidden");
+            unansweredBtn.textContent = `Unanswered Only (${remaining})`;
+            unansweredBtn.classList.toggle("btn-accent", unansweredOnlyAllView);
+        }
+    }
+
+    function renderHome() {
+        inQuiz = false;
         unansweredOnlyAllView = false;
-        isInQuiz = true;
-        updateHeader();
-        renderQuizView();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+        updateHeaderControls();
 
-    function handleImgError(imgEl, weekNum, filename) {
-        const attempt = Number(imgEl.dataset.attempt || 0);
-        const basePath = `Images/Reg 1/Week ${weekNum}/${filename}`;
-        const encPath = `Images/Reg%201/Week%20${weekNum}/${encodeURIComponent(filename)}`;
-        const relPath = `./Images/Reg 1/Week ${weekNum}/${filename}`;
-        const parentPath = `../Images/Reg 1/Week ${weekNum}/${filename}`;
-        const lowerFolderPath = `images/Reg 1/Week ${weekNum}/${filename}`;
-        const upperExtPath = filename.endsWith(".png")
-            ? `Images/Reg 1/Week ${weekNum}/${filename.slice(0, -4)}.PNG`
-            : `Images/Reg 1/Week ${weekNum}/${filename.slice(0, -4)}.png`;
+        const root = document.getElementById("appRoot");
+        const filteredPool = getFilteredPool();
+        const totalFiltered = filteredPool.length;
+        const totalAll = questionBank.filter(q => !highYieldOnly || q.priority).length;
+        const uniqueWeeks = [...new Set(SUBJECTS.map(s => s.week))];
+        const missedCount = getMissedCount();
 
-        const candidates = [encPath, relPath, parentPath, lowerFolderPath, upperExtPath];
-        if (attempt < candidates.length) {
-            imgEl.dataset.attempt = String(attempt + 1);
-            imgEl.src = candidates[attempt];
-        } else {
-            const wrapper = imgEl.parentElement;
-            wrapper.innerHTML = `<div class="img-missing-msg">Image unavailable: <strong>${filename}</strong> (Expected path: <code>${basePath}</code>)</div>`;
-        }
-    }
+        let weekChipsHTML = uniqueWeeks.map(wk => {
+            const modIndices = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
+            const active = modIndices.length > 0 && modIndices.every(i => selectedSubjects.has(i));
+            const count = questionBank.filter(q => q.week === wk && (!highYieldOnly || q.priority)).length;
+            return `<button class="chip ${active ? "active" : ""}" onclick="toggleWeekFilter('${wk}')">${wk} Only (${count})</button>`;
+        }).join("");
 
-    function levenshteinDistance(a, b) {
-        const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-        for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-        for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-        for (let i = 1; i <= a.length; i++) {
-            for (let j = 1; j <= b.length; j++) {
-                const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-                dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
-            }
-        }
-        return dp[a.length][b.length];
-    }
+        let moduleChipsHTML = SUBJECTS.map((sub, idx) => {
+            const active = selectedSubjects.has(idx);
+            const count = questionBank.filter(q => q.subjectIndex === idx && (!highYieldOnly || q.priority)).length;
+            return `<button class="chip module-chip ${active ? "active" : ""}" onclick="toggleSubject(${idx})">
+                <span>[${sub.week}] ${sub.title}</span>
+                <span>(${count})</span>
+            </button>`;
+        }).join("");
 
-    function evaluateTypeIn(rawInput, acceptedList) {
-        const cleaned = rawInput.trim().toLowerCase().replace(/[^a-z0-9\s\-]/g, "").replace(/\s+/g, " ");
-        if (!cleaned) return { status: "empty" };
+        const disabledAttr = totalFiltered === 0 ? "disabled" : "";
 
-        let bestDist = Infinity;
-        let bestCandidate = acceptedList[0];
-
-        for (const cand of acceptedList) {
-            const cleanCand = cand.trim().toLowerCase().replace(/[^a-z0-9\s\-]/g, "").replace(/\s+/g, " ");
-            if (cleaned === cleanCand) {
-                return { status: "exact", match: cand };
-            }
-            const dist = levenshteinDistance(cleaned, cleanCand);
-            if (dist < bestDist) {
-                bestDist = dist;
-                bestCandidate = cand;
-            }
-        }
-
-        const maxAllowed = bestCandidate.length > 7 ? 2 : 1;
-        if (bestDist <= maxAllowed) {
-            return { status: "typo", match: bestCandidate };
-        }
-        return { status: "wrong", match: acceptedList[0] };
-    }
-
-    function buildQuestionHTML(q, idx) {
-        const letters = ["A", "B", "C", "D"];
-        const state = userAnswers[idx];
-        const locked = state !== null;
-        const subj = SUBJECTS[q.subjectIndex] || { title: "Lower Extremity", week: q.week };
-
-        const cardClasses = ["q-card"];
-        if (viewMode === "all" && !locked) {
-            cardClasses.push("unanswered-highlight");
-        }
-
-        const tags = [
-            `<span class="badge week">${q.week}</span>`,
-            `<span class="badge">${subj.title}</span>`,
-            `<span class="badge">${q.difficulty.toUpperCase()}</span>`
-        ];
-        if (q.priority) tags.push(`<span class="badge priority">&#9733; High Yield</span>`);
-        if (viewMode === "all" && !locked) tags.push(`<span class="badge unanswered">UNANSWERED</span>`);
-
-        let bodyHTML = "";
-        if (selectedFormat === "mc") {
-            const opts = q.options.map((opt, optIdx) => {
-                let cls = "opt-btn";
-                if (locked) {
-                    if (opt.correct) cls += " correct";
-                    else if (state.selectedIdx === optIdx) cls += " incorrect";
-                }
-                return `<button class="${cls}" onclick="pickMC(${idx}, ${optIdx})" ${locked ? "disabled" : ""}>
-                    <span class="opt-letter">${letters[optIdx]}.</span>
-                    <span>${opt.text}</span>
-                </button>`;
-            }).join("");
-            bodyHTML = `<div class="options-list">${opts}</div>`;
-        } else {
-            const prevText = locked ? state.typedText : "";
-            bodyHTML = `
-                <div class="typein-row">
-                    <input type="text" class="typein-input" id="tInput-${idx}" placeholder="Type exact anatomical structure name..." value="${prevText.replace(/"/g, "&quot;")}" ${locked ? "disabled" : ""} onkeydown="if(event.key==='Enter') submitType(${idx})">
-                    <button class="typein-submit" id="tBtn-${idx}" onclick="submitType(${idx})" ${locked ? "disabled" : ""}>Submit</button>
+        root.innerHTML = `
+            <div class="dashboard-card">
+                <div class="dash-section">
+                    <span class="section-label">1. Quick Week &amp; Module Filter</span>
+                    <div class="chip-row" style="margin-bottom: 10px;">
+                        ${weekChipsHTML}
+                    </div>
+                    <div class="chip-row">
+                        <button class="chip ${selectedSubjects.size === SUBJECTS.length ? "active" : ""}" onclick="selectAllSubjects()">All Topics (${totalAll})</button>
+                        <button class="chip" onclick="selectAllSubjects()">Select All</button>
+                        <button class="chip" onclick="clearAllSubjects()">Clear</button>
+                    </div>
+                    <div class="module-grid">
+                        ${moduleChipsHTML}
+                    </div>
                 </div>
-                <div class="spell-warning hidden" id="tWarn-${idx}"></div>
-            `;
-        }
 
-        let rationaleHTML = "";
-        if (locked) {
-            const bannerClass = state.isCorrect ? "status-banner is-right" : "status-banner is-wrong";
-            const bannerText = state.isCorrect ? "Correct!" : "Incorrect.";
-            const items = q.options.map((opt, i) => {
-                const rowClass = opt.correct ? "rationale-item is-right" : "rationale-item is-wrong";
-                const tag = opt.correct ? "[CORRECT]" : "[INCORRECT]";
-                return `<div class="${rowClass}"><strong>${letters[i]}) ${opt.text} ${tag}:</strong> ${opt.why}</div>`;
-            }).join("");
-            rationaleHTML = `<div class="rationale-box"><div class="${bannerClass}">${bannerText}</div>${items}</div>`;
-        }
+                <div class="dash-section">
+                    <span class="section-label">2. Lab Practical Format &amp; Display Mode</span>
+                    <div class="chip-row" style="margin-bottom: 10px;">
+                        <button class="chip ${quizFormat === "mc" ? "active" : ""}" onclick="setFormatMode('mc')">Multiple Choice (Identification)</button>
+                        <button class="chip ${quizFormat === "typein" ? "active" : ""}" onclick="setFormatMode('typein')">Type-In (Lab Spelling Enforcement)</button>
+                    </div>
+                    <div class="chip-row">
+                        <button class="chip ${viewMode === "single" ? "active" : ""}" onclick="setInitialViewMode('single')">One by One (Card View)</button>
+                        <button class="chip ${viewMode === "all" ? "active" : ""}" onclick="setInitialViewMode('all')">All at Once (Continuous List)</button>
+                    </div>
+                </div>
 
-        let navHTML = "";
-        if (viewMode === "one") {
-            const isLast = idx === activeQuiz.length - 1;
-            const nextAction = isLast ? "renderSummary()" : "stepCard(1)";
-            const nextLabel = isLast ? "Finish & Summary &rarr;" : "Next &rarr;";
-            navHTML = `
-                <div class="nav-bar">
-                    <button class="btn" onclick="stepCard(-1)" ${idx === 0 ? "disabled" : ""}>&larr; Previous</button>
-                    <span>Question ${idx + 1} of ${activeQuiz.length}</span>
-                    <button class="btn accent-btn" onclick="${nextAction}">${nextLabel}</button>
+                <div class="dash-section">
+                    <span class="section-label">3. Progression, Priority &amp; History Filters</span>
+                    <div class="chip-row">
+                        <button class="chip ${orderMode === "tiered" ? "active" : ""}" onclick="toggleOrder()">
+                            ${orderMode === "random" ? "Order: Random" : "Order: Basics → Hard"}
+                        </button>
+                        <button class="chip ${highYieldOnly ? "active" : ""}" onclick="toggleHighYield()">
+                            &#9733; High Yield Only
+                        </button>
+                        <button class="chip ${prioritizeMissed ? "active" : ""}" onclick="togglePrioritizeMissed()">
+                            Prioritize Missed (${missedCount})
+                        </button>
+                        <button class="chip" onclick="clearMissedHistory()">
+                            Clear Missed History
+                        </button>
+                    </div>
                 </div>
-            `;
-        }
 
-        return `
-            <div class="${cardClasses.join(" ")}" id="qCard-${idx}">
-                <div class="q-meta">
-                    <span>#${idx + 1} • ${q.slideRef}</span>
-                    <div class="meta-tags">${tags.join("")}</div>
+                <div class="dash-section">
+                    <div class="pool-banner">
+                        <div>Active Pool: <span class="highlight">${totalFiltered} ${highYieldOnly ? "high-yield structures" : "structures"}</span> across <span class="highlight">${selectedSubjects.size}</span> modules selected.</div>
+                        <div>Format: <span class="highlight">${quizFormat === "mc" ? "Multiple Choice" : "Type-In Spelling"}</span></div>
+                    </div>
                 </div>
-                <div class="image-wrapper">
-                    <img src="Images/Reg 1/Week ${q.imgFolderWeek}/${q.image}" data-attempt="0" style="max-height: 460px; max-width: 100%; border-radius: 6px;" onerror="handleImgError(this, ${q.imgFolderWeek}, '${q.image.replace(/'/g, "\\'")}')" alt="Anatomical Plate">
+
+                <div class="dash-section">
+                    <span class="section-label">4. Launch Lab Identification Drill</span>
+                    <div class="launcher-grid">
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(15)">Quickie (15)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(25)">Foreplay (25)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(35)">Play (35)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(50)">Marathon (50)</button>
+                        <button class="launcher-btn" ${disabledAttr} onclick="launchQuiz(100)">Sweat (100)</button>
+                        <button class="launcher-btn chafing" ${disabledAttr} onclick="launchQuiz(${totalFiltered})">Chafing (All ${totalFiltered})</button>
+                    </div>
                 </div>
-                <div class="q-stem">${neutralStem(q)}</div>                ${bodyHTML}
-                ${rationaleHTML}
-                ${navHTML}
             </div>
         `;
     }
 
-    function renderQuizView() {
-        const container = document.getElementById("mainContainer");
-        updateHeader();
+    function launchQuiz(limitOrPool) {
+        let pool = [];
+        if (Array.isArray(limitOrPool)) {
+            pool = JSON.parse(JSON.stringify(limitOrPool));
+            shuffleArray(pool);
+        } else {
+            const rawFiltered = getFilteredPool();
+            if (!rawFiltered.length) return;
+            pool = JSON.parse(JSON.stringify(rawFiltered));
+            shuffleArray(pool);
 
-        if (viewMode === "one") {
-            container.innerHTML = buildQuestionHTML(activeQuiz[currentIndex], currentIndex);
-            return;
+            if (prioritizeMissed) {
+                pool.sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
+            }
+            const cap = Math.min(limitOrPool, pool.length);
+            pool = pool.slice(0, cap);
         }
 
-        const cards = activeQuiz
-            .map((q, idx) => ({ q, idx }))
-            .filter(({ idx }) => !unansweredOnlyAllView || userAnswers[idx] === null)
-            .map(({ q, idx }) => buildQuestionHTML(q, idx))
-            .join("");
+        if (orderMode === "tiered") {
+            pool.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
+        }
 
-        const allDone = userAnswers.every(a => a !== null);
-        const finishBtn = allDone
-            ? `<div style="text-align:center; margin-top: 18px;"><button class="btn accent-btn" style="padding: 12px 24px; font-size: 0.95rem;" onclick="renderSummary()">View Final Results Summary</button></div>`
-            : "";
+        pool.forEach(q => shuffleArray(q.options));
 
-        container.innerHTML = (cards || `<div class="dash-card" style="text-align:center; color:var(--muted);">All questions in this set have been answered.</div>`) + finishBtn;
+        quizQuestions = pool;
+        currentIndex = 0;
+        userResponses = {};
+        unansweredOnlyAllView = false;
+        inQuiz = true;
+
+        updateHeaderControls();
+        renderActiveQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function refreshCard(idx) {
-        updateHeader();
-        if (viewMode === "one") {
-            renderQuizView();
-            return;
+    function renderActiveQuiz() {
+        if (viewMode === "single") {
+            renderSingleQuestion();
+        } else {
+            renderAllQuestions();
         }
-        const el = document.getElementById(`qCard-${idx}`);
-        if (el) {
-            if (unansweredOnlyAllView) {
-                renderQuizView();
-            } else {
-                el.outerHTML = buildQuestionHTML(activeQuiz[idx], idx);
+    }
+
+    function buildImageHTML(q, displayNum) {
+        const wkFolder = `Week ${q.imgFolderWeek}`;
+        const encWkFolder = encodeURIComponent(wkFolder);
+        const encFile = encodeURIComponent(q.image);
+        const altExt = q.image.endsWith(".png")
+            ? `${q.image.slice(0, -4)}.PNG`
+            : `${q.image.slice(0, -4)}.png`;
+        const fallbacks = [
+            `Images/Reg%201/${encWkFolder}/${encFile}`,
+            `Images/Reg 1/${wkFolder}/${q.image}`,
+            `./Images/Reg 1/${wkFolder}/${q.image}`,
+            `../Images/Reg 1/${wkFolder}/${q.image}`,
+            `Images/Reg 1/${wkFolder}/${altExt}`,
+            `Images/Reg 1/${q.image}`
+        ];
+        const safeFallbacks = JSON.stringify(fallbacks).replace(/"/g, "&quot;");
+        return `
+            <div class="image-wrapper">
+                <img src="${fallbacks[0]}"
+                     alt="Lower Extremity Plate ${displayNum}"
+                     data-idx="0"
+                     data-paths="${safeFallbacks}"
+                     onerror="handleImgFallback(this, '${q.image.replace(/'/g, "\\'")}', '${wkFolder}')">
+            </div>
+        `;
+    }
+
+    function handleImgFallback(imgEl, filename, wkFolder) {
+        const paths = JSON.parse(imgEl.dataset.paths || "[]");
+        let idx = parseInt(imgEl.dataset.idx || "0", 10) + 1;
+        if (idx < paths.length) {
+            imgEl.dataset.idx = String(idx);
+            imgEl.src = paths[idx];
+        } else {
+            const parent = imgEl.parentElement;
+            imgEl.style.display = "none";
+            if (!parent.querySelector(".img-err-msg")) {
+                const msg = document.createElement("div");
+                msg.className = "img-err-msg";
+                msg.style.color = "#f87171";
+                msg.style.fontSize = "0.85rem";
+                msg.style.padding = "14px";
+                msg.innerHTML = `Image not found: <code>Images/Reg 1/${wkFolder}/${filename}</code>`;
+                parent.appendChild(msg);
             }
         }
-        if (userAnswers.every(a => a !== null) && !document.getElementById("finishSummaryBtnWrap")) {
-            document.getElementById("mainContainer").insertAdjacentHTML(
-                "beforeend",
-                `<div id="finishSummaryBtnWrap" style="text-align:center; margin-top: 18px;"><button class="btn accent-btn" style="padding: 12px 24px; font-size: 0.95rem;" onclick="renderSummary()">View Final Results Summary</button></div>`
-            );
-        }
     }
 
-    function recordAnswerOutcome(q, isCorrect) {
+    function buildRationaleHTML(q, resp) {
+        const letters = ["A", "B", "C", "D"];
+        const bannerText = resp.isCorrect ? "Correct!" : "Incorrect.";
+        const panelClass = resp.isCorrect ? "is-correct" : "is-incorrect";
+        const typedNote = (quizFormat === "typein" && !resp.isCorrect)
+            ? `<div style="margin-bottom:8px;font-weight:700;color:#fca5a5;">Expected Structure: ${q.options.find(o => o.correct).text}</div>`
+            : "";
+
+        const items = q.options.map((opt, idx) => {
+            const tag = opt.correct ? "[CORRECT]" : "[INCORRECT]";
+            const cls = opt.correct ? "rat-right" : "rat-wrong";
+            return `<div class="rat-item ${cls}"><strong>${letters[idx]}) ${opt.text} ${tag}:</strong> ${opt.why}</div>`;
+        }).join("");
+
+        return `
+            <div class="rationale-panel ${panelClass}">
+                <div class="status-banner">${bannerText}</div>
+                ${typedNote}
+                <div class="rat-list">${items}</div>
+            </div>
+        `;
+    }
+
+    function buildQuestionCardHTML(q, qIdx, isAllMode) {
+        const resp = userResponses[q.id];
+        const isAnswered = !!resp;
+        const subTitle = SUBJECTS[q.subjectIndex].title;
+        const letters = ["A", "B", "C", "D"];
+
+        let phaseHTML = "";
+        if (orderMode === "tiered") {
+            const rank = DIFF_RANK[q.difficulty];
+            phaseHTML = `<div class="phase-banner">${PHASE_LABEL[rank]}</div>`;
+        }
+
+        const unansweredBadge = (isAllMode && !isAnswered)
+            ? `<span class="badge unanswered-tag">UNANSWERED</span>`
+            : "";
+
+        let interactionHTML = "";
+        if (quizFormat === "mc") {
+            const optsHTML = q.options.map((opt, oIdx) => {
+                let cls = "opt-btn";
+                if (isAnswered) {
+                    if (opt.correct) cls += " correct";
+                    else if (resp.chosenIndex === oIdx) cls += " incorrect";
+                    else cls += " dimmed";
+                }
+                return `
+                    <button class="${cls}" ${isAnswered ? "disabled" : ""} onclick="handleSelectMC(${qIdx}, ${oIdx})">
+                        <span class="opt-letter">${letters[oIdx]}.</span>
+                        <span>${opt.text}</span>
+                    </button>
+                `;
+            }).join("");
+            interactionHTML = `<div class="options-list">${optsHTML}</div>`;
+        } else {
+            const valAttr = isAnswered && resp.typedText ? `value="${resp.typedText.replace(/"/g, "&quot;")}"` : "";
+            interactionHTML = `
+                <div class="typein-row">
+                    <input type="text"
+                           class="typein-field"
+                           id="typein-${q.id}"
+                           placeholder="Type exact anatomical structure name..."
+                           autocomplete="off"
+                           autocorrect="off"
+                           spellcheck="false"
+                           ${valAttr}
+                           ${isAnswered ? "disabled" : ""}
+                           onkeydown="if(event.key==='Enter'){handleTypeIn(${qIdx});}">
+                    <button class="btn btn-accent" id="checkbtn-${q.id}" ${isAnswered ? "disabled" : ""} onclick="handleTypeIn(${qIdx})">Check</button>
+                </div>
+                <div id="warn-${q.id}"></div>
+            `;
+        }
+
+        const rationaleHTML = isAnswered ? buildRationaleHTML(q, resp) : "";
+        const cardClasses = `q-card ${(isAllMode && !isAnswered) ? "unanswered-all" : ""}`;
+
+        return `
+            <div class="${cardClasses}" id="card-${q.id}">
+                ${phaseHTML}
+                <div class="meta-tags">
+                    <span class="badge week">Q${qIdx + 1}</span>
+                    <span class="badge week">${q.week}</span>
+                    <span class="badge">${subTitle}</span>
+                    <span class="badge">Difficulty: ${q.difficulty.toUpperCase()}</span>
+                    ${q.priority ? `<span class="badge priority">&#9733; High-Yield Board</span>` : ""}
+                    ${unansweredBadge}
+                </div>
+                ${buildImageHTML(q, qIdx + 1)}
+                <div class="q-stem">${qIdx + 1}. ${q.stem}</div>
+                ${interactionHTML}
+                ${rationaleHTML}
+            </div>
+        `;
+    }
+
+    function renderSingleQuestion() {
+        const root = document.getElementById("appRoot");
+        if (!quizQuestions.length) {
+            renderHome();
+            return;
+        }
+        const q = quizQuestions[currentIndex];
+        const hasAnswered = !!userResponses[q.id];
+        const showPrev = currentIndex > 0;
+        const showNext = hasAnswered && currentIndex < quizQuestions.length - 1;
+
+        root.innerHTML = `
+            ${buildQuestionCardHTML(q, currentIndex, false)}
+            <div class="single-nav">
+                ${showPrev ? `<button class="btn" onclick="navSingle(-1)">&larr; Previous</button>` : `<div></div>`}
+                <span style="color:var(--text-muted);font-size:0.85rem;font-weight:700;">Question ${currentIndex + 1} of ${quizQuestions.length}</span>
+                ${showNext ? `<button class="btn btn-accent" onclick="navSingle(1)">Next Question &rarr;</button>` : `<div></div>`}
+            </div>
+        `;
+        updateHeaderControls();
+    }
+
+    function renderAllQuestions() {
+        const root = document.getElementById("appRoot");
+        const answeredCount = Object.keys(userResponses).length;
+        const total = quizQuestions.length;
+
+        const cardsHTML = quizQuestions.map((q, idx) => {
+            if (unansweredOnlyAllView && userResponses[q.id]) return "";
+            return buildQuestionCardHTML(q, idx, true);
+        }).join("");
+
+        const emptyUnansweredMsg = (unansweredOnlyAllView && answeredCount === total)
+            ? `<div class="dashboard-card" style="text-align:center;margin-bottom:16px;"><p style="color:var(--accent);font-weight:700;">All questions have been answered!</p></div>`
+            : "";
+
+        const finishBanner = (answeredCount === total)
+            ? `<div style="text-align:center;margin-top:16px;"><button class="btn btn-accent" style="padding:14px 28px;font-size:1rem;" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>`
+            : "";
+
+        root.innerHTML = `${emptyUnansweredMsg}${cardsHTML}${finishBanner}`;
+        updateHeaderControls();
+    }
+
+    function navSingle(delta) {
+        currentIndex = Math.max(0, Math.min(quizQuestions.length - 1, currentIndex + delta));
+        renderSingleQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function recordAnswer(q, isCorrect, chosenIndex, typedText) {
+        userResponses[q.id] = { isCorrect, chosenIndex, typedText };
         if (isCorrect) {
-            if (hist[q.id]) {
-                delete hist[q.id];
-                saveHist();
+            if (hist[q.id] && hist[q.id] > 0) {
+                hist[q.id] = Math.max(0, hist[q.id] - 1);
+                if (hist[q.id] === 0) delete hist[q.id];
             }
         } else {
             hist[q.id] = (hist[q.id] || 0) + 1;
-            saveHist();
-            if (!sessionMissedIds.includes(q.id)) {
-                sessionMissedIds.push(q.id);
-            }
             triggerWrongFeedback();
         }
+        saveHistory();
+        updateHeaderControls();
     }
 
-    function pickMC(qIdx, optIdx) {
-        if (userAnswers[qIdx] !== null) return;
-        const q = activeQuiz[qIdx];
-        const isCorrect = Boolean(q.options[optIdx].correct);
-        userAnswers[qIdx] = { isCorrect, selectedIdx: optIdx };
-        recordAnswerOutcome(q, isCorrect);
-        refreshCard(qIdx);
+    function handleSelectMC(qIdx, optIdx) {
+        const q = quizQuestions[qIdx];
+        if (!q || userResponses[q.id]) return;
+
+        const isCorrect = q.options[optIdx].correct;
+        recordAnswer(q, isCorrect, optIdx, null);
+
+        if (viewMode === "single") {
+            renderSingleQuestion();
+        } else {
+            const existingCard = document.getElementById(`card-${q.id}`);
+            if (existingCard) {
+                if (unansweredOnlyAllView) {
+                    renderAllQuestions();
+                } else {
+                    existingCard.outerHTML = buildQuestionCardHTML(q, qIdx, true);
+                    if (Object.keys(userResponses).length === quizQuestions.length) {
+                        renderAllQuestions();
+                    }
+                }
+            }
+        }
     }
 
-    function submitType(qIdx) {
-        if (userAnswers[qIdx] !== null) return;
-        const q = activeQuiz[qIdx];
-        const inputEl = document.getElementById(`tInput-${qIdx}`);
-        const warnEl = document.getElementById(`tWarn-${qIdx}`);
-        const raw = inputEl.value;
+    function handleTypeIn(qIdx) {
+        const q = quizQuestions[qIdx];
+        if (!q || userResponses[q.id]) return;
 
-        const outcome = evaluateTypeIn(raw, q.accepted);
-        if (outcome.status === "empty") return;
+        const inputEl = document.getElementById(`typein-${q.id}`);
+        const warnEl = document.getElementById(`warn-${q.id}`);
+        if (!inputEl) return;
 
-        if (outcome.status === "typo") {
-            warnEl.textContent = `Spelling Mistake — Correct & Re-Submit! (Close match: ${outcome.match})`;
-            warnEl.classList.remove("hidden");
+        const rawVal = inputEl.value;
+        if (!rawVal.trim()) return;
+
+        const check = checkAnswerFuzzy(rawVal, q.accepted);
+        if (check.isExact) {
+            recordAnswer(q, true, null, rawVal.trim());
+            if (viewMode === "single") {
+                renderSingleQuestion();
+            } else if (unansweredOnlyAllView || Object.keys(userResponses).length === quizQuestions.length) {
+                renderAllQuestions();
+            } else {
+                const existingCard = document.getElementById(`card-${q.id}`);
+                if (existingCard) existingCard.outerHTML = buildQuestionCardHTML(q, qIdx, true);
+            }
+        } else if (check.isTypo) {
+            inputEl.classList.add("spelling-warn");
             inputEl.focus();
-            return;
+            inputEl.select();
+            if (warnEl) {
+                warnEl.innerHTML = `
+                    <div class="rationale-panel is-warning" style="margin-top:8px;">
+                        <div class="status-banner">Spelling Mistake — Correct &amp; Re-Submit!</div>
+                        <div>Close! Minor spelling error detected near <strong>"${check.closestMatch}"</strong>. Fix the spelling to earn credit.</div>
+                    </div>
+                `;
+            }
+        } else {
+            recordAnswer(q, false, null, rawVal.trim());
+            if (viewMode === "single") {
+                renderSingleQuestion();
+            } else if (unansweredOnlyAllView || Object.keys(userResponses).length === quizQuestions.length) {
+                renderAllQuestions();
+            } else {
+                const existingCard = document.getElementById(`card-${q.id}`);
+                if (existingCard) existingCard.outerHTML = buildQuestionCardHTML(q, qIdx, true);
+            }
         }
-
-        warnEl.classList.add("hidden");
-        const isCorrect = outcome.status === "exact";
-        userAnswers[qIdx] = { isCorrect, typedText: raw };
-        recordAnswerOutcome(q, isCorrect);
-        refreshCard(qIdx);
     }
 
-    function stepCard(delta) {
-        const next = currentIndex + delta;
-        if (next >= 0 && next < activeQuiz.length) {
-            currentIndex = next;
-            renderQuizView();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-    }
-
-    // =========================================================================
-    // COMPLETION SUMMARY & REVIEW ROUNDS
-    // =========================================================================
-    function renderSummary() {
+    function showSummary() {
         unansweredOnlyAllView = false;
-        updateHeader();
-
-        const total = activeQuiz.length;
-        const correct = userAnswers.filter(a => a && a.isCorrect).length;
+        const total = quizQuestions.length;
+        const correct = Object.values(userResponses).filter(r => r.isCorrect).length;
         const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
 
         let tierMsg = "";
-        if (pct >= 90) tierMsg = "Absolute Gigachad. You drained that test dry.";
-        else if (pct >= 70) tierMsg = "You lasted less than 30 seconds. Time for a rematch.";
-        else tierMsg = "You really didn\u2019t fucking know that.";
+        if (pct >= 90) {
+            tierMsg = "Absolute Gigachad. You drained that test dry.";
+        } else if (pct >= 70) {
+            tierMsg = "You lasted less than 30 seconds. Time for a rematch.";
+        } else {
+            tierMsg = "You really didn’t fucking know that.";
+        }
 
-        const reviewBtnHTML = sessionMissedIds.length > 0
-            ? `<button class="btn" onclick="reviewMissedSet()">Review Missed (${sessionMissedIds.length})</button>`
+        const missedPool = quizQuestions.filter(q => !userResponses[q.id] || !userResponses[q.id].isCorrect);
+        const reviewBtnHTML = missedPool.length > 0
+            ? `<button class="btn btn-accent" id="summaryReviewBtn">Review Missed (${missedPool.length})</button>`
             : "";
 
-        document.getElementById("mainContainer").innerHTML = `
+        document.getElementById("unansweredBtn").classList.add("hidden");
+        document.getElementById("progressPill").textContent = "Complete";
+        document.getElementById("scorePill").textContent = `Score: ${correct} / ${total} (${pct}%)`;
+        document.getElementById("progressBar").style.width = "100%";
+
+        const root = document.getElementById("appRoot");
+        root.innerHTML = `
             <div class="summary-card">
-                <h2>Lab Practical Complete</h2>
-                <div class="summary-score">${correct} / ${total} (${pct}%)</div>
+                <h2>Lower Extremity Practical Complete</h2>
+                <div class="summary-score">Final Score: ${correct} / ${total} (${pct}%)</div>
                 <div class="summary-tier">${tierMsg}</div>
                 <div class="summary-actions">
-                    <button class="btn accent-btn" onclick="retakeCurrentSet()">Retake Current Set</button>
+                    <button class="btn btn-accent" id="summaryRetakeBtn">Retake Current Set</button>
                     ${reviewBtnHTML}
                     <button class="btn" onclick="renderHome()">Back to Menu</button>
                     <a href="index.html" class="btn">Back to Hub</a>
                 </div>
             </div>
         `;
+
+        document.getElementById("summaryRetakeBtn").addEventListener("click", () => {
+            launchQuiz(quizQuestions);
+        });
+        const revBtn = document.getElementById("summaryReviewBtn");
+        if (revBtn) {
+            revBtn.addEventListener("click", () => {
+                launchQuiz(missedPool);
+            });
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function retakeCurrentSet() {
-        activeQuiz = buildOrderedPool(activeQuiz.length);
-        userAnswers = new Array(activeQuiz.length).fill(null);
-        sessionMissedIds = [];
-        currentIndex = 0;
-        isInQuiz = true;
-        updateHeader();
-        renderQuizView();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    window.addEventListener("keydown", (e) => {
+        const isRefreshKey = e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r");
+        if (isRefreshKey) {
+            if (!confirm("Are you sure you want to refresh the page? Current progress will be lost.")) {
+                e.preventDefault();
+            }
+        }
+    });
 
-    function reviewMissedSet() {
-        const missedPool = activeQuiz.filter(q => sessionMissedIds.includes(q.id));
-        if (missedPool.length === 0) return;
-        activeQuiz = fisherYates(missedPool.map(q => ({
-            ...q,
-            options: fisherYates(q.options.map(o => ({ ...o })))
-        })));
-        userAnswers = new Array(activeQuiz.length).fill(null);
-        sessionMissedIds = [];
-        currentIndex = 0;
-        isInQuiz = true;
-        updateHeader();
-        renderQuizView();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    window.addEventListener("beforeunload", (e) => {
+        e.preventDefault();
+        e.returnValue = "";
+    });
 
     window.onload = function() {
+        updateStfuButton();
         renderHome();
     };
 </script>
 </body>
-</html>9
+</html>
