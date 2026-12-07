@@ -1384,14 +1384,6 @@
                 ["Latissimus dorsi", "It cuts under the space and forms a border."],
                 ["Trapezius", "It forms a border of the triangle."]
             ]),
-        makeQ(0, 1, 1, "Triangle of auscultation.png", ["levator scapulae", "levator scapula"], "hard", true, "Lecture Wk 1",
-            "Which muscle does NOT form a border of the highlighted triangle?",
-            [
-                ["Levator scapulae", "It lies in the upper neck and scapula region, far from the triangle."],
-                ["Trapezius", "It forms the medial border."],
-                ["Latissimus dorsi", "It forms the inferolateral border."],
-                ["Rhomboid major", "It forms the superolateral border and does not cover the gap."]
-            ]),
         makeQ(0, 1, 1, "Thoracolumbar Fascia.png", ["latissimus dorsi", "lats"], "medium", true, "Lecture Wk 1",
             "The highlighted fascia is the attachment site for which muscle?",
             [
@@ -1399,13 +1391,6 @@
                 ["Trapezius", "It arises from the nuchal ligament and spinous processes."],
                 ["Rhomboid major", "It arises from T2–T5 spinous processes."],
                 ["Levator scapulae", "It arises from C1–C4 transverse processes."]
-            ]),
-        makeQ(3, 4, 4, "Suboccipital Triangle.png", ["vertebral artery"], "medium", true, "Lab Hit List Wk 4", C_SPACE,
-            [
-                ["Vertebral artery", "It rests in the groove on the posterior arch of C1 within the triangle."],
-                ["Occipital artery", "It runs superficial to the triangle."],
-                ["Subclavian artery", "It arches over rib 1."],
-                ["Deep cervical artery", "It runs between the semispinalis muscles."]
             ]),
         makeQ(3, 4, 4, "Suboccipital Triangle.png", ["suboccipital nerve"], "medium", true, "Lab Hit List Wk 4",
             "Which motor nerve runs within the highlighted triangle?",
@@ -1989,16 +1974,20 @@
             return;
         }
         const q = quizQuestions[currentIndex];
-        const isLast = currentIndex === quizQuestions.length - 1;
+        const hasAnswered = !!userResponses[q.id];
+        const showPrev = currentIndex > 0;
+        const showNext = hasAnswered && currentIndex < quizQuestions.length - 1;
 
         root.innerHTML = `
             ${buildQuestionCardHTML(q, currentIndex, false)}
             <div class="single-nav">
-                <button class="btn" ${currentIndex === 0 ? "disabled" : ""} onclick="navSingle(-1)">&larr; Previous</button>
+                ${showPrev
+                    ? `<button class="btn" onclick="navSingle(-1)">&larr; Previous</button>`
+                    : `<span></span>`}
                 <span style="color:var(--text-muted);font-size:0.85rem;font-weight:700;">Question ${currentIndex + 1} of ${quizQuestions.length}</span>
-                ${isLast
-                    ? `<button class="btn btn-accent" onclick="showSummary()">Finish &amp; Results</button>`
-                    : `<button class="btn btn-accent" onclick="navSingle(1)">Next Question &rarr;</button>`}
+                ${showNext
+                    ? `<button class="btn btn-accent" onclick="navSingle(1)">Next Question &rarr;</button>`
+                    : `<span></span>`}
             </div>
         `;
         updateHeaderControls();
@@ -2036,7 +2025,12 @@
         userResponses[q.id] = { isCorrect, chosenIndex, typedText };
         if (isCorrect) {
             if (hist[q.id] && hist[q.id] > 0) {
-                hist[q.id] = Math.max(0, hist[q.id] - 1);
+                const nextVal = Math.max(0, hist[q.id] - 1);
+                if (nextVal === 0) {
+                    delete hist[q.id];
+                } else {
+                    hist[q.id] = nextVal;
+                }
             }
         } else {
             hist[q.id] = (hist[q.id] || 0) + 1;
@@ -2152,7 +2146,7 @@
                     <button class="btn btn-accent" id="summaryRetakeBtn">Retake Current Set</button>
                     ${reviewBtnHTML}
                     <button class="btn" onclick="renderHome()">Back to Menu</button>
-                    <a href="index.html" class="btn">Back to Hub</a>
+                    <a href="index.html" class="btn hub-btn">Back to Hub</a>
                 </div>
             </div>
         `;
@@ -2168,6 +2162,25 @@
         }
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+
+    // Unconditional Refresh & Reload Confirmation Guard
+    document.addEventListener("keydown", function(e) {
+        const isF5 = (e.key === "F5" || e.keyCode === 116);
+        const isCtrlOrCmdR = ((e.ctrlKey || e.metaKey) && (e.key === "r" || e.key === "R"));
+        if (isF5 || isCtrlOrCmdR) {
+            const ok = confirm("Are you sure you want to refresh the page? Current progress will be lost.");
+            if (!ok) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }
+    });
+
+    window.addEventListener("beforeunload", function(e) {
+        e.preventDefault();
+        e.returnValue = "";
+    });
 
     window.onload = function() {
         updateStfuButton();
