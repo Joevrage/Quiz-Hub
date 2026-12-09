@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sublux Lab Practicum Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0f0f;color:#fff;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:60px}
+header{position:sticky;top:0;z-index:10;background:#1a1a1a;border-bottom:1px solid #2a2a2a;padding:10px 14px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.title{font-weight:700}.sub{color:#a0a0a0;font-size:.8rem}
+.btn{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:.85rem;text-decoration:none;display:inline-block}
+.btn:hover{border-color:#ff9900}.btn.on{background:#ff9900;color:#000;border-color:#ff9900;font-weight:700}
+.pill{background:#0f0f0f;border:1px solid #333;border-radius:20px;padding:4px 12px;font-size:.8rem}
+.hide{display:none!important}
+#progressBar{position:absolute;left:0;bottom:0;height:3px;background:#ff9900;width:0;transition:width .3s}
+main{max-width:800px;margin:0 auto;padding:16px}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin-bottom:14px}
+.card.un{border-color:rgba(255,153,0,.45)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+h3{font-size:.9rem;color:#a0a0a0;margin-top:10px}
+.launcher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.launcher-btn{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:10px;padding:14px;cursor:pointer;font-size:1rem}
+.launcher-btn:hover,.launcher-btn.acc{border-color:#ff9900}
+.meta-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:.72rem}
+.tag{background:#0f0f0f;border:1px solid #333;border-radius:6px;padding:2px 8px;color:#a0a0a0}
+.tag.un{color:#ff9900;border-color:#ff9900}
+.phase{color:#ff9900;font-weight:700;font-size:.8rem;margin-bottom:6px}
+.stem{font-weight:600;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;background:#0f0f0f;color:#fff;border:1px solid #333;border-radius:10px;padding:11px;margin:7px 0;cursor:pointer;font-size:.95rem}
+.opt:hover:not(.lock){border-color:#ff9900}
+.opt.ok{background:#14532d;border-color:#22c55e}.opt.bad{background:#7f1d1d;border-color:#ef4444}.opt.dim{opacity:.45}.opt.lock{cursor:default}
+.expl{margin-top:12px;border-top:1px solid #2a2a2a;padding-top:10px;font-size:.9rem}
+.banner{font-weight:800;font-size:1.05rem;margin-bottom:6px}.banner.ok{color:#22c55e}.banner.bad{color:#ef4444}
+.rat{margin:6px 0;color:#d0d0d0}.rat b.c{color:#22c55e}.rat b.i{color:#ef4444}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:12px}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:50}
+#pop img{max-width:70vw;max-height:70vh;border-radius:12px}
+.big{font-size:2rem;font-weight:800;color:#ff9900}
+</style></head><body>
+<header>
+<div class="hrow"><a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+<div><div class="title">Sublux Lab Practicum Quiz</div><div class="sub">Findings &amp; interpretation · Wk 2–7</div></div>
+<span class="pill hide" id="scorePill"></span><span class="pill hide" id="progPill"></span>
+<button class="btn hide" id="unansweredBtn" onclick="toggleUnanswered()"></button>
+<button class="btn" id="modeBtn" onclick="toggleView()"></button>
+<button class="btn" id="stfuBtn" onclick="toggleStfu()"></button>
+<button class="btn hide" id="menuBtn" onclick="renderHome()">Back to Menu</button></div>
+<div id="progressBar"></div></header>
+<main id="app"></main>
+<script>
+const SUBJECTS=[{title:"Motion Palpation C2–L5",week:"Wk 2"},{title:"Pelvis Motion Palpation",week:"Wk 3"},{title:"Upper Cervical",week:"Wk 4"},{title:"Visualization & Posture",week:"Wk 6"},{title:"Leg Checks & Screening Tests",week:"Wk 6"},{title:"SOAP Documentation",week:"Wk 7"}];
+const T="Lecture Transcript";
+function q(id,s,ref,d,p,stem,o,ci,w){return{id,subjectIndex:s,week:SUBJECTS[s].week,slideRef:ref,difficulty:d,priority:p,stem,options:o.map((t,i)=>({text:t,correct:i===ci,why:w[i]+" ["+ref+"]"}))}}
+const questionBank=[
+q(2001,3,T,"easy",true,"The low side of the AC joints in posterior posture analysis identifies the side of the _______.",["head translation","thoracic rotation","thoracic tilt","scapular winging"],2,["Head translation is measured from the EOP to the vertebral prominence.","Rotation shows as unequal chest or back visibility.","The low side is the tilt side, so a low left AC joint is a left thoracic tilt.","Winging is medial scapular prominence, not AC height."]),
+q(2002,3,T,"medium",true,"Which finding is a dynamic visualization finding?",["Reduced left lateral flexion on global motion","Edema at T5 on palpation","Positive Deerfield on leg check","Reduced extension at L4 on palpation"],0,["Watching the patient move is dynamic visualization; also called range of motion.","Edema is static palpation.","Deerfield is a screening test.","Segmental restriction is motion palpation."]),
+q(2003,4,T,"easy",true,"The ALLI test differentiates a structural short leg from a _______ short leg.",["visceral","functional","congenital","traumatic"],1,["Visceral is not a leg length category.","Functional shortening comes from pelvic or spinal compensation, also called anatomical vs functional.","Congenital causes are structural.","Traumatic causes are structural."]),
+q(2004,4,T,"medium",false,"During ALLI, one knee appears lower when viewed from the foot of the table, suggesting a short _______.",["femur","fibula","tibia","patella"],2,["A short femur shows when viewed from the side.","The fibula is not the reference used on this test.","Viewed head-on, a lower knee suggests a short tibia.","The patella is not a long bone length reference."]),
+q(2005,4,T,"medium",true,"A short right leg becomes level when the knees are flexed to 90 degrees. This positive Deerfield suggests a possible _______.",["left PI ilium","right AS ilium","right PI ilium","left AS ilium"],2,["The finding follows the short leg side.","AS is not the pattern when the short leg lengthens.","Short leg going equal or longer suggests an ipsilateral PI; it is a screen only.","AS and the left side do not fit."]),
+q(2006,4,T,"medium",false,"A positive left cervical syndrome directs palpation for a prominent lamina on the _______ side.",["left","right","anterior","posterior"],1,["The test is named for the head turn; palpate the opposite side.","The lamina is palpated opposite the head turn.","Laminae are palpated posteriorly.","Laminae are palpated posteriorly."].map((x,i)=>i==1?"Palpate the side opposite the head turn, here right. Applies to C2–C7 only.":x)),
+q(2007,4,T,"hard",true,"A prone short leg level out when the head turns left. A tender prominent lamina is found on the right at C5. What is the likely listing?",["C5 Body Left","C5 PRS","C5 BP","C5 Body Right"],3,["Body Left equals spinous right.","Cervical syndrome does not identify wedging.","BP is a sacral listing.","A right lamina means Body Right, equivalent to PL; confirm with motion palpation."]),
+q(2008,4,T,"medium",true,"Less foot and hand motion at the left SI joint on the SIFM indicates _______.",["a left PI ilium","a left P-L sacrum","a left AS ilium","restriction of the left SI joint"],3,["SIFM does not give a listing.","SIFM does not give a listing.","SIFM does not give a listing.","SIFM identifies restriction only; further motion palpation derives the listing."]),
+q(2009,4,T,"medium",false,"On a seated Gillet test, the thumb that rises higher during forward flexion marks the _______ SI joint.",["restricted","hypermobile","normal","fused"],0,["The sacrum pulls the ilium forward on the stuck side; it indicates restriction, not a listing.","Higher rise indicates less motion, not more.","The higher thumb is the abnormal side.","Fusion is not what the test identifies."]),
+q(2010,4,T,"hard",true,"A patient has low back pain. Deerfield is positive left, SIFM is negative, and CVP is restricted at L2. What is the best next step?",["Adjust the left PI ilium","Adjust the left SI joint and L2","Confirm L2 with static and motion palpation","Order lumbar X-rays first"],2,["Deerfield alone is a screen and SIFM did not confirm restriction.","The SI joint is not confirmed.","Screens narrow the level; three findings from three categories are still needed.","X-ray is not required before in-class analysis."]),
+q(2011,0,T,"medium",true,"Reduced extension, reduced right rotation, and reduced right lateral flexion at L4 produce a listing of _______.",["PRS","PRI","PLS","PLI"],0,["P is reduced extension, R is right rotation, S is the wedge on the same side.","PRI would restrict left lateral flexion.","PLS restricts left rotation.","PLI restricts left rotation."]),
+q(2012,0,T,"hard",true,"Lumbar motion palpation at L3 finds reduced extension, reduced left rotation, and reduced right lateral flexion. Which listing and contact apply?",["PLS","PRI-m","PLI-t","PLI-m"],3,["PLS would restrict left lateral flexion.","The spinous is left, not right.","The transverse contact is thoracic.","Left spinous with a right wedge is PLI; rotary lumbar listings use the mammillary."]),
+q(2013,0,T,"easy",true,"A diversified Body Left listing restricts _______ rotation.",["left","both","right","neither"],2,["Body Left equals spinous right.","Listings restrict one direction.","Body Left equals PR, so right rotation is restricted.","Rotation is restricted in one direction."]),
+q(2014,0,T,"medium",true,"During left lateral flexion of the cervical spine, the spinous processes swing toward the _______ side.",["concave","anterior","posterior","convex"],3,["Concave is the lumbar pattern.","Spinous swing is lateral, not anterior.","Spinous swing is lateral, not posterior.","Cervical spinouses go to the convex side, opposite the bend."]),
+q(2015,0,T,"medium",true,"During left lateral flexion of the lumbar spine, the spinous processes swing toward the _______ side.",["convex","concave","anterior","posterior"],1,["Convex is the cervical pattern.","Lumbar spinouses go to the concave side, same side as the bend.","Spinous swing is lateral.","Spinous swing is lateral."]),
+q(2016,1,T,"medium",true,"Poor motion in extension on seated ilium motion palpation supports a _______ ilium.",["AS","EX","IN","PI"],3,["Poor flexion supports AS.","EX and IN are tested with lateral bending.","EX and IN are tested with lateral bending.","A PI is already in extension, so extension is restricted."]),
+q(2017,1,T,"medium",false,"Poor motion toward the tested side on seated lateral bending supports a _______ ilium.",["EX","IN","PI","AS"],0,["Poor motion toward the side tested supports EX.","Poor motion away from the side tested supports IN.","PI is tested in flexion and extension.","AS is tested in flexion and extension."]),
+q(2018,1,T,"medium",false,"Poor motion on the left during seated oblique rotation supports a _______ sacrum.",["P-R","BP","P-L","A-L"],2,["Poor motion on the right supports P-R.","BP is tested at L5/S1 in extension.","Poor motion on the left supports P-L.","A-L is a coccyx listing."]),
+q(2019,2,T,"medium",true,"A short leg improves with a lateral-to-medial push on the right atlas transverse process, suggesting _______.",["ASL","ASR","AIR","AIL"],1,["Improvement was on the right side.","Improvement with the right push suggests right laterality.","AS vs AI comes from lateral X-ray.","AS vs AI comes from lateral X-ray."]),
+q(2020,2,T,"hard",true,"After ASR laterality, a P-to-A push on the right improves leg length. What is the atlas listing?",["ASRA","ASLP","AIRP","ASRP"],3,["A-to-P improvement would give ASRA.","Laterality was right.","AS vs AI comes from X-ray.","P-to-A improvement indicates a posterior right side, ASRP; confirm with palpation."]),
+q(2021,2,T,"medium",false,"Rotation restriction that persists in Dvorak flexion implicates the _______.",["lower cervical spine","upper cervical spine","thoracic spine","sacroiliac joint"],1,["Extension loads the lower cervicals.","Flexion loads the upper cervicals, mainly the atlas.","The test is cervical.","The test is cervical."]),
+q(2022,5,T,"easy",true,"The segment and listing to be adjusted are documented in the _______ section.",["Subjective","Objective","Assessment","Plan"],3,["Subjective is what the patient tells you.","Objective holds findings.","Assessment holds the region and pain modifier.","Plan holds technique, segment, listing, and position."]),
+q(2023,5,T,"medium",true,"A pain rating of 4/10 is written in the Assessment with the modifier _______.",["minimal","moderate","slight","severe"],2,["Minimal is 1–2.","Moderate is 5–7.","Slight is 3–4.","Severe is 8–10."]),
+q(2024,5,T,"hard",true,"Which set of findings for T5 satisfies the three-category requirement?",["Edema, reduced right rotation, high left shoulder","Edema, tenderness, hypertonic muscles","Positive Deerfield, positive Gillet, negative SIFM","Reduced extension, rotation, and lateral flexion"],0,["Static palpation, motion palpation, and visualization are three categories.","All three are static palpation, which counts as one.","All three are tests, which counts as one.","Motion across planes counts as one finding."])
+];
+const DIFF_RANK={easy:0,medium:1,hard:2},PHASE_LABEL=['Phase 1: Basics','Phase 2: Core Concepts','Phase 3: Application / Hard'];
+const $=id=>document.getElementById(id);
+const LS={g:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let viewMode=LS.g('quizViewMode','single'),orderMode=LS.g('quizOrderMode','random'),stfu=LS.g('stfuErijah','0')==='1';
+let hist=JSON.parse(LS.g('quiz_missed_history','{}')),selectedSubjects=new Set(SUBJECTS.map((_,i)=>i)),highYieldOnly=false,prioritizeMissed=false;
+let quizQuestions=[],answers={},currentIndex=0,unansweredOnlyAllView=false,inQuiz=false;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>questionBank.filter(x=>selectedSubjects.has(x.subjectIndex)&&(!highYieldOnly||x.priority));
+const cnt=f=>questionBank.filter(x=>f(x)&&(!highYieldOnly||x.priority)).length;
+function head(){
+$('modeBtn').textContent='View: '+(viewMode==='single'?'One by One':'All at Once');
+$('stfuBtn').textContent=stfu?'Bring Back Erijah':'STFU Erijah';
+['scorePill','progPill','menuBtn'].forEach(i=>$(i).classList.toggle('hide',!inQuiz));
+$('unansweredBtn').classList.toggle('hide',!(inQuiz&&viewMode==='all'));
+if(!inQuiz){$('progressBar').style.width='0';return}
+const n=Object.keys(answers).length,sc=score();
+$('scorePill').textContent='Score: '+sc+' / '+n+' ('+(n?Math.round(sc/n*100):0)+'%)';
+$('progPill').textContent=viewMode==='single'?'Q '+(currentIndex+1)+' of '+quizQuestions.length:'Answered '+n+' of '+quizQuestions.length;
+$('unansweredBtn').textContent='Unanswered Only ('+(quizQuestions.length-n)+')';
+$('unansweredBtn').classList.toggle('on',unansweredOnlyAllView);
+$('progressBar').style.width=(n/quizQuestions.length*100)+'%'}
+const score=()=>quizQuestions.reduce((s,x,i)=>s+(answers[i]!==undefined&&x.options[answers[i]].correct?1:0),0);
+function renderHome(){
+inQuiz=false;unansweredOnlyAllView=false;head();
+const weeks=[...new Set(SUBJECTS.map(s=>s.week))],tot=pool().length;
+const missedCt=Object.keys(hist).filter(id=>questionBank.some(x=>x.id==id)).length;
+let h='<div class="card"><h3>Quick Week Filter</h3><div class="chips">';
+weeks.forEach(w=>{const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0);h+=`<button class="btn ${idx.every(i=>selectedSubjects.has(i))?'on':''}" onclick="toggleWeekFilter('${w}')">${w} Only (${cnt(x=>x.week===w)})</button>`});
+h+='</div><h3>Modules</h3><div class="chips">';
+h+=`<button class="btn ${selectedSubjects.size===SUBJECTS.length?'on':''}" onclick="selAll()">All Topics (${cnt(()=>true)})</button>`;
+SUBJECTS.forEach((s,i)=>h+=`<button class="btn ${selectedSubjects.has(i)?'on':''}" onclick="toggleSubject(${i})">[${s.week}] ${s.title} (${cnt(x=>x.subjectIndex===i)})</button>`);
+h+='<button class="btn" onclick="selAll()">Select All</button><button class="btn" onclick="selectedSubjects.clear();renderHome()">Clear</button></div>';
+h+=`<h3>Display Mode</h3><div class="chips"><button class="btn ${viewMode==='single'?'on':''}" onclick="setView('single')">One by One (Card View)</button><button class="btn ${viewMode==='all'?'on':''}" onclick="setView('all')">All at Once (Continuous List)</button></div>`;
+h+=`<p style="margin:8px 0">Active Pool: <b style="color:#ff9900">${tot}</b> ${highYieldOnly?'high-yield ':''}questions across ${selectedSubjects.size} modules selected.</p>`;
+h+=`<div class="chips"><button class="btn" onclick="toggleOrder()">Order: ${orderMode==='tiered'?'Basics → Hard':'Random'}</button><button class="btn ${highYieldOnly?'on':''}" onclick="toggleHighYield()">★ High Yield Only</button><button class="btn ${prioritizeMissed?'on':''}" onclick="togglePrioritizeMissed()">Prioritize Missed (${missedCt})</button><button class="btn" onclick="clearMissedHistory()">Clear Missed History</button></div>`;
+h+='<div class="launcher-grid">';
+[['Quickie',15],['Foreplay',25],['Play',35],['Marathon',50],['Sweat',100]].forEach(([n,c])=>h+=`<button class="launcher-btn" onclick="launchQuiz(${c})">${n} (${c})</button>`);
+h+=`<button class="launcher-btn acc" onclick="launchQuiz(${tot})">Chafing (All ${tot})</button></div></div>`;
+$('app').innerHTML=h}
+function toggleWeekFilter(w){const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0);const all=idx.every(i=>selectedSubjects.has(i));idx.forEach(i=>all?selectedSubjects.delete(i):selectedSubjects.add(i));renderHome()}
+function toggleSubject(i){selectedSubjects.has(i)?selectedSubjects.delete(i):selectedSubjects.add(i);renderHome()}
+function selAll(){selectedSubjects=new Set(SUBJECTS.map((_,i)=>i));renderHome()}
+function setView(v){viewMode=v;LS.s('quizViewMode',v);inQuiz?renderQuiz():renderHome()}
+function toggleView(){setView(viewMode==='single'?'all':'single')}
+function toggleOrder(){orderMode=orderMode==='tiered'?'random':'tiered';LS.s('quizOrderMode',orderMode);renderHome()}
+function toggleHighYield(){highYieldOnly=!highYieldOnly;renderHome()}
+function togglePrioritizeMissed(){prioritizeMissed=!prioritizeMissed;renderHome()}
+function clearMissedHistory(){hist={};LS.r('quiz_missed_history');renderHome()}
+function toggleStfu(){stfu=!stfu;LS.s('stfuErijah',stfu?'1':'0');head()}
+function toggleUnanswered(){unansweredOnlyAllView=!unansweredOnlyAllView;renderQuiz()}
+function launchQuiz(arg){
+let p;if(Array.isArray(arg))p=shuf(arg);else{p=shuf(pool());if(prioritizeMissed)p.sort((a,b)=>(hist[b.id]||0)-(hist[a.id]||0));p=p.slice(0,Math.min(arg,p.length))}
+if(!p.length){alert('No questions in the active pool.');return}
+quizQuestions=p.map(x=>({...x,options:shuf(x.options)}));
+if(orderMode==='tiered')quizQuestions.sort((a,b)=>DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty]||a.subjectIndex-b.subjectIndex);
+answers={};currentIndex=0;unansweredOnlyAllView=false;inQuiz=true;renderQuiz();window.scrollTo(0,0)}
+function renderQuiz(){head();viewMode==='single'?renderSingleQuestion():renderAllQuestions()}
+function cardHTML(x,i){
+const a=answers[i],done=a!==undefined,L='ABCD';
+let h=`<div class="card ${!done&&viewMode==='all'?'un':''}" id="card${i}">`;
+if(orderMode==='tiered')h+=`<div class="phase">${PHASE_LABEL[DIFF_RANK[x.difficulty]]}</div>`;
+h+=`<div class="meta-tags"><span class="tag">Q${i+1}</span><span class="tag">${x.week}</span><span class="tag">${SUBJECTS[x.subjectIndex].title}</span><span class="tag">${x.difficulty}</span>${x.priority?'<span class="tag">★ high yield</span>':''}${!done&&viewMode==='all'?'<span class="tag un">UNANSWERED</span>':''}</div><div class="stem">${x.stem}</div>`;
+x.options.forEach((o,k)=>{let c='opt';if(done){c+=' lock '+(o.correct?'ok':k===a?'bad':'dim')}h+=`<button class="${c}" ${done?'disabled':''} onclick="pick(${i},${k})">${L[k]}) ${o.text}</button>`});
+if(done){const ok=x.options[a].correct;h+=`<div class="expl"><div class="banner ${ok?'ok':'bad'}">${ok?'Correct!':'Incorrect.'}</div>`;x.options.forEach((o,k)=>h+=`<div class="rat"><b class="${o.correct?'c':'i'}">${L[k]}) [${o.correct?'CORRECT':'INCORRECT'}]</b> ${o.why}</div>`);h+='</div>'}
+return h+'</div>'}
+function allDoneBtn(){return Object.keys(answers).length===quizQuestions.length?'<div class="nav" style="justify-content:center"><button class="btn on" onclick="showSummary()">View Complete Performance Analysis →</button></div>':''}
+function renderSingleQuestion(){
+const i=currentIndex,done=answers[i]!==undefined;
+let h=cardHTML(quizQuestions[i],i)+'<div class="nav"><div>'+(i>0?'<button class="btn" onclick="currentIndex--;renderQuiz()">Previous</button>':'')+'</div><div>'+(done&&i<quizQuestions.length-1?'<button class="btn on" onclick="currentIndex++;renderQuiz()">Next Question →</button>':'')+'</div></div>'+allDoneBtn();
+$('app').innerHTML=h}
+function renderAllQuestions(){
+let h='';quizQuestions.forEach((x,i)=>{if(unansweredOnlyAllView&&answers[i]!==undefined)return;h+=cardHTML(x,i)});
+$('app').innerHTML=h+allDoneBtn()}
+function pick(i,k){
+if(answers[i]!==undefined)return;answers[i]=k;const x=quizQuestions[i];
+if(!x.options[k].correct){hist[x.id]=(hist[x.id]||0)+1;LS.s('quiz_missed_history',JSON.stringify(hist));wrongFx()}
+head();
+if(viewMode==='single')renderSingleQuestion();
+else{const el=$('card'+i);if(el)el.outerHTML=cardHTML(x,i);const b=document.querySelector('#app .nav');if(b)b.remove();$('app').insertAdjacentHTML('beforeend',allDoneBtn())}}
+function wrongFx(){
+if(stfu)return;
+try{const a=new Audio('Wrong-answer.m4a');a.onerror=()=>{try{new Audio('Wrong-answer.mp3').play().catch(()=>{})}catch(e){}};a.play().catch(()=>{})}catch(e){}
+const d=document.createElement('div');d.id='pop';d.innerHTML='<img src="Erijah.png" alt="" onerror="this.onerror=null;this.src=\'wrong-answer.png\'">';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+function showSummary(){
+inQuiz=false;head();$('scorePill').classList.remove('hide');unansweredOnlyAllView=false;
+const sc=score(),n=quizQuestions.length,pc=Math.round(sc/n*100);
+const msg=pc>=90?'Absolute Gigachad. You drained that test dry.':pc>=70?'You lasted less than 30 seconds. Time for a rematch.':'You really didn’t fucking know that.';
+$('app').innerHTML=`<div class="card" style="text-align:center"><div class="big">${sc} / ${n}</div><p>${pc}% accuracy</p><p style="margin:10px 0">${msg}</p><div class="chips" style="justify-content:center"><button class="btn on" onclick="launchQuiz(quizQuestions)">Retake Current Set</button><button class="btn" onclick="reviewMissed()">Review Missed</button><button class="btn" onclick="renderHome()">Back to Menu</button><a href="index.html" class="btn hub-btn">Back to Hub</a></div></div>`;window.scrollTo(0,0)}
+function reviewMissed(){const m=quizQuestions.filter((x,i)=>answers[i]!==undefined&&!x.options[answers[i]].correct);if(!m.length){alert('No missed questions in this set.');return}launchQuiz(m)}
+document.addEventListener('keydown',e=>{if(e.key==='F5'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r')){if(!confirm('Are you sure you want to refresh the page? Current progress will be lost.'))e.preventDefault()}});
+window.addEventListener('beforeunload',e=>{e.preventDefault();e.returnValue=''});
+renderHome();
+</script></body></html>
