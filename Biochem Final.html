@@ -524,6 +524,49 @@ viewMode = lsGet('quizViewMode', 'single') === 'all' ? 'all' : 'single';
 orderMode = lsGet('quizOrderMode', 'random') === 'tiered' ? 'tiered' : 'random';
 stfu = lsGet('stfuErijah', '0') === '1';
 try { hist = JSON.parse(lsGet('quiz_missed_history', '{}')) || {}; } catch(e){ hist = {}; }
+let keyOnly = false;
+
+function renderTopicChips() {
+  const keyCount = questionBank.filter(item => item.reviewSession).length;
+  const row = $('topicFilterRow');
+  if (!row) return;
+
+  let html = `
+    <div class="chip ${keyOnly ? 'on' : ''}" onclick="togKeyOnly()">
+      Key Concepts (${keyCount})
+    </div>
+    <div class="chip ${!keyOnly && sel.size === SUBJECTS.length ? 'on' : ''}" onclick="sA(true)">
+      All Topics (${questionBank.length})
+    </div>
+  `;
+
+  html += SUBJECTS.map((s, i) => `
+    <div class="chip ${!keyOnly && sel.has(i) ? 'on' : ''}" onclick="tS(${i})">
+      [${s.week}] ${s.title} (${questionBank.filter(item => item.subjectIndex === i).length})
+    </div>
+  `).join('');
+
+  row.innerHTML = html;
+}
+
+function togKeyOnly() {
+  keyOnly = !keyOnly;
+  renderHome();
+}
+
+function getPool() {
+  const p = questionBank.filter(item => {
+    const subjectMatch = keyOnly ? true : sel.has(item.subjectIndex);
+    const keyMatch = !keyOnly || Boolean(item.reviewSession);
+    return subjectMatch && keyMatch;
+  });
+
+  if (pri) {
+    const m = p.filter(item => (H[item.id] || 0) > 0);
+    if (m.length > 0) return m;
+  }
+  return p;
+}
 const $ = id => document.getElementById(id);
 const app = $('app');
 
