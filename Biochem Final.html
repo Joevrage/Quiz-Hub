@@ -617,36 +617,46 @@ $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllV
 function renderHome(){
   inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
-  const cnt = i => questionBank.filter(x => x.subjectIndex === i && (!highYieldOnly || x.priority)).length;
+  const cnt = i => questionBank.filter(x => x.subjectIndex === i && (!keyOnly || x.reviewSession) && (!highYieldOnly || x.priority)).length;
   const total = questionBank.filter(x => (!keyOnly || x.reviewSession) && (!highYieldOnly || x.priority)).length;
-  const pool = basePool().length;
+  const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
   const allSel = selectedSubjects.size === SUBJECTS.length;
+
   let h = '<div class="section-title">Quick Week Filters</div><div class="chips">';
   weeks.forEach(wk => {
     const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
-    const active = idxs.every(i => selectedSubjects.has(i));
+    const active = !keyOnly && idxs.every(i => selectedSubjects.has(i));
     const c = idxs.reduce((a,i)=>a+cnt(i),0);
-    h += '<button class="chip' + (active?' active':'') + '" onclick="toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
+    h += '<button class="chip' + (active?' active':'') + '" onclick="keyOnly=false;toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
   });
+
   h += '</div><div class="section-title">Modules</div><div class="chips">';
-  h += '<button class="chip' + (allSel?' active':'') + '" onclick="selectAll()">All Topics (' + total + ')</button>';
-  SUBJECTS.forEach((s,i) => { h += '<button class="chip' + (selectedSubjects.has(i)?' active':'') + '" onclick="toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>'; });
-  h += '<button class="chip" onclick="selectAll()">Select All</button><button class="chip" onclick="clearSel()">Clear</button></div>';
+  h += '<button class="chip' + (keyOnly?' active':'') + '" onclick="toggleKeyConcepts()">Key Concepts (' + keyCount + ')</button>';
+  h += '<button class="chip' + (!keyOnly && allSel?' active':'') + '" onclick="keyOnly=false;selectAll()">All Topics (' + total + ')</button>';
+  SUBJECTS.forEach((s,i) => {
+    h += '<button class="chip' + (!keyOnly && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>';
+  });
+  h += '<button class="chip" onclick="keyOnly=false;selectAll()">Select All</button><button class="chip" onclick="keyOnly=false;clearSel()">Clear</button></div>';
+
   h += '<div class="section-title">Display Mode</div><div class="chips"><button class="chip' + (viewMode==='single'?' active':'') + '" onclick="setView(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode==='all'?' active':'') + '" onclick="setView(\'all\')">All at Once (Continuous List)</button></div>';
-  h += '<div class="pool">Active Pool: ' + pool + (highYieldOnly?' high-yield ':' ') + 'questions across ' + selectedSubjects.size + ' modules selected.</div>';
+
   h += '<div class="section-title">Filters &amp; Order</div><div class="chips">';
   h += '<button class="chip' + (orderMode==='tiered'?' active':'') + '" onclick="toggleOrder()">Order: ' + (orderMode==='tiered'?'Basics \u2192 Hard':'Random') + '</button>';
   h += '<button class="chip' + (highYieldOnly?' active':'') + '" onclick="toggleHighYield()">\u2605 High Yield Only</button>';
-  h += '<button class="chip' + (keyOnly ? ' active' : '') + '" onclick="toggleKeyConcepts()">Key Concepts (' + keyCount + ')</button>';
-  h += '<button class="chip' + (!keyOnly && allSel ? ' active' : '') + '" onclick="keyOnly=false;selectAll()">All Topics (' + total + ')</button>';
-SUBJECTS.forEach((s,i) => { h += '<button class="chip' + (!keyOnly && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>'; });
   h += '<button class="chip' + (prioritizeMissed?' active':'') + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedTotal() + ')</button>';
   h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
+
+  const pool = questionBank.filter(x =>
+    (keyOnly ? Boolean(x.reviewSession) : selectedSubjects.has(x.subjectIndex)) &&
+    (!highYieldOnly || x.priority)
+  ).length;
+
   h += '<div class="section-title">Launch</div><div class="launcher-grid">';
   [['Quickie (15)',15],['Standard / Foreplay (25)',25],['Exam Target / Play (35)',35],['Full Exam / Marathon (50)',50],['Sweat (100)',100]].forEach(p => { h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + '</button>'; });
   h += '<button class="launcher-btn accent" onclick="launchQuiz(' + pool + ')">All Selected (All ' + pool + ')</button></div>';
   app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
 }
+  
 function toggleWeekFilter(wk){
   const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
   const all = idxs.every(i => selectedSubjects.has(i));
