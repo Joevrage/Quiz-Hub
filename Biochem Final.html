@@ -694,7 +694,7 @@ function basePool() {
     (!highYieldOnly || x.priority)
   );
 }
-  
+
 /* ---------- SAVE & RESUME ---------- */
 const SAVE_KEY = 'quiz_saved_session_' + document.title.replace(/\s+/g, '_');
 
@@ -803,14 +803,15 @@ function renderHome(){
     const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
     const active = noSpecial && idxs.every(i => selectedSubjects.has(i));
     const c = idxs.reduce((a,i)=>a+cnt(i),0);
-    h += '<button class="chip' + (active?' active':'') + '" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
+    h += '<button class="chip' + (active?' active':'') + '" onclick="keyOnly=false;kineticsPdfOnly=false;toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
   });
 
   h += '</div><div class="section-title">Modules</div><div class="chips">';
-  h += '<button class="chip' + (noSpecial && allSel?' active':'') + '" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;selectAll()">All Topics (' + total + ')</button>';
+  h += '<button class="chip' + (noSpecial && allSel?' active':'') + '" onclick="keyOnly=false;kineticsPdfOnly=false;selectAll()">All Topics (' + total + ')</button>';
   SUBJECTS.forEach((s,i) => {
-    h += '<button class="chip' + (noSpecial && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>';
+    h += '<button class="chip' + (noSpecial && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;kineticsPdfOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>';
   });
+  h += '</div>';
 
   h += '<div class="section-title">Display Mode</div><div class="chips"><button class="chip' + (viewMode==='single'?' active':'') + '" onclick="setView(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode==='all'?' active':'') + '" onclick="setView(\'all\')">All at Once (Continuous List)</button></div>';
 
@@ -822,11 +823,13 @@ function renderHome(){
   h += '<button class="chip' + (prioritizeMissed?' active':'') + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedTotal() + ')</button>';
   h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
 
-const pool = basePool().length;
+  const pool = basePool().length;
 
   h += '<div class="section-title">Launch</div><div class="launcher-grid">';
   [['Quickie (15)',15],['Standard / Foreplay (25)',25],['Exam Target / Play (35)',35],['Full Exam / Marathon (50)',50],['Sweat (100)',100]].forEach(p => { h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + '</button>'; });
   h += '<button class="launcher-btn accent" onclick="launchQuiz(' + pool + ')">All Selected (All ' + pool + ')</button></div>';
+
+  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
 }
 
 function toggleWeekFilter(wk){
@@ -849,6 +852,7 @@ function launchQuiz(arg){
   if (Array.isArray(arg)) { pool = shuffle(arg); }
   else {
     if (!keyOnly && !kineticsPdfOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
+    pool = shuffle(basePool());
     if (prioritizeMissed) pool = pool.map((x,i)=>({x,i})).sort((a,b)=>((hist[b.x.id]||0)-(hist[a.x.id]||0))||(a.i-b.i)).map(o=>o.x);
     pool = pool.slice(0, Math.min(arg, pool.length));
   }
@@ -888,6 +892,7 @@ function renderQuiz(){
     const has = userAnswers[currentIndex] !== undefined;
     h += '<div class="nav"><div>' + (currentIndex>0?'<button class="btn" onclick="prevQ()">\u2190 Previous</button>':'') + '</div><div>';
     if (has && currentIndex < total-1) h += '<button class="btn accent" onclick="nextQ()">Next Question \u2192</button>';
+    else if (answered === total) h += '<button class="btn accent" onclick="showSummary()">View Final Results Summary \u2192</button>';
     h += '</div></div>';
   } else {
     quizQuestions.forEach((_, qi) => { if (!(unansweredOnlyAllView && userAnswers[qi] !== undefined)) h += cardHTML(qi, true); });
