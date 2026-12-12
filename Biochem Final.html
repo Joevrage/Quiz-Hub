@@ -116,8 +116,26 @@ const SUBJECTS = [
   { title: "Feedback, Isozymes & NADH Fates", week: "Wk 9" },
   { title: "Insulin vs Glucagon Covalent Regulation", week: "Wk 10" },
   { title: "Vmax, Transcription & Arrhenius", week: "Wk 8" },
-  { title: "TCA Link & Cross-Pathway Control", week: "Wk 10" }
+  { title: "TCA Link & Cross-Pathway Control", week: "Wk 10" },
+  { title: "Key Concepts Review", week: "Review" }
 ];
+
+let _id = 3000;
+function q(si, ref, diff, pri, stem, pos, opts, whys, rev = false, pdfGap = false) {
+  const item = {
+    id: _id++,
+    subjectIndex: si,
+    week: SUBJECTS[si].week,
+    slideRef: ref,
+    difficulty: diff,
+    priority: pri,
+    stem: stem,
+    options: opts.map((t, i) => ({ text: t, correct: i === pos, why: whys[i] }))
+  };
+  if (rev) item.reviewSession = true;
+  if (pdfGap) item.pdfGap = true;
+  return item;
+}
 let _id = 3000;
 function q(si, ref, diff, pri, stem, pos, opts, whys, rev = false, pdfGap = false) {
   const item = {
@@ -649,6 +667,7 @@ q(12,"Review Session","easy",false,"Which TCA enzyme is complex II of the electr
  ["succinate dehydrogenase","isocitrate dehydrogenase","malate dehydrogenase","citrate synthase"],
  ["Correct. It feeds FADH2 electrons into the chain without pumping protons. [Review Session]","IDH makes NADH. [Review Session]","MDH makes NADH. [Review Session]","Citrate synthase makes citrate. [Review Session]"],true)
 ];
+  
 /* ---------- STATE ---------- */
 const DIFF_RANK = { easy:0, medium:1, hard:2 };
 const PHASE_LABEL = ['Phase 1: Basics','Phase 2: Core Concepts','Phase 3: Application / Hard'];
@@ -777,7 +796,7 @@ $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllV
 function renderHome(){
   inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
-  const noSpecial = !keyOnly && !kineticsPdfOnly;
+const noSpecial = !keyOnly && !kineticsPdfOnly;
   const cnt = i => questionBank.filter(x => x.subjectIndex === i && noSpecial && (!highYieldOnly || x.priority)).length;
   const total = questionBank.filter(x => (!keyOnly || x.reviewSession) && (!kineticsPdfOnly || x.pdfGap) && (!highYieldOnly || x.priority)).length;
   const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
@@ -813,7 +832,6 @@ h += '</div><div class="section-title">Modules</div><div class="chips">';
   });
   h += '<button class="chip' + (kineticsPdfOnly?' active':'') + '" onclick="toggleKineticsPdf()">Kinetics PDF (' + kineticsPdfCount + ')</button>';
   h += '<button class="chip" onclick="keyOnly=false;kineticsPdfOnly=false;selectAll()">Select All</button><button class="chip" onclick="keyOnly=false;kineticsPdfOnly=false;clearSel()">Clear</button></div>';
-
   h += '<div class="section-title">Display Mode</div><div class="chips"><button class="chip' + (viewMode==='single'?' active':'') + '" onclick="setView(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode==='all'?' active':'') + '" onclick="setView(\'all\')">All at Once (Continuous List)</button></div>';
 
   h += '<div class="section-title">Filters &amp; Order</div><div class="chips">';
