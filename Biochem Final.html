@@ -637,14 +637,26 @@ let quizQuestions = [], userAnswers = {}, currentIndex = 0, inQuiz = false, inSu
 let hist = {};
 let keyOnly = false;
 let pdfGapOnly = false;
+let newOnly = false;
+
+function toggleKeyConcepts() {
+  keyOnly = !keyOnly;
+  if (keyOnly) { pdfGapOnly = false; newOnly = false; }
+  renderHome();
+}
 
 function togglePdfGap() {
   pdfGapOnly = !pdfGapOnly;
-  if (pdfGapOnly) keyOnly = false;
+  if (pdfGapOnly) { keyOnly = false; newOnly = false; }
   renderHome();
 }
-let newOnly = false;
-  
+
+function toggleNewBatch() {
+  newOnly = !newOnly;
+  if (newOnly) { keyOnly = false; pdfGapOnly = false; }
+  renderHome();
+}
+
 function lsGet(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
@@ -662,21 +674,14 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 function missedTotal(){ return Object.values(hist).filter(v=>v>0).length; }
 function basePool() {
   return questionBank.filter(x =>
-    (keyOnly ? Boolean(x.reviewSession) : pdfGapOnly ? Boolean(x.pdfGap) : selectedSubjects.has(x.subjectIndex)) &&
+    (keyOnly ? Boolean(x.reviewSession)
+      : pdfGapOnly ? Boolean(x.pdfGap)
+      : newOnly ? Boolean(x.newBatch)
+      : selectedSubjects.has(x.subjectIndex)) &&
     (!highYieldOnly || x.priority)
   );
 }
-function toggleKeyConcepts() {
-  keyOnly = !keyOnly;
-  if (keyOnly) newOnly = false;
-  renderHome();
-}
 
-  function toggleNewBatch() {
-  newOnly = !newOnly;
-  if (newOnly) keyOnly = false;
-  renderHome();
-}
 /* ---------- SAVE & RESUME ---------- */
 const SAVE_KEY = 'quiz_saved_session_' + document.title.replace(/\s+/g, '_');
 
@@ -759,9 +764,12 @@ $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllV
 function renderHome(){
   inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
-  const cnt = i => questionBank.filter(x => x.subjectIndex === i && (!keyOnly || x.reviewSession) && (!highYieldOnly || x.priority)).length;
-  const total = questionBank.filter(x => (!keyOnly || x.reviewSession) && (!highYieldOnly || x.priority)).length;
+  const noSpecial = !keyOnly && !pdfGapOnly && !newOnly;
+  const cnt = i => questionBank.filter(x => x.subjectIndex === i && noSpecial && (!highYieldOnly || x.priority)).length;
+  const total = questionBank.filter(x => basePool().includes(x)).length;
   const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
+  const pdfGapCount = questionBank.filter(x => x.pdfGap && (!highYieldOnly || x.priority)).length;
+  const newCount = questionBank.filter(x => x.newBatch && (!highYieldOnly || x.priority)).length;
   const allSel = selectedSubjects.size === SUBJECTS.length;
 
   let h = '';
@@ -781,18 +789,18 @@ function renderHome(){
   h += '<div class="section-title">Quick Week Filters</div><div class="chips">';
   weeks.forEach(wk => {
     const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
-    const active = !keyOnly && idxs.every(i => selectedSubjects.has(i));
+    const active = noSpecial && idxs.every(i => selectedSubjects.has(i));
     const c = idxs.reduce((a,i)=>a+cnt(i),0);
-    const pdfGapCount = questionBank.filter(x => x.pdfGap && (!highYieldOnly || x.priority)).length;
-    h += '<button class="chip' + (active?' active':'') + '" onclick="keyOnly=false;toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
+    h += '<button class="chip' + (active?' active':'') + '" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
   });
 
   h += '</div><div class="section-title">Modules</div><div class="chips">';
-  h += '<button class="chip' + (!keyOnly && allSel?' active':'') + '" onclick="keyOnly=false;selectAll()">All Topics (' + total + ')</button>';
+  h += '<button class="chip' + (noSpecial && allSel?' active':'') + '" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;selectAll()">All Topics (' + total + ')</button>';
   SUBJECTS.forEach((s,i) => {
-    h += '<button class="chip' + (!keyOnly && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>';
+    h += '<button class="chip' + (noSpecial && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>';
   });
-  h += '<button class="chip" onclick="keyOnly=false;selectAll()">Select All</button><button class="chip" onclick="keyOnly=false;clearSel()">Clear</button></div>';
+  h += '<button class="chip' + (newOnly?' active':'') + '" onclick="toggleNewBatch()">New Questions (' + newCount + ')</button>';
+  h += '<button class="chip" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;selectAll()">Select All</button><button class="chip" onclick="keyOnly=false;pdfGapOnly=false;newOnly=false;clearSel()">Clear</button></div>';
 
   h += '<div class="section-title">Display Mode</div><div class="chips"><button class="chip' + (viewMode==='single'?' active':'') + '" onclick="setView(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode==='all'?' active':'') + '" onclick="setView(\'all\')">All at Once (Continuous List)</button></div>';
 
@@ -804,10 +812,7 @@ function renderHome(){
   h += '<button class="chip' + (prioritizeMissed?' active':'') + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedTotal() + ')</button>';
   h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
 
-  const pool = questionBank.filter(x =>
-    (keyOnly ? Boolean(x.reviewSession) : selectedSubjects.has(x.subjectIndex)) &&
-    (!highYieldOnly || x.priority)
-  ).length;
+  const pool = basePool().length;
 
   h += '<div class="section-title">Launch</div><div class="launcher-grid">';
   [['Quickie (15)',15],['Standard / Foreplay (25)',25],['Exam Target / Play (35)',35],['Full Exam / Marathon (50)',50],['Sweat (100)',100]].forEach(p => { h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + '</button>'; });
@@ -834,7 +839,7 @@ function launchQuiz(arg){
   let pool;
   if (Array.isArray(arg)) { pool = shuffle(arg); }
   else {
-    if (!keyOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
+    if (!keyOnly && !pdfGapOnly && !newOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
     pool = shuffle(basePool());
     if (prioritizeMissed) pool = pool.map((x,i)=>({x,i})).sort((a,b)=>((hist[b.x.id]||0)-(hist[a.x.id]||0))||(a.i-b.i)).map(o=>o.x);
     pool = pool.slice(0, Math.min(arg, pool.length));
