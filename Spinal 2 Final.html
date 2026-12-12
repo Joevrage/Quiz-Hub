@@ -1144,6 +1144,7 @@ const $ = id => document.getElementById(id);
 const WEEKS = [...new Set(SUBJECTS.map(s => s.week))];
 const lg = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
 const ls = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const ld = k => { try { localStorage.removeItem(k); } catch (e) {} };
 
 let selected = new Set(SUBJECTS.map((_, i) => i));
 let viewMode = lg("quizViewMode", "single");
@@ -1155,6 +1156,50 @@ let inQuiz = false;
 let quizQuestions = [];
 let answers = {};
 let idx = 0;
+
+const SAVE_KEY = "quiz_saved_session_" + document.title.replace(/\s+/g, "_");
+
+function saveSessionState() {
+  if (!inQuiz || !quizQuestions.length) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      quizQuestions: quizQuestions,
+      answers: answers,
+      idx: idx,
+      viewMode: viewMode
+    }));
+  } catch (e) {}
+}
+
+function getSavedSession() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearSavedSession() {
+  ld(SAVE_KEY);
+}
+
+function resumeSavedSession() {
+  const saved = getSavedSession();
+  if (!saved) return;
+  quizQuestions = saved.quizQuestions;
+  answers = saved.answers || {};
+  idx = saved.idx || 0;
+  viewMode = saved.viewMode || "single";
+  unOnly = false;
+  inQuiz = true;
+  renderQuiz();
+  window.scrollTo(0, 0);
+}
 
 const hist = () => { try { return JSON.parse(lg("quiz_missed_history", "{}")); } catch (e) { return {}; } };
 function sh(a) {
@@ -1187,6 +1232,7 @@ function toggleMode() {
   ls("quizViewMode", viewMode);
   if (inQuiz) {
     if (viewMode === "single") unOnly = false;
+    saveSessionState();
     renderQuiz();
   } else {
     renderHome();
@@ -1209,8 +1255,28 @@ function renderHome() {
   unOnly = false;
   const h = hist();
   const p = questionBank.filter(inPool);
-  const mc = questionBank.filter(x => h[x.id]).length;
+  const mc = questionBank.filter(x => h[x.id] > 0).length;
   const tot = questionBank.filter(x => x.subjectIndex >= 0 && (!hy || x.priority)).length;
+
+  let resumeBanner = "";
+  const saved = getSavedSession();
+  if (saved) {
+    const savedAns = saved.answers || {};
+    const answeredList = saved.quizQuestions.filter(x => savedAns[x.id] !== undefined);
+    const done = answeredList.length;
+    const totalSaved = saved.quizQuestions.length;
+    const right = answeredList.filter(x => x.options[savedAns[x.id]] && x.options[savedAns[x.id]].correct).length;
+    const pct = done ? Math.round((right / done) * 100) : 0;
+    resumeBanner = `
+      <div class="sec" style="border:2px solid #ff9900;border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+        <div><b style="color:#ff9900;">Saved Session Found:</b> ${done} / ${totalSaved} answered (${pct}% score)</div>
+        <div class="row">
+          <button class="btn pri" onclick="resumeSavedSession()">Resume Session &rarr;</button>
+          <button class="btn" onclick="clearSavedSession();renderHome()">Discard</button>
+        </div>
+      </div>
+    `;
+  }
 
   const wk = WEEKS.map(w => {
     const ids = SUBJECTS.map((s, i) => (s.week === w ? i : -1)).filter(i => i >= 0);
@@ -1221,6 +1287,7 @@ function renderHome() {
   const L = n => `<button class="launcher-btn" onclick="launchQuiz(${n})">${{ 15: "Quickie", 25: "Foreplay", 35: "Play", 50: "Marathon", 100: "Sweat" }[n]} (${n})</button>`;
 
   $("main").innerHTML = `
+    ${resumeBanner}
     <div class="sec"><h3>Quick Week Filter</h3><div class="row">${wk}</div></div>
     <div class="sec"><h3>Modules</h3><div class="row"><button class="chip ${selected.size === SUBJECTS.length ? "on" : ""}" onclick="selAll()">All Topics (${tot})</button>${mods}<button class="chip" onclick="selAll()">Select All</button><button class="chip" onclick="selected.clear();renderHome()">Clear</button></div></div>
     <div class="sec"><h3>Display Mode</h3><div class="row"><button class="chip ${viewMode === "single" ? "on" : ""}" onclick="viewMode='single';ls('quizViewMode','single');renderHome()">One by One (Card View)</button><button class="chip ${viewMode === "all" ? "on" : ""}" onclick="viewMode='all';ls('quizViewMode','all');renderHome()">All at Once (Continuous List)</button></div></div>
@@ -1262,7 +1329,7 @@ function togglePrioritizeMissed() {
 }
 
 function clearMissedHistory() {
-  try { localStorage.removeItem("quiz_missed_history"); } catch (e) {}
+  ld("quiz_missed_history");
   renderHome();
 }
 
@@ -1284,6 +1351,7 @@ function launchQuiz(x) {
   idx = 0;
   unOnly = false;
   inQuiz = true;
+  saveSessionState();
   window.scrollTo(0, 0);
   renderQuiz();
 }
@@ -1323,9 +1391,11 @@ function card(o, n) {
 function renderQuiz() {
   let h = "";
   if (viewMode === "single") {
-    h = card(quizQuestions[idx], idx + 1) +
+    const curQ = quizQuestions[idx];
+    const hasAnswered = curQ && answers[curQ.id] !== undefined;
+    h = card(curQ, idx + 1) +
       `<div class="nav"><button class="btn" onclick="go(-1)" ${idx ? "" : "disabled"}>← Previous</button>` +
-      `${idx < quizQuestions.length - 1 ? '<button class="btn pri" onclick="go(1)">Next Question →</button>' : '<button class="btn pri" onclick="showSummary()">Finish &amp; Results</button>'}</div>`;
+      `${hasAnswered && idx < quizQuestions.length - 1 ? '<button class="btn pri" onclick="go(1)">Next Question →</button>' : ""}</div>`;
   } else {
     h = quizQuestions.map((o, i) => card(o, i + 1)).join("") + '<div id="endbox"></div>';
   }
@@ -1345,6 +1415,7 @@ function endbox() {
 
 function go(d) {
   idx = Math.max(0, Math.min(quizQuestions.length - 1, idx + d));
+  saveSessionState();
   renderQuiz();
   window.scrollTo(0, 0);
 }
@@ -1354,12 +1425,18 @@ function answer(id, i) {
   answers[id] = i;
   const n = quizQuestions.findIndex(o => o.id === id);
   const o = quizQuestions[n];
-  if (!o.options[i].correct) {
-    const h = hist();
+  const h = hist();
+  if (o.options[i].correct) {
+    if (h[id] > 0) {
+      h[id] = Math.max(0, h[id] - 1);
+      if (h[id] === 0) delete h[id];
+    }
+  } else {
     h[id] = (h[id] || 0) + 1;
-    ls("quiz_missed_history", JSON.stringify(h));
     wrong();
   }
+  ls("quiz_missed_history", JSON.stringify(h));
+  saveSessionState();
   if (viewMode === "all") {
     const el = $("c" + id);
     el.outerHTML = card(o, n + 1);
@@ -1386,6 +1463,7 @@ function wrong() {
 }
 
 function showSummary() {
+  clearSavedSession();
   unOnly = false;
   const t = quizQuestions.length;
   const c = quizQuestions.filter(o => answers[o.id] !== undefined && o.options[answers[o.id]].correct).length;
@@ -1413,6 +1491,19 @@ function showSummary() {
   updateHdr();
   $("progressBar").style.width = "100%";
 }
+
+document.addEventListener("keydown", e => {
+  const k = (e.key || "").toLowerCase();
+  if (k === "f5" || ((e.ctrlKey || e.metaKey) && k === "r")) {
+    if (!confirm("Are you sure you want to refresh the page? Current progress will be lost.")) {
+      e.preventDefault();
+    }
+  }
+});
+window.addEventListener("beforeunload", e => {
+  e.preventDefault();
+  e.returnValue = "";
+});
 
 renderHome();
 </script>
