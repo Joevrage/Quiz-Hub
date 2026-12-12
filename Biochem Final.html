@@ -19,14 +19,34 @@ header { position:sticky; top:0; z-index:50; background:#121212; border-bottom:1
 .btn.accent:hover { background:#ffad33; color:#000; }
 #progressBar { position:absolute; left:0; bottom:0; height:3px; width:0; background:#ff9900; transition:width .3s; }
 main { max-width:900px; margin:0 auto; padding:20px 14px 80px; }
-.section-title { font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:#a0a0a0; margin:20px 0 8px; }
-.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.section-title {
+  display: block;
+  width: 100%;
+  margin: 18px 0 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #a3a3a3;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 .chip { background:#1a1a1a; border:1px solid #333; color:#fff; border-radius:999px; padding:7px 14px; font-size:.82rem; cursor:pointer; }
 .chip:hover { border-color:#ff9900; }
 .chip.active:hover { background:#ffad33; }
 .pool { margin:18px 0 6px; color:#ff9900; font-weight:600; }
-.launcher-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
-.launcher-btn { background:#1a1a1a; border:1px solid #333; color:#fff; border-radius:10px; padding:16px; font-size:.95rem; cursor:pointer; text-align:center; }
+.launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+  .launcher-btn { background:#1a1a1a; border:1px solid #333; color:#fff; border-radius:10px; padding:16px; font-size:.95rem; cursor:pointer; text-align:center; }
 .launcher-btn:hover { border-color:#ff9900; }
 .launcher-btn.accent { border-color:#ff9900; background:#1a1a1a; color:#ff9900; }
 .launcher-btn.accent:hover { background:#ff9900; color:#000; }
@@ -99,7 +119,7 @@ const SUBJECTS = [
   { title: "TCA Link & Cross-Pathway Control", week: "Wk 10" }
 ];
 let _id = 3000;
-function q(si, ref, diff, pri, stem, pos, opts, whys, rev = false, newBatch = false) {
+function q(si, ref, diff, pri, stem, pos, opts, whys, rev = false, pdfGap = false) {
   const item = {
     id: _id++,
     subjectIndex: si,
@@ -111,9 +131,10 @@ function q(si, ref, diff, pri, stem, pos, opts, whys, rev = false, newBatch = fa
     options: opts.map((t, i) => ({ text: t, correct: i === pos, why: whys[i] }))
   };
   if (rev) item.reviewSession = true;
-  if (newBatch) item.newBatch = true;
+  if (pdfGap) item.pdfGap = true;
   return item;
 }
+  
 const questionBank = [
 /* ===== 0: Catalysis, Thermodynamics vs Kinetics ===== */
 q(0,"Lec 8.2","easy",true,"An enzyme increases reaction rate primarily by _______.",0,
@@ -636,17 +657,17 @@ let viewMode = 'single', orderMode = 'random', highYieldOnly = false, prioritize
 let quizQuestions = [], userAnswers = {}, currentIndex = 0, inQuiz = false, inSummary = false, unansweredOnlyAllView = false;
 let hist = {};
 let keyOnly = false;
-let pdfGapOnly = false;
+let kineticsPdfOnly = false;
 
 function toggleKeyConcepts() {
   keyOnly = !keyOnly;
-  if (keyOnly) pdfGapOnly = false;
+  if (keyOnly) kineticsPdfOnly = false;
   renderHome();
 }
 
-function togglePdfGap() {
-  pdfGapOnly = !pdfGapOnly;
-  if (pdfGapOnly) keyOnly = false;
+function toggleKineticsPdf() {
+  kineticsPdfOnly = !kineticsPdfOnly;
+  if (kineticsPdfOnly) keyOnly = false;
   renderHome();
 }
 
@@ -668,12 +689,12 @@ function missedTotal(){ return Object.values(hist).filter(v=>v>0).length; }
 function basePool() {
   return questionBank.filter(x =>
     (keyOnly ? Boolean(x.reviewSession)
-      : pdfGapOnly ? Boolean(x.pdfGap)
+      : kineticsPdfOnly ? Boolean(x.pdfGap)
       : selectedSubjects.has(x.subjectIndex)) &&
     (!highYieldOnly || x.priority)
   );
 }
-
+  
 /* ---------- SAVE & RESUME ---------- */
 const SAVE_KEY = 'quiz_saved_session_' + document.title.replace(/\s+/g, '_');
 
@@ -756,11 +777,11 @@ $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllV
 function renderHome(){
   inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
-  const noSpecial = !keyOnly && !pdfGapOnly;
+  const noSpecial = !keyOnly && !kineticsPdfOnly;
   const cnt = i => questionBank.filter(x => x.subjectIndex === i && noSpecial && (!highYieldOnly || x.priority)).length;
-  const total = questionBank.filter(x => basePool().includes(x)).length;
+  const total = questionBank.filter(x => (!keyOnly || x.reviewSession) && (!kineticsPdfOnly || x.pdfGap) && (!highYieldOnly || x.priority)).length;
   const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
-  const pdfGapCount = questionBank.filter(x => x.pdfGap && (!highYieldOnly || x.priority)).length;
+  const kineticsPdfCount = questionBank.filter(x => x.pdfGap && (!highYieldOnly || x.priority)).length;
   const allSel = selectedSubjects.size === SUBJECTS.length;
 
   let h = '';
@@ -796,17 +817,16 @@ function renderHome(){
   h += '<div class="section-title">Filters &amp; Order</div><div class="chips">';
   h += '<button class="chip' + (orderMode==='tiered'?' active':'') + '" onclick="toggleOrder()">Order: ' + (orderMode==='tiered'?'Basics \u2192 Hard':'Random') + '</button>';
   h += '<button class="chip' + (keyOnly?' active':'') + '" onclick="toggleKeyConcepts()">Key Concepts (' + keyCount + ')</button>';
-  h += '<button class="chip' + (pdfGapOnly?' active':'') + '" onclick="togglePdfGap()">PDF Additions (' + pdfGapCount + ')</button>';
+  h += '<button class="chip' + (kineticsPdfOnly?' active':'') + '" onclick="toggleKineticsPdf()">Kinetics PDF (' + kineticsPdfCount + ')</button>';
   h += '<button class="chip' + (highYieldOnly?' active':'') + '" onclick="toggleHighYield()">\u2605 High Yield Only</button>';
   h += '<button class="chip' + (prioritizeMissed?' active':'') + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedTotal() + ')</button>';
   h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
 
-  const pool = basePool().length;
+const pool = basePool().length;
 
   h += '<div class="section-title">Launch</div><div class="launcher-grid">';
   [['Quickie (15)',15],['Standard / Foreplay (25)',25],['Exam Target / Play (35)',35],['Full Exam / Marathon (50)',50],['Sweat (100)',100]].forEach(p => { h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + '</button>'; });
   h += '<button class="launcher-btn accent" onclick="launchQuiz(' + pool + ')">All Selected (All ' + pool + ')</button></div>';
-  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
 }
 
 function toggleWeekFilter(wk){
@@ -828,7 +848,7 @@ function launchQuiz(arg){
   let pool;
   if (Array.isArray(arg)) { pool = shuffle(arg); }
   else {
-    if (!keyOnly && !pdfGapOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }    pool = shuffle(basePool());
+    if (!keyOnly && !kineticsPdfOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
     if (prioritizeMissed) pool = pool.map((x,i)=>({x,i})).sort((a,b)=>((hist[b.x.id]||0)-(hist[a.x.id]||0))||(a.i-b.i)).map(o=>o.x);
     pool = pool.slice(0, Math.min(arg, pool.length));
   }
