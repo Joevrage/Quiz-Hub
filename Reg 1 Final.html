@@ -2877,6 +2877,55 @@
 
     const $ = id => document.getElementById(id);
 
+    // ---------- AUTO-SAVE & RESUME ----------
+    const SAVE_KEY = `quiz_saved_session_${document.title.replace(/\s+/g, "_")}`;
+
+    function saveSessionState() {
+      if (screenState !== "quiz" || !quizQuestions.length) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          quizQuestions,
+          currentWorkingSet,
+          userAnswers,
+          currentIndex,
+          viewMode,
+          orderMode
+        }));
+      } catch (e) {}
+    }
+
+    function getSavedSession() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
+        return parsed;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearSavedSession() {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    }
+
+    function resumeSavedSession() {
+      const saved = getSavedSession();
+      if (!saved) return;
+      quizQuestions = saved.quizQuestions;
+      currentWorkingSet = saved.currentWorkingSet || saved.quizQuestions.map(q => ({ ...q }));
+      userAnswers = saved.userAnswers || {};
+      currentIndex = saved.currentIndex || 0;
+      viewMode = saved.viewMode || "all";
+      orderMode = saved.orderMode || "random";
+      unansweredOnlyAllView = false;
+      screenState = "quiz";
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     // ---------- UTILITY FUNCTIONS ----------
     function fisherYatesShuffle(arr) {
       const copy = [...arr];
@@ -3053,6 +3102,25 @@
       unansweredOnlyAllView = false;
       updateHeader();
 
+      let resumeBannerHtml = "";
+      const saved = getSavedSession();
+      if (saved) {
+        const savedEntries = Object.values(saved.userAnswers || {});
+        const answeredSoFar = savedEntries.length;
+        const totalSaved = saved.quizQuestions.length;
+        const correctSoFar = savedEntries.filter(a => a && a.correct).length;
+        const savedPct = answeredSoFar > 0 ? Math.round((correctSoFar / answeredSoFar) * 100) : 0;
+        resumeBannerHtml = `
+          <div style="border:2px solid #ff9900;background:rgba(255,153,0,0.12);border-radius:10px;padding:12px 14px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div><strong style="color:#ff9900;">Saved Session Found:</strong> ${answeredSoFar} / ${totalSaved} answered (${savedPct}% score)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn primary" onclick="resumeSavedSession()">Resume Session &rarr;</button>
+              <button type="button" class="btn" onclick="clearSavedSession();renderHome();">Discard</button>
+            </div>
+          </div>
+        `;
+      }
+
       const uniqueWeeks = [...new Set(SUBJECTS.map(s => s.week))];
       const totalDeckCount = questionBank.filter(q => !highYieldOnly || q.priority).length;
       const filteredPool = getFilteredPool();
@@ -3080,6 +3148,7 @@
 
       $("appContainer").innerHTML = `
         <div class="dash-card">
+          ${resumeBannerHtml}
           <div class="dash-section-title">
             <span>Quick Week Filter</span>
           </div>
@@ -3169,6 +3238,7 @@
       currentIndex = 0;
       unansweredOnlyAllView = false;
       screenState = "quiz";
+      saveSessionState();
       renderQuizView();
     }
 
@@ -3231,22 +3301,17 @@
       return html;
     }
 
-function renderSingleQuestion() {
+    function renderSingleQuestion() {
       const qObj = quizQuestions[currentIndex];
       const hasAnswered = Boolean(userAnswers[qObj.id]);
-      const allAnswered = Object.keys(userAnswers).length === quizQuestions.length;
       const showPrev = currentIndex > 0;
       const showNext = hasAnswered && currentIndex < quizQuestions.length - 1;
-      const showFinish = allAnswered && currentIndex === quizQuestions.length - 1;
 
       let navHtml = "";
-      if (showPrev || showNext || showFinish) {
+      if (showPrev || showNext) {
         navHtml = `<div class="nav-bar">
           <div>${showPrev ? `<button type="button" class="btn" onclick="navigateSingle(-1)">&larr; Previous</button>` : ""}</div>
-          <div>
-            ${showNext ? `<button type="button" class="btn primary" onclick="navigateSingle(1)">Next Question &rarr;</button>` : ""}
-            ${showFinish ? `<button type="button" class="btn primary" onclick="showSummary()">View Results &rarr;</button>` : ""}
-          </div>
+          <div>${showNext ? `<button type="button" class="btn primary" onclick="navigateSingle(1)">Next Question &rarr;</button>` : ""}</div>
         </div>`;
       }
 
@@ -3286,7 +3351,7 @@ function renderSingleQuestion() {
       }
     }
 
-function handleSelect(qId, optIdx) {
+    function handleSelect(qId, optIdx) {
       if (userAnswers[qId]) return;
       const qObj = quizQuestions.find(item => item.id === qId);
       if (!qObj) return;
@@ -3304,6 +3369,8 @@ function handleSelect(qId, optIdx) {
         saveMissedHistory();
       }
 
+      saveSessionState();
+
       if (viewMode === "single") {
         renderQuizView();
       } else {
@@ -3315,12 +3382,14 @@ function handleSelect(qId, optIdx) {
 
     function navigateSingle(delta) {
       currentIndex = Math.max(0, Math.min(quizQuestions.length - 1, currentIndex + delta));
+      saveSessionState();
       renderQuizView();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // ---------- SUMMARY SCREEN ----------
     function showSummary() {
+      clearSavedSession();
       screenState = "summary";
       unansweredOnlyAllView = false;
       updateHeader();
@@ -3371,6 +3440,7 @@ function handleSelect(qId, optIdx) {
         localStorage.setItem("quizViewMode", viewMode);
       } catch (e) {}
       if (screenState === "quiz") {
+        saveSessionState();
         const scrollY = window.scrollY;
         renderQuizView();
         window.scrollTo(0, scrollY);
