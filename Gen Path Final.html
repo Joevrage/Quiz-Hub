@@ -2033,7 +2033,7 @@ const questionBank = [
     ["In healing by secondary intention, granulation", "In healing by secondary intention, granulation tissue fills the wound from the base upward. Which cells then contract the wound to draw the edges together?"]
   ];
 
-  restems.forEach(([p, s]) => {
+restems.forEach(([p, s]) => {
     const q = findQ(p);
     if (q) q.stem = s;
   });
@@ -2136,6 +2136,34 @@ const questionBank = [
       [/leukemia|lymphoma|hodgkin|burkitt|reed/, 19]
     ]
   };
+  
+  const FALLBACK = { 0:5, 1:6, 2:9, 3:12, 4:15, 5:19, 6:22, 7:10, 8:14, 9:18, 10:21, 11:24, 12:28, 13:13, 14:19 };
+
+  questionBank.forEach((q, i) => {
+    q.id = 2000 + i;
+    const t = i % 4;
+    const c = q.options.findIndex((o) => o.correct);
+    const o = q.options.splice(c, 1)[0];
+    q.options.splice(t, 0, o);
+
+    const rules = RULES[q.week];
+    if (!rules) return;
+    const correct = q.options.find((opt) => opt.correct);
+    const text = (q.stem + " " + (correct ? correct.text : "")).toLowerCase();
+    let n = null;
+    const hit = rules.find(([re]) => re.test(text));
+    if (hit) n = hit[1];
+    if (n === null && FALLBACK[q.subjectIndex] !== undefined) n = FALLBACK[q.subjectIndex];
+    if (n !== null) {
+      const title = (TITLES[q.week] && TITLES[q.week][n]) || "";
+      q.slideRef = `Slide-${n}`;
+      const citation = `[Slide #${n}${title ? ": " + title : ""}]`;
+      q.options.forEach((opt) => {
+        opt.why = opt.why.replace(/\[[^\]]*\]\s*$/, "").trim() + " " + citation;
+      });
+    }
+  });
+})();
   questionBank.forEach((q) => {
     const wkRules = RULES[q.week];
     if (!wkRules) return;
