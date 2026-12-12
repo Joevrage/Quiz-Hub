@@ -697,6 +697,57 @@ $('menuBtn').onclick = () => renderHome();
 $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllView; renderQuiz(); };
 
 /* ---------- HOME ---------- */
+const SAVE_KEY = `quiz_saved_session_${document.title.replace(/\s+/g, "_")}`;
+
+    function saveSessionState() {
+        if (!inQuiz || !quizQuestions.length) return;
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify({
+                savedAt: Date.now(),
+                quizQuestions,
+                userResponses,
+                currentIndex,
+                viewMode,
+                orderMode,
+                quizFormat: typeof quizFormat !== "undefined" ? quizFormat : "mc"
+            }));
+        } catch (e) {}
+    }
+
+    function getSavedSession() {
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function clearSavedSession() {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    }
+
+    function resumeSavedSession() {
+        const saved = getSavedSession();
+        if (!saved) return;
+        quizQuestions = saved.quizQuestions;
+        userResponses = saved.userResponses || {};
+        currentIndex = saved.currentIndex || 0;
+        viewMode = saved.viewMode || "single";
+        orderMode = saved.orderMode || "random";
+        if (typeof quizFormat !== "undefined" && saved.quizFormat) {
+            quizFormat = saved.quizFormat;
+        }
+        unansweredOnlyAllView = false;
+        inQuiz = true;
+        updateHeaderControls();
+        renderActiveQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  
 function renderHome(){
   inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
@@ -769,6 +820,7 @@ function launchQuiz(arg){
   if (orderMode === 'tiered') quizQuestions.sort((a,b) => DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty] || a.subjectIndex-b.subjectIndex);
   userAnswers = {}; currentIndex = 0; inQuiz = true; inSummary = false; unansweredOnlyAllView = false;
   renderQuiz();
+  saveSessionState();
 }
 
 /* ---------- QUIZ RENDER ---------- */
@@ -827,6 +879,7 @@ function wrongFeedback(){
 
 /* ---------- SUMMARY ---------- */
 function showSummary(){
+  clearSavedSession();
   inSummary = true; inQuiz = false; unansweredOnlyAllView = false;
   const total = quizQuestions.length;
   const correct = quizQuestions.filter((_,i)=>userAnswers[i]!==undefined && quizQuestions[i].options[userAnswers[i]].correct).length;
