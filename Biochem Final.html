@@ -637,17 +637,16 @@ let quizQuestions = [], userAnswers = {}, currentIndex = 0, inQuiz = false, inSu
 let hist = {};
 let keyOnly = false;
 let pdfGapOnly = false;
-let newOnly = false;
 
 function toggleKeyConcepts() {
   keyOnly = !keyOnly;
-  if (keyOnly) { pdfGapOnly = false; newOnly = false; }
+  if (keyOnly) pdfGapOnly = false;
   renderHome();
 }
 
 function togglePdfGap() {
   pdfGapOnly = !pdfGapOnly;
-  if (pdfGapOnly) { keyOnly = false; newOnly = false; }
+  if (pdfGapOnly) keyOnly = false;
   renderHome();
 }
 
@@ -676,7 +675,6 @@ function basePool() {
   return questionBank.filter(x =>
     (keyOnly ? Boolean(x.reviewSession)
       : pdfGapOnly ? Boolean(x.pdfGap)
-      : newOnly ? Boolean(x.newBatch)
       : selectedSubjects.has(x.subjectIndex)) &&
     (!highYieldOnly || x.priority)
   );
@@ -764,12 +762,11 @@ $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllV
 function renderHome(){
   inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
-  const noSpecial = !keyOnly && !pdfGapOnly && !newOnly;
+  const noSpecial = !keyOnly && !pdfGapOnly;
   const cnt = i => questionBank.filter(x => x.subjectIndex === i && noSpecial && (!highYieldOnly || x.priority)).length;
   const total = questionBank.filter(x => basePool().includes(x)).length;
   const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
   const pdfGapCount = questionBank.filter(x => x.pdfGap && (!highYieldOnly || x.priority)).length;
-  const newCount = questionBank.filter(x => x.newBatch && (!highYieldOnly || x.priority)).length;
   const allSel = selectedSubjects.size === SUBJECTS.length;
 
   let h = '';
@@ -839,8 +836,7 @@ function launchQuiz(arg){
   let pool;
   if (Array.isArray(arg)) { pool = shuffle(arg); }
   else {
-    if (!keyOnly && !pdfGapOnly && !newOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
-    pool = shuffle(basePool());
+    if (!keyOnly && !pdfGapOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }    pool = shuffle(basePool());
     if (prioritizeMissed) pool = pool.map((x,i)=>({x,i})).sort((a,b)=>((hist[b.x.id]||0)-(hist[a.x.id]||0))||(a.i-b.i)).map(o=>o.x);
     pool = pool.slice(0, Math.min(arg, pool.length));
   }
