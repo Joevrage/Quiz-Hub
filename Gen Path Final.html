@@ -2143,8 +2143,10 @@ restems.forEach(([p, s]) => {
     q.id = 2000 + i;
     const t = i % 4;
     const c = q.options.findIndex((o) => o.correct);
-    const o = q.options.splice(c, 1)[0];
-    q.options.splice(t, 0, o);
+    if (c !== -1) {
+      const o = q.options.splice(c, 1)[0];
+      q.options.splice(t, 0, o);
+    }
 
     const rules = RULES[q.week];
     if (!rules) return;
@@ -2156,7 +2158,7 @@ restems.forEach(([p, s]) => {
     if (n === null && FALLBACK[q.subjectIndex] !== undefined) n = FALLBACK[q.subjectIndex];
     if (n !== null) {
       const title = (TITLES[q.week] && TITLES[q.week][n]) || "";
-      q.slideRef = `Slide-${n}`;
+      q.slideRef = `Slide-${n}` + (title ? ` (${title})` : "");
       const citation = `[Slide #${n}${title ? ": " + title : ""}]`;
       q.options.forEach((opt) => {
         opt.why = opt.why.replace(/\[[^\]]*\]\s*$/, "").trim() + " " + citation;
@@ -2164,19 +2166,7 @@ restems.forEach(([p, s]) => {
     }
   });
 })();
-  questionBank.forEach((q) => {
-    const wkRules = RULES[q.week];
-    if (!wkRules) return;
-    const text = (q.stem + " " + q.options.map((o) => o.text).join(" ")).toLowerCase();
-    for (const [rx, slideNum] of wkRules) {
-      if (rx.test(text)) {
-        const title = (TITLES[q.week] && TITLES[q.week][slideNum]) || "";
-        q.slideRef = `Slide-${slideNum}` + (title ? ` (${title})` : "");
-        break;
-      }
-    }
-  });
-})();
+
 const DIFF_RANK = { easy:0, medium:1, hard:2 };
 const PHASE_LABEL = ['Phase 1: Basics','Phase 2: Core Concepts','Phase 3: Application / Hard'];
 let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
@@ -2261,30 +2251,41 @@ function updateHeader(){
   const answered = Object.keys(userAnswers).length;
   const correct = Object.keys(userAnswers).filter(i => quizQuestions[i] && quizQuestions[i].options[userAnswers[i]].correct).length;
   const pct = answered ? Math.round(correct/answered*100) : 0;
-  $('scorePill').textContent = 'Score: ' + correct + ' / ' + answered + ' (' + pct + '%)';
+  if ($('scorePill')) $('scorePill').textContent = 'Score: ' + correct + ' / ' + answered + ' (' + pct + '%)';
   const tot = quizQuestions.length;
-  $('progPill').textContent = !inQuiz ? 'Q 0 of 0' : (viewMode === 'single' ? 'Q ' + (currentIndex+1) + ' of ' + tot : 'Answered ' + answered + ' of ' + tot);
-  $('progressBar').style.width = (inQuiz && tot) ? (answered/tot*100) + '%' : '0';
-  $('modeBtn').textContent = 'View: ' + (viewMode === 'single' ? 'One by One' : 'All at Once');
-  $('stfuBtn').textContent = stfu ? 'Bring Back Erijah' : 'STFU Erijah';
-  $('menuBtn').style.display = (inQuiz || inSummary) ? 'inline-block' : 'none';
+  if ($('progPill')) $('progPill').textContent = !inQuiz ? 'Q 0 of 0' : (viewMode === 'single' ? 'Q ' + (currentIndex+1) + ' of ' + tot : 'Answered ' + answered + ' of ' + tot);
+  if ($('progressBar')) $('progressBar').style.width = (inQuiz && tot) ? (answered/tot*100) + '%' : '0';
+  if ($('modeBtn')) $('modeBtn').textContent = 'View: ' + (viewMode === 'single' ? 'One by One' : 'All at Once');
+  if ($('stfuBtn')) $('stfuBtn').textContent = stfu ? 'Bring Back Erijah' : 'STFU Erijah';
+  if ($('menuBtn')) $('menuBtn').style.display = (inQuiz || inSummary) ? 'inline-block' : 'none';
   const showUn = inQuiz && !inSummary && viewMode === 'all';
-  $('unansweredBtn').style.display = showUn ? 'inline-block' : 'none';
-  if (showUn) {
-    $('unansweredBtn').textContent = 'Unanswered Only (' + (tot - answered) + ')' + (unansweredOnlyAllView ? ' \u2713' : '');
-    $('unansweredBtn').classList.toggle('accent', unansweredOnlyAllView);
+  if ($('unansweredBtn')) {
+    $('unansweredBtn').style.display = showUn ? 'inline-block' : 'none';
+    if (showUn) {
+      $('unansweredBtn').textContent = 'Unanswered Only (' + (tot - answered) + ')' + (unansweredOnlyAllView ? ' \u2713' : '');
+      $('unansweredBtn').classList.toggle('accent', unansweredOnlyAllView);
+    }
   }
 }
-$('modeBtn').onclick = () => {
-  viewMode = viewMode === 'single' ? 'all' : 'single'; lsSet('quizViewMode', viewMode);
-  if (viewMode !== 'all') unansweredOnlyAllView = false;
-  if (inQuiz && !inSummary) { saveSessionState(); renderQuiz(); }
-  else if (!inQuiz && !inSummary) renderHome();
-  else updateHeader();
-};
-$('stfuBtn').onclick = () => { stfu = !stfu; lsSet('stfuErijah', stfu ? '1' : '0'); updateHeader(); };
-$('menuBtn').onclick = () => renderHome();
-$('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllView; renderQuiz(); };
+
+if ($('modeBtn')) {
+  $('modeBtn').onclick = () => {
+    viewMode = viewMode === 'single' ? 'all' : 'single'; lsSet('quizViewMode', viewMode);
+    if (viewMode !== 'all') unansweredOnlyAllView = false;
+    if (inQuiz && !inSummary) { saveSessionState(); renderQuiz(); }
+    else if (!inQuiz && !inSummary) renderHome();
+    else updateHeader();
+  };
+}
+if ($('stfuBtn')) {
+  $('stfuBtn').onclick = () => { stfu = !stfu; lsSet('stfuErijah', stfu ? '1' : '0'); updateHeader(); };
+}
+if ($('menuBtn')) {
+  $('menuBtn').onclick = () => renderHome();
+}
+if ($('unansweredBtn')) {
+  $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllView; renderQuiz(); };
+}
 
 /* ---------- HOME ---------- */
 function renderHome(){
@@ -2341,7 +2342,9 @@ function renderHome(){
   h += '<div class="section-title">Launch</div><div class="launcher-grid">';
   [['Quickie (15)',15],['Standard / Foreplay (25)',25],['Exam Target / Play (35)',35],['Full Exam / Marathon (50)',50],['Sweat (100)',100]].forEach(p => { h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + '</button>'; });
   h += '<button class="launcher-btn accent" onclick="launchQuiz(' + pool + ')">All Selected (All ' + pool + ')</button></div>';
-  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
+  if (app) app.innerHTML = h;
+  updateHeader();
+  window.scrollTo(0,0);
 }
 
 function toggleWeekFilter(wk){
@@ -2409,7 +2412,9 @@ function renderQuiz(){
     quizQuestions.forEach((_, qi) => { if (!(unansweredOnlyAllView && userAnswers[qi] !== undefined)) h += cardHTML(qi, true); });
     if (answered === total) h += '<div class="nav"><div></div><button class="btn accent" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>';
   }
-  app.innerHTML = h; updateHeader(); window.scrollTo(0, y);
+  if (app) app.innerHTML = h;
+  updateHeader();
+  window.scrollTo(0, y);
 }
 function nextQ(){ if (currentIndex < quizQuestions.length-1) { currentIndex++; saveSessionState(); renderQuiz(); window.scrollTo(0,0); } }
 function prevQ(){ if (currentIndex > 0) { currentIndex--; saveSessionState(); renderQuiz(); window.scrollTo(0,0); } }
@@ -2433,9 +2438,16 @@ function answer(qi, oi){
 function wrongFeedback(){
   if (stfu) return;
   try { const au = new Audio('Wrong-answer.m4a'); au.onerror = () => { try { new Audio('Wrong-answer.mp3').play().catch(()=>{}); } catch(e){} }; au.play().catch(()=>{}); } catch(e){}
-  const img = $('wrongImg'); img.onerror = () => { img.onerror = null; img.src = 'wrong-answer.png'; };
-  img.src = 'Erijah.png';
-  const p = $('wrongPopup'); p.style.display = 'flex'; setTimeout(() => { p.style.display = 'none'; }, 2000);
+  const img = $('wrongImg');
+  if (img) {
+    img.onerror = () => { img.onerror = null; img.src = 'wrong-answer.png'; };
+    img.src = 'Erijah.png';
+  }
+  const p = $('wrongPopup');
+  if (p) {
+    p.style.display = 'flex';
+    setTimeout(() => { p.style.display = 'none'; }, 2000);
+  }
 }
 
 /* ---------- SUMMARY ---------- */
@@ -2452,7 +2464,9 @@ function showSummary(){
   h += '<table><tr><th>Week</th><th>Module</th><th>Correct</th><th>Accuracy</th></tr>';
   Object.keys(per).sort((a,b)=>a-b).forEach(s => { const p = per[s]; h += '<tr><td>' + SUBJECTS[s].week + '</td><td>' + esc(SUBJECTS[s].title) + '</td><td>' + p.c + ' / ' + p.t + '</td><td>' + Math.round(p.c/p.t*100) + '%</td></tr>'; });
   h += '</table><div class="actions"><button class="btn accent" onclick="retake()">Retake Current Set</button><button class="btn" onclick="reviewMissed()">Review Missed</button><button class="btn" onclick="renderHome()">Back to Menu</button><a href="index.html" class="btn">Back to Hub</a></div></div>';
-  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
+  if (app) app.innerHTML = h;
+  updateHeader();
+  window.scrollTo(0,0);
 }
 function retake(){ launchQuiz(quizQuestions.slice()); }
 function reviewMissed(){
@@ -2471,6 +2485,3 @@ document.addEventListener('keydown', e => {
 window.addEventListener('beforeunload', e => { e.preventDefault(); e.returnValue = ''; });
 
 if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', renderHome); } else { renderHome(); }
-</script>
-</body>
-</html>
