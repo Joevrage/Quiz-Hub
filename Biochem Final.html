@@ -600,56 +600,17 @@ let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
 let viewMode = 'single', orderMode = 'random', highYieldOnly = false, prioritizeMissed = false, stfu = false;
 let quizQuestions = [], userAnswers = {}, currentIndex = 0, inQuiz = false, inSummary = false, unansweredOnlyAllView = false;
 let hist = {};
+let keyOnly = false;
+
 function lsGet(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
 function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
 viewMode = lsGet('quizViewMode', 'single') === 'all' ? 'all' : 'single';
 orderMode = lsGet('quizOrderMode', 'random') === 'tiered' ? 'tiered' : 'random';
 stfu = lsGet('stfuErijah', '0') === '1';
 try { hist = JSON.parse(lsGet('quiz_missed_history', '{}')) || {}; } catch(e){ hist = {}; }
-let keyOnly = false;
 
-function renderTopicChips() {
-  const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
-  const row = $('topicFilterRow');
-  if (!row) return;
-
-  let html = `
-    <div class="chip ${keyOnly ? 'on' : ''}" onclick="togKeyOnly()">
-      Key Concepts (${keyCount})
-    </div>
-    <div class="chip ${!keyOnly && sel.size === SUBJECTS.length ? 'on' : ''}" onclick="sA(true)">
-      All Topics (${questionBank.length})
-    </div>
-  `;
-
-  html += SUBJECTS.map((s, i) => `
-    <div class="chip ${!keyOnly && sel.has(i) ? 'on' : ''}" onclick="tS(${i})">
-      [${s.week}] ${s.title} (${questionBank.filter(item => item.subjectIndex === i).length})
-    </div>
-  `).join('');
-
-  row.innerHTML = html;
-}
-
-function togKeyOnly() {
-  keyOnly = !keyOnly;
-  renderHome();
-}
-
-function getPool() {
-  const p = questionBank.filter(item => {
-    const subjectMatch = keyOnly ? true : sel.has(item.subjectIndex);
-    const keyMatch = !keyOnly || Boolean(item.reviewSession);
-    return subjectMatch && keyMatch;
-  });
-
-  if (pri) {
-    const m = p.filter(item => (H[item.id] || 0) > 0);
-    if (m.length > 0) return m;
-  }
-  return p;
-}
 const $ = id => document.getElementById(id);
 const app = $('app');
 
@@ -662,53 +623,21 @@ function basePool() {
     (!highYieldOnly || x.priority)
   );
 }
+function toggleKeyConcepts() { keyOnly = !keyOnly; renderHome(); }
 
-function toggleKeyConcepts() {
-  keyOnly = !keyOnly;
-  renderHome();
-}
-
-/* ---------- HEADER ---------- */
-function updateHeader(){
-  const answered = Object.keys(userAnswers).length;
-  const correct = Object.keys(userAnswers).filter(i => quizQuestions[i].options[userAnswers[i]].correct).length;
-  const pct = answered ? Math.round(correct/answered*100) : 0;
-  $('scorePill').textContent = 'Score: ' + correct + ' / ' + answered + ' (' + pct + '%)';
-  const tot = quizQuestions.length;
-  $('progPill').textContent = !inQuiz ? 'Q 0 of 0' : (viewMode === 'single' ? 'Q ' + (currentIndex+1) + ' of ' + tot : 'Answered ' + answered + ' of ' + tot);
-  $('progressBar').style.width = (inQuiz && tot) ? (answered/tot*100) + '%' : '0';
-  $('modeBtn').textContent = 'View: ' + (viewMode === 'single' ? 'One by One' : 'All at Once');
-  $('stfuBtn').textContent = stfu ? 'Bring Back Erijah' : 'STFU Erijah';
-  $('menuBtn').style.display = (inQuiz || inSummary) ? 'inline-block' : 'none';
-  const showUn = inQuiz && !inSummary && viewMode === 'all';
-  $('unansweredBtn').style.display = showUn ? 'inline-block' : 'none';
-  if (showUn) {
-    $('unansweredBtn').textContent = 'Unanswered Only (' + (tot - answered) + ')' + (unansweredOnlyAllView ? ' \u2713' : '');
-    $('unansweredBtn').classList.toggle('accent', unansweredOnlyAllView);
-  }
-}
-$('modeBtn').onclick = () => {
-  viewMode = viewMode === 'single' ? 'all' : 'single'; lsSet('quizViewMode', viewMode);
-  if (viewMode !== 'all') unansweredOnlyAllView = false;
-  if (inQuiz && !inSummary) renderQuiz(); else if (!inQuiz && !inSummary) renderHome(); else updateHeader();
-};
-$('stfuBtn').onclick = () => { stfu = !stfu; lsSet('stfuErijah', stfu ? '1' : '0'); updateHeader(); };
-$('menuBtn').onclick = () => renderHome();
-$('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllView; renderQuiz(); };
-
-/* ---------- HOME ---------- */
-const SAVE_KEY = `quiz_saved_session_${document.title.replace(/\s+/g, "_")}`;
+/* ---------- SAVE & RESUME ---------- */
+const SAVE_KEY = 'quiz_saved_session_' + document.title.replace(/\s+/g, '_');
 
 function saveSessionState() {
   if (!inQuiz || !quizQuestions.length) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       savedAt: Date.now(),
-      quizQuestions,
-      userAnswers,
-      currentIndex,
-      viewMode,
-      orderMode
+      quizQuestions: quizQuestions,
+      userAnswers: userAnswers,
+      currentIndex: currentIndex,
+      viewMode: viewMode,
+      orderMode: orderMode
     }));
   } catch (e) {}
 }
@@ -735,14 +664,44 @@ function resumeSavedSession() {
   quizQuestions = saved.quizQuestions;
   userAnswers = saved.userAnswers || {};
   currentIndex = saved.currentIndex || 0;
-  viewMode = saved.viewMode || "single";
-  orderMode = saved.orderMode || "random";
+  viewMode = saved.viewMode || 'single';
+  orderMode = saved.orderMode || 'random';
   unansweredOnlyAllView = false;
   inSummary = false;
   inQuiz = true;
   renderQuiz();
   window.scrollTo(0, 0);
 }
+
+/* ---------- HEADER ---------- */
+function updateHeader(){
+  const answered = Object.keys(userAnswers).length;
+  const correct = Object.keys(userAnswers).filter(i => quizQuestions[i] && quizQuestions[i].options[userAnswers[i]].correct).length;
+  const pct = answered ? Math.round(correct/answered*100) : 0;
+  $('scorePill').textContent = 'Score: ' + correct + ' / ' + answered + ' (' + pct + '%)';
+  const tot = quizQuestions.length;
+  $('progPill').textContent = !inQuiz ? 'Q 0 of 0' : (viewMode === 'single' ? 'Q ' + (currentIndex+1) + ' of ' + tot : 'Answered ' + answered + ' of ' + tot);
+  $('progressBar').style.width = (inQuiz && tot) ? (answered/tot*100) + '%' : '0';
+  $('modeBtn').textContent = 'View: ' + (viewMode === 'single' ? 'One by One' : 'All at Once');
+  $('stfuBtn').textContent = stfu ? 'Bring Back Erijah' : 'STFU Erijah';
+  $('menuBtn').style.display = (inQuiz || inSummary) ? 'inline-block' : 'none';
+  const showUn = inQuiz && !inSummary && viewMode === 'all';
+  $('unansweredBtn').style.display = showUn ? 'inline-block' : 'none';
+  if (showUn) {
+    $('unansweredBtn').textContent = 'Unanswered Only (' + (tot - answered) + ')' + (unansweredOnlyAllView ? ' \u2713' : '');
+    $('unansweredBtn').classList.toggle('accent', unansweredOnlyAllView);
+  }
+}
+$('modeBtn').onclick = () => {
+  viewMode = viewMode === 'single' ? 'all' : 'single'; lsSet('quizViewMode', viewMode);
+  if (viewMode !== 'all') unansweredOnlyAllView = false;
+  if (inQuiz && !inSummary) { saveSessionState(); renderQuiz(); }
+  else if (!inQuiz && !inSummary) renderHome();
+  else updateHeader();
+};
+$('stfuBtn').onclick = () => { stfu = !stfu; lsSet('stfuErijah', stfu ? '1' : '0'); updateHeader(); };
+$('menuBtn').onclick = () => renderHome();
+$('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllView; renderQuiz(); };
 
 /* ---------- HOME ---------- */
 function renderHome(){
@@ -801,7 +760,7 @@ function renderHome(){
   h += '<button class="launcher-btn accent" onclick="launchQuiz(' + pool + ')">All Selected (All ' + pool + ')</button></div>';
   app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
 }
-  
+
 function toggleWeekFilter(wk){
   const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
   const all = idxs.every(i => selectedSubjects.has(i));
@@ -821,7 +780,7 @@ function launchQuiz(arg){
   let pool;
   if (Array.isArray(arg)) { pool = shuffle(arg); }
   else {
-    if (selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
+    if (!keyOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
     pool = shuffle(basePool());
     if (prioritizeMissed) pool = pool.map((x,i)=>({x,i})).sort((a,b)=>((hist[b.x.id]||0)-(hist[a.x.id]||0))||(a.i-b.i)).map(o=>o.x);
     pool = pool.slice(0, Math.min(arg, pool.length));
@@ -830,8 +789,8 @@ function launchQuiz(arg){
   quizQuestions = pool.map(x => Object.assign({}, x, { options: shuffle(x.options) }));
   if (orderMode === 'tiered') quizQuestions.sort((a,b) => DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty] || a.subjectIndex-b.subjectIndex);
   userAnswers = {}; currentIndex = 0; inQuiz = true; inSummary = false; unansweredOnlyAllView = false;
-  renderQuiz();
   saveSessionState();
+  renderQuiz();
 }
 
 /* ---------- QUIZ RENDER ---------- */
@@ -862,11 +821,10 @@ function renderQuiz(){
     const has = userAnswers[currentIndex] !== undefined;
     h += '<div class="nav"><div>' + (currentIndex>0?'<button class="btn" onclick="prevQ()">\u2190 Previous</button>':'') + '</div><div>';
     if (has && currentIndex < total-1) h += '<button class="btn accent" onclick="nextQ()">Next Question \u2192</button>';
-    else if (answered === total) h += '<button class="btn accent" onclick="showSummary()">View Final Results Summary \u2192</button>';
     h += '</div></div>';
   } else {
     quizQuestions.forEach((_, qi) => { if (!(unansweredOnlyAllView && userAnswers[qi] !== undefined)) h += cardHTML(qi, true); });
-    if (answered === total) h += '<div class="nav"><div></div><button class="btn accent" onclick="showSummary()">View Final Results Summary \u2192</button></div>';
+    if (answered === total) h += '<div class="nav"><div></div><button class="btn accent" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>';
   }
   app.innerHTML = h; updateHeader(); window.scrollTo(0, y);
 }
@@ -876,7 +834,15 @@ function answer(qi, oi){
   if (userAnswers[qi] !== undefined) return;
   userAnswers[qi] = oi;
   const x = quizQuestions[qi], ok = x.options[oi].correct;
-  if (ok) { if (hist[x.id] > 0) hist[x.id]--; } else { hist[x.id] = (hist[x.id]||0) + 1; wrongFeedback(); }
+  if (ok) {
+    if (hist[x.id] > 0) {
+      hist[x.id] = Math.max(0, hist[x.id] - 1);
+      if (hist[x.id] === 0) delete hist[x.id];
+    }
+  } else {
+    hist[x.id] = (hist[x.id]||0) + 1;
+    wrongFeedback();
+  }
   lsSet('quiz_missed_history', JSON.stringify(hist));
   saveSessionState();
   renderQuiz();
