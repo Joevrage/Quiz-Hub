@@ -2136,6 +2136,19 @@ const questionBank = [
       [/leukemia|lymphoma|hodgkin|burkitt|reed/, 19]
     ]
   };
+  questionBank.forEach((q) => {
+    const wkRules = RULES[q.week];
+    if (!wkRules) return;
+    const text = (q.stem + " " + q.options.map((o) => o.text).join(" ")).toLowerCase();
+    for (const [rx, slideNum] of wkRules) {
+      if (rx.test(text)) {
+        const title = (TITLES[q.week] && TITLES[q.week][slideNum]) || "";
+        q.slideRef = `Slide-${slideNum}` + (title ? ` (${title})` : "");
+        break;
+      }
+    }
+  });
+})();
 const DIFF_RANK = { easy:0, medium:1, hard:2 };
 const PHASE_LABEL = ['Phase 1: Basics','Phase 2: Core Concepts','Phase 3: Application / Hard'];
 let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
