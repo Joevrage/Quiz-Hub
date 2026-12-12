@@ -699,55 +699,52 @@ $('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllV
 /* ---------- HOME ---------- */
 const SAVE_KEY = `quiz_saved_session_${document.title.replace(/\s+/g, "_")}`;
 
-    function saveSessionState() {
-        if (!inQuiz || !quizQuestions.length) return;
-        try {
-            localStorage.setItem(SAVE_KEY, JSON.stringify({
-                savedAt: Date.now(),
-                quizQuestions,
-                userResponses,
-                currentIndex,
-                viewMode,
-                orderMode,
-                quizFormat: typeof quizFormat !== "undefined" ? quizFormat : "mc"
-            }));
-        } catch (e) {}
-    }
+function saveSessionState() {
+  if (!inQuiz || !quizQuestions.length) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      quizQuestions,
+      userAnswers,
+      currentIndex,
+      viewMode,
+      orderMode
+    }));
+  } catch (e) {}
+}
 
-    function getSavedSession() {
-        try {
-            const raw = localStorage.getItem(SAVE_KEY);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
-            return parsed;
-        } catch (e) {
-            return null;
-        }
-    }
+function getSavedSession() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
 
-    function clearSavedSession() {
-        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    }
+function clearSavedSession() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+}
 
-    function resumeSavedSession() {
-        const saved = getSavedSession();
-        if (!saved) return;
-        quizQuestions = saved.quizQuestions;
-        userResponses = saved.userResponses || {};
-        currentIndex = saved.currentIndex || 0;
-        viewMode = saved.viewMode || "single";
-        orderMode = saved.orderMode || "random";
-        if (typeof quizFormat !== "undefined" && saved.quizFormat) {
-            quizFormat = saved.quizFormat;
-        }
-        unansweredOnlyAllView = false;
-        inQuiz = true;
-        updateHeaderControls();
-        renderActiveQuiz();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  
+function resumeSavedSession() {
+  const saved = getSavedSession();
+  if (!saved) return;
+  quizQuestions = saved.quizQuestions;
+  userAnswers = saved.userAnswers || {};
+  currentIndex = saved.currentIndex || 0;
+  viewMode = saved.viewMode || "single";
+  orderMode = saved.orderMode || "random";
+  unansweredOnlyAllView = false;
+  inSummary = false;
+  inQuiz = true;
+  renderQuiz();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- HOME ---------- */
 function renderHome(){
   inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
@@ -756,7 +753,21 @@ function renderHome(){
   const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
   const allSel = selectedSubjects.size === SUBJECTS.length;
 
-  let h = '<div class="section-title">Quick Week Filters</div><div class="chips">';
+  let h = '';
+  const saved = getSavedSession();
+  if (saved) {
+    const ansKeys = Object.keys(saved.userAnswers || {});
+    const answeredSoFar = ansKeys.length;
+    const totalSaved = saved.quizQuestions.length;
+    const correctSoFar = ansKeys.filter(i => saved.quizQuestions[i] && saved.quizQuestions[i].options[saved.userAnswers[i]].correct).length;
+    const savedPct = answeredSoFar > 0 ? Math.round((correctSoFar / answeredSoFar) * 100) : 0;
+    h += '<div class="card" style="border:2px solid #ff9900;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">';
+    h += '<div><b style="color:#ff9900;">Saved Session Found:</b> ' + answeredSoFar + ' / ' + totalSaved + ' answered (' + savedPct + '% score)</div>';
+    h += '<div class="chips"><button class="btn accent" onclick="resumeSavedSession()">Resume Session &rarr;</button><button class="btn" onclick="clearSavedSession();renderHome();">Discard</button></div>';
+    h += '</div>';
+  }
+
+  h += '<div class="section-title">Quick Week Filters</div><div class="chips">';
   weeks.forEach(wk => {
     const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
     const active = !keyOnly && idxs.every(i => selectedSubjects.has(i));
@@ -859,14 +870,15 @@ function renderQuiz(){
   }
   app.innerHTML = h; updateHeader(); window.scrollTo(0, y);
 }
-function nextQ(){ if (currentIndex < quizQuestions.length-1) { currentIndex++; renderQuiz(); window.scrollTo(0,0); } }
-function prevQ(){ if (currentIndex > 0) { currentIndex--; renderQuiz(); window.scrollTo(0,0); } }
+function nextQ(){ if (currentIndex < quizQuestions.length-1) { currentIndex++; saveSessionState(); renderQuiz(); window.scrollTo(0,0); } }
+function prevQ(){ if (currentIndex > 0) { currentIndex--; saveSessionState(); renderQuiz(); window.scrollTo(0,0); } }
 function answer(qi, oi){
   if (userAnswers[qi] !== undefined) return;
   userAnswers[qi] = oi;
   const x = quizQuestions[qi], ok = x.options[oi].correct;
   if (ok) { if (hist[x.id] > 0) hist[x.id]--; } else { hist[x.id] = (hist[x.id]||0) + 1; wrongFeedback(); }
   lsSet('quiz_missed_history', JSON.stringify(hist));
+  saveSessionState();
   renderQuiz();
 }
 function wrongFeedback(){
