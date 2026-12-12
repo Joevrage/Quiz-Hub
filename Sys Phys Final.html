@@ -1910,61 +1910,69 @@ function hdr(){
  $("#progressBar").style.width=(inQuiz&&n?d/n*100:0)+"%";
 }
 
-const SAVE_KEY = `quiz_saved_session_${document.title.replace(/\s+/g, "_")}`;
+const SAVE_KEY = "quiz_saved_session_" + document.title.replace(/\s+/g, "_");
 
-    function saveSessionState() {
-        if (!inQuiz || !quizQuestions.length) return;
-        try {
-            localStorage.setItem(SAVE_KEY, JSON.stringify({
-                savedAt: Date.now(),
-                quizQuestions,
-                userResponses,
-                currentIndex,
-                viewMode,
-                orderMode,
-                quizFormat: typeof quizFormat !== "undefined" ? quizFormat : "mc"
-            }));
-        } catch (e) {}
-    }
+function saveSessionState() {
+  if (!inQuiz || !quiz.length) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      quiz: quiz,
+      ans: ans,
+      cur: cur,
+      viewMode: viewMode,
+      orderMode: orderMode
+    }));
+  } catch (e) {}
+}
 
-    function getSavedSession() {
-        try {
-            const raw = localStorage.getItem(SAVE_KEY);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
-            return parsed;
-        } catch (e) {
-            return null;
-        }
-    }
+function getSavedSession() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.quiz) || !parsed.quiz.length) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
 
-    function clearSavedSession() {
-        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-    }
+function clearSavedSession() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+}
 
-    function resumeSavedSession() {
-        const saved = getSavedSession();
-        if (!saved) return;
-        quizQuestions = saved.quizQuestions;
-        userResponses = saved.userResponses || {};
-        currentIndex = saved.currentIndex || 0;
-        viewMode = saved.viewMode || "single";
-        orderMode = saved.orderMode || "random";
-        if (typeof quizFormat !== "undefined" && saved.quizFormat) {
-            quizFormat = saved.quizFormat;
-        }
-        unansweredOnlyAllView = false;
-        inQuiz = true;
-        updateHeaderControls();
-        renderActiveQuiz();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  
+function resumeSavedSession() {
+  const saved = getSavedSession();
+  if (!saved) return;
+  quiz = saved.quiz;
+  ans = saved.ans || {};
+  cur = saved.cur || 0;
+  viewMode = saved.viewMode || "single";
+  orderMode = saved.orderMode || "random";
+  unOnly = false;
+  inQuiz = true;
+  render();
+  window.scrollTo(0, 0);
+}
+
 function renderHome(){
  inQuiz=false;unOnly=false;hdr();
  const tot=pool().length,mc=Object.keys(hist).length;
- let h='<div class="card"><h3 style="margin-top:0">Quick Week Filter</h3><div class="row">';
+ let h='';
+ const saved = getSavedSession();
+ if (saved) {
+   const keys = Object.keys(saved.ans || {});
+   const done = keys.length;
+   const totalSaved = saved.quiz.length;
+   const right = keys.filter(i => saved.quiz[i] && saved.quiz[i].options[saved.ans[i]].correct).length;
+   const pct = done ? Math.round(right / done * 100) : 0;
+   h += '<div class="card" style="border:2px solid #ff9900;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">';
+   h += '<div><b style="color:#ff9900;">Saved Session Found:</b> ' + done + ' / ' + totalSaved + ' answered (' + pct + '% score)</div>';
+   h += '<div class="row"><button class="btn active" onclick="resumeSavedSession()">Resume Session &rarr;</button><button class="btn" onclick="clearSavedSession();renderHome();">Discard</button></div>';
+   h += '</div>';
+ }
+ h+='<div class="card"><h3 style="margin-top:0">Quick Week Filter</h3><div class="row">';
  WEEKS.forEach(w=>{const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0),n=questionBank.filter(q=>q.week===w&&(!highYield||q.priority)).length,on=idx.every(i=>selected.has(i));
   h+='<button class="chip'+(on?" active":"")+'" onclick="toggleWeekFilter(\''+w+'\')">'+w+' Only ('+n+')</button>';});
  h+='</div><h3>Modules</h3><div class="row"><button class="chip'+(selected.size===SUBJECTS.length?" active":"")+'" onclick="selAll()">All Topics ('+questionBank.filter(q=>!highYield||q.priority).length+')</button>';
@@ -1976,6 +1984,7 @@ function renderHome(){
  h+='<div class="launcher-grid">'+[["Quickie",15],["Foreplay",25],["Play",35],["Marathon",50],["Sweat",100]].map(x=>'<button class="launcher-btn" onclick="launchQuiz('+x[1]+')">'+x[0]+' ('+x[1]+')</button>').join("")+'<button class="launcher-btn acc" onclick="launchQuiz('+tot+')">Chafing (All '+tot+')</button></div></div>';
  $("#main").innerHTML=h;window.scrollTo(0,0);
 }
+
 function toggleWeekFilter(w){const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0);if(idx.every(i=>selected.has(i)))idx.forEach(i=>selected.delete(i));else idx.forEach(i=>selected.add(i));renderHome();}
 function toggleSub(i){selected.has(i)?selected.delete(i):selected.add(i);renderHome();}
 function selAll(){selected=new Set(SUBJECTS.map((_,i)=>i));renderHome();}
@@ -2021,10 +2030,13 @@ function renderAll(){
  $("#main").innerHTML=h+'<div class="nav" id="navAll"></div>';navAll();
 }
 function navAll(){const el=$("#navAll");if(el)el.innerHTML=Object.keys(ans).length===quiz.length?'<button class="btn active" onclick="showSummary()">View Complete Performance Analysis →</button>':"";}
-function go(d){cur+=d;hdr();renderSingle();window.scrollTo(0,0);}
+function go(d){cur+=d;saveSessionState();hdr();renderSingle();window.scrollTo(0,0);}
 function answer(i,k){
  if(ans[i]!==undefined)return;ans[i]=k;const q=quiz[i];
- if(!q.options[k].correct){hist[q.id]=(hist[q.id]||0)+1;localStorage.setItem("quiz_missed_history",JSON.stringify(hist));wrong();}
+ if(q.options[k].correct){if(hist[q.id]>0){hist[q.id]--;if(hist[q.id]===0)delete hist[q.id];}}
+ else{hist[q.id]=(hist[q.id]||0)+1;wrong();}
+ localStorage.setItem("quiz_missed_history",JSON.stringify(hist));
+ saveSessionState();
  hdr();
  if(viewMode==="single")renderSingle();else{$("#c"+i).outerHTML=cardHTML(i,true);navAll();}
 }
