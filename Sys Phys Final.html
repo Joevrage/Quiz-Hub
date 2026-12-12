@@ -1909,6 +1909,58 @@ function hdr(){
  $("#stfuBtn").textContent=stfu?"Bring Back Erijah":"STFU Erijah";
  $("#progressBar").style.width=(inQuiz&&n?d/n*100:0)+"%";
 }
+
+const SAVE_KEY = `quiz_saved_session_${document.title.replace(/\s+/g, "_")}`;
+
+    function saveSessionState() {
+        if (!inQuiz || !quizQuestions.length) return;
+        try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify({
+                savedAt: Date.now(),
+                quizQuestions,
+                userResponses,
+                currentIndex,
+                viewMode,
+                orderMode,
+                quizFormat: typeof quizFormat !== "undefined" ? quizFormat : "mc"
+            }));
+        } catch (e) {}
+    }
+
+    function getSavedSession() {
+        try {
+            const raw = localStorage.getItem(SAVE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
+            return parsed;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function clearSavedSession() {
+        try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    }
+
+    function resumeSavedSession() {
+        const saved = getSavedSession();
+        if (!saved) return;
+        quizQuestions = saved.quizQuestions;
+        userResponses = saved.userResponses || {};
+        currentIndex = saved.currentIndex || 0;
+        viewMode = saved.viewMode || "single";
+        orderMode = saved.orderMode || "random";
+        if (typeof quizFormat !== "undefined" && saved.quizFormat) {
+            quizFormat = saved.quizFormat;
+        }
+        unansweredOnlyAllView = false;
+        inQuiz = true;
+        updateHeaderControls();
+        renderActiveQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  
 function renderHome(){
  inQuiz=false;unOnly=false;hdr();
  const tot=pool().length,mc=Object.keys(hist).length;
@@ -1945,6 +1997,7 @@ function launchQuiz(x){
  quiz=p.map(q=>Object.assign({},q,{options:shuffle(q.options.slice())}));
  if(orderMode==="tiered")quiz.sort((a,b)=>DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty]||a.subjectIndex-b.subjectIndex);
  ans={};cur=0;unOnly=false;inQuiz=true;render();
+ saveSessionState();
 }
 function render(){hdr();viewMode==="single"?renderSingle():renderAll();}
 function cardHTML(i,all){
@@ -1988,6 +2041,7 @@ function reviewMissed(){
  launchQuiz(m);
 }
 function showSummary(){
+ clearSavedSession();
  inQuiz=false;unOnly=false;hdr();
  const n=quiz.length,s=quiz.filter((q,i)=>ans[i]!==undefined&&q.options[ans[i]].correct).length,p=Math.round(s/n*100);
  const m=p>=90?"Absolute Gigachad. You drained that test dry.":p>=70?"You lasted less than 30 seconds. Time for a rematch.":"You really didn’t fucking know that.";
