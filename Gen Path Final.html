@@ -1,272 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gen Path Cumulative Final (Weeks 1–8 &amp; 10) Quiz</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #0f0f0f;
-    color: #ffffff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-  }
-  a { text-decoration: none; }
-  .wrap { max-width: 920px; margin: 0 auto; padding: 18px 16px 60px; }
-  .card {
-    background: #1a1a1a;
-    border: 1px solid #2a2a2a;
-    border-radius: 10px;
-    padding: 18px;
-    margin: 14px 0;
-  }
-  .card.unanswered-card {
-    border-color: rgba(255, 153, 0, 0.45);
-  }
-  .muted { color: #a0a0a0; }
-  .btn, .chip {
-    background: #222222;
-    color: #ffffff;
-    border: 1px solid #333333;
-    border-radius: 8px;
-    padding: 8px 13px;
-    cursor: pointer;
-    font-size: 14px;
-    display: inline-block;
-    margin: 3px;
-    transition: all 0.15s ease;
-    font-family: inherit;
-  }
-  .btn { border-color: #ff9900; }
-  .btn:hover:not(:disabled), .chip:hover { border-color: #ff9900; }
-  .btn:hover:not(:disabled) { background: #ff9900; color: #000000; }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .chip.on, .btn.act {
-    background: #ff9900;
-    color: #000000;
-    border-color: #ff9900;
-    font-weight: 700;
-  }
-  #hdr {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: #1a1a1a;
-    border-bottom: 1px solid #333333;
-    padding: 10px 16px;
-  }
-  #hdr .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    max-width: 1100px;
-    margin: 0 auto;
-  }
-  .pill {
-    background: #2a2a2a;
-    border: 1px solid #333333;
-    border-radius: 20px;
-    padding: 5px 12px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  #progressBar {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 3px;
-    background: #ff9900;
-    width: 0%;
-    transition: width 0.25s ease;
-  }
-  .meta-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .tag {
-    font-size: 12px;
-    color: #000000;
-    background: #ff9900;
-    border-radius: 5px;
-    padding: 2px 7px;
-    font-weight: 700;
-  }
-  .tag.unans {
-    background: rgba(255, 153, 0, 0.18);
-    color: #ff9900;
-    border: 1px solid #ff9900;
-  }
-  .phase-banner {
-    background: rgba(255, 153, 0, 0.15);
-    border: 1px solid rgba(255, 153, 0, 0.45);
-    color: #ff9900;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    padding: 5px 10px;
-    border-radius: 6px;
-    margin-bottom: 12px;
-    display: inline-block;
-  }
-  .q-stem {
-    font-size: 16.5px;
-    font-weight: 600;
-    margin: 8px 0 14px;
-    color: #ffffff;
-  }
-  .opt {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: #222222;
-    color: #ffffff;
-    border: 1px solid #333333;
-    border-radius: 8px;
-    padding: 11px 14px;
-    margin: 7px 0;
-    cursor: pointer;
-    font-size: 15px;
-    font-family: inherit;
-    line-height: 1.4;
-    transition: all 0.15s ease;
-  }
-  .opt:hover:not(:disabled) {
-    border-color: #ff9900;
-    background: #2a2a2a;
-  }
-  .opt:disabled { cursor: default; }
-  .opt.ok {
-    background: #14532d;
-    border-color: #22c55e;
-    color: #ffffff;
-    font-weight: 600;
-  }
-  .opt.bad {
-    background: #7f1d1d;
-    border-color: #ef4444;
-    color: #ffffff;
-  }
-  .opt.dim { opacity: 0.6; }
-  .ban {
-    font-weight: 700;
-    font-size: 16px;
-    margin: 14px 0 8px;
-  }
-  .g { color: #22c55e; }
-  .r { color: #ef4444; }
-  .why {
-    font-size: 14px;
-    margin: 6px 0;
-    color: #e5e5e5;
-    padding: 6px 10px;
-    background: #141414;
-    border-radius: 6px;
-    border-left: 3px solid #333333;
-  }
-  .why.why-ok { border-left-color: #22c55e; }
-  .why.why-bad { border-left-color: #ef4444; }
-  .flex-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-top: 10px;
-  }
-  .launcher-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }
-  .launcher-btn {
-    background: #222222;
-    color: #ffffff;
-    border: 1px solid #333333;
-    border-radius: 8px;
-    padding: 13px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: 700;
-    text-align: center;
-    transition: all 0.15s ease;
-    font-family: inherit;
-  }
-  .launcher-btn:hover {
-    border-color: #ff9900;
-    background: #2a2a2a;
-  }
-  .launcher-btn.chafing {
-    border-color: #ff9900;
-    color: #ff9900;
-  }
-  .launcher-btn.chafing:hover {
-    background: #ff9900;
-    color: #000000;
-  }
-  .wrong-popup {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 2000;
-    pointer-events: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    animation: popIn 0.15s ease-out;
-  }
-  .wrong-popup img {
-    max-width: 80vw;
-    max-height: 55vh;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9);
-    border: 3px solid #ef4444;
-    display: block;
-    object-fit: contain;
-    background: #111111;
-  }
-  @keyframes popIn {
-    from { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
-    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  }
-  .hidden { display: none !important; }
-  .section-label {
-    display: block;
-    font-size: 14px;
-    font-weight: 700;
-    color: #ff9900;
-    margin-bottom: 6px;
-  }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background:#0f0f0f; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.5; }
+header { position:sticky; top:0; z-index:50; background:#121212; border-bottom:1px solid #282828; padding:10px 16px; }
+.hrow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.title-wrap { flex:1 1 260px; min-width:200px; }
+.title-wrap h1 { font-size:1.05rem; }
+.title-wrap p { font-size:.78rem; color:#a0a0a0; }
+.pill { background:#1a1a1a; border:1px solid #333; border-radius:999px; padding:5px 12px; font-size:.82rem; }
+.btn { background:#1a1a1a; color:#fff; border:1px solid #333; border-radius:8px; padding:7px 13px; font-size:.82rem; cursor:pointer; text-decoration:none; display:inline-block; }
+.btn:hover { border-color:#ff9900; color:#ff9900; }
+.btn.accent, .chip.active, .launcher-btn.accent { background:#ff9900; color:#000; border-color:#ff9900; }
+.btn.accent:hover { background:#ffad33; color:#000; }
+#progressBar { position:absolute; left:0; bottom:0; height:3px; width:0; background:#ff9900; transition:width .3s; }
+main { max-width:900px; margin:0 auto; padding:20px 14px 80px; }
+.section-title { font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:#a0a0a0; margin:20px 0 8px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { background:#1a1a1a; border:1px solid #333; color:#fff; border-radius:999px; padding:7px 14px; font-size:.82rem; cursor:pointer; }
+.chip:hover { border-color:#ff9900; }
+.chip.active:hover { background:#ffad33; }
+.pool { margin:18px 0 6px; color:#ff9900; font-weight:600; }
+.launcher-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
+.launcher-btn { background:#1a1a1a; border:1px solid #333; color:#fff; border-radius:10px; padding:16px; font-size:.95rem; cursor:pointer; text-align:center; }
+.launcher-btn:hover { border-color:#ff9900; }
+.launcher-btn.accent { border-color:#ff9900; background:#1a1a1a; color:#ff9900; }
+.launcher-btn.accent:hover { background:#ff9900; color:#000; }
+.card { background:#1a1a1a; border:1px solid #282828; border-radius:12px; padding:18px; margin-bottom:18px; }
+.card.unanswered { border-color:rgba(255,153,0,.45); }
+.phase { background:#ff9900; color:#000; font-weight:700; font-size:.78rem; padding:4px 10px; border-radius:6px; display:inline-block; margin-bottom:10px; }
+.meta-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:.72rem; }
+.tag { background:#121212; border:1px solid #333; border-radius:6px; padding:2px 8px; color:#a0a0a0; }
+.tag.q { color:#ff9900; border-color:#ff9900; font-weight:700; }
+.tag.un { color:#ff9900; border-color:rgba(255,153,0,.6); font-weight:700; }
+.stem { font-size:1.02rem; margin-bottom:14px; }
+.opt { display:block; width:100%; text-align:left; background:#121212; color:#fff; border:1px solid #333; border-radius:8px; padding:11px 14px; margin-bottom:9px; font-size:.95rem; cursor:pointer; }
+.opt:hover:not(:disabled) { border-color:#ff9900; }
+.opt:disabled { cursor:default; }
+.opt.correct { background:#14532d; border-color:#22c55e; }
+.opt.incorrect { background:#7f1d1d; border-color:#ef4444; }
+.opt.dim { opacity:.45; }
+.expl { margin-top:14px; border-top:1px solid #282828; padding-top:12px; font-size:.9rem; }
+.banner { font-weight:700; font-size:1rem; margin-bottom:6px; }
+.banner.good { color:#22c55e; } .banner.bad { color:#ef4444; }
+.expl ul { list-style:none; margin-top:8px; }
+.expl li { margin-bottom:6px; color:#d0d0d0; }
+.expl li b { color:#fff; }
+.nav { display:flex; justify-content:space-between; gap:10px; margin-top:14px; }
+.summary h2 { font-size:1.6rem; margin-bottom:6px; }
+.big { font-size:2.4rem; color:#ff9900; font-weight:800; }
+table { width:100%; border-collapse:collapse; margin:14px 0; font-size:.85rem; }
+th,td { padding:8px; border-bottom:1px solid #282828; text-align:left; }
+th { color:#a0a0a0; font-weight:600; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+#wrongPopup { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.65); z-index:200; }
+#wrongPopup img { max-width:70vw; max-height:70vh; border-radius:12px; }
 </style>
 </head>
 <body>
-
-<audio id="wrongAudio" preload="auto">
-  <source src="Wrong-answer.m4a" type="audio/mp4">
-  <source src="Wrong-answer.mp3" type="audio/mpeg">
-</audio>
-<div id="wrongPopup" class="wrong-popup hidden">
-  <img id="wrongImage" src="Erijah.png" onerror="if(this.src.indexOf('wrong-answer.png')===-1)this.src='wrong-answer.png';" alt="Wrong Answer">
-</div>
-
-<div id="app"></div>
+<header>
+  <div class="hrow">
+    <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+    <div class="title-wrap">
+      <h1>General Pathology — Cumulative Final Mastery Quiz</h1>
+      <p>Comprehensive Board-Style Assessment (Weeks 1–8 &amp; 10)</p>
+    </div>
+    <span class="pill" id="scorePill">Score: 0 / 0 (0%)</span>
+    <span class="pill" id="progPill">Q 0 of 0</span>
+    <button class="btn" id="unansweredBtn" style="display:none"></button>
+    <button class="btn" id="modeBtn"></button>
+    <button class="btn" id="stfuBtn"></button>
+    <button class="btn" id="menuBtn" style="display:none">Menu / Filter</button>
+  </div>
+  <div id="progressBar"></div>
+</header>
+<main id="app"></main>
+<div id="wrongPopup"><img id="wrongImg" src="Erijah.png" alt=""></div>
 
 <script>
-function isQuizActive() {
-  return Array.isArray(quizQuestions) && quizQuestions.length > 0 && ans.filter(a => a !== undefined).length < quizQuestions.length;
-}
-
-window.addEventListener('beforeunload', (e) => {
-  if (!isQuizActive()) return;
-  e.preventDefault();
-  e.returnValue = '';
-});
+// YOUR EXISTING const SUBJECTS = [ ... ]; AND const questionBank = [ ... ]; STAY RIGHT HERE
 
 const SUBJECTS = [
   { title: "Hemostasis & Neurogenic vs Chemical Signaling", week: "Wk 6" },
