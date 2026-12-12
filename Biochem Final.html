@@ -99,10 +99,15 @@ const SUBJECTS = [
   { title: "TCA Link & Cross-Pathway Control", week: "Wk 10" }
 ];
 let _id = 3000;
-function q(si, ref, diff, pri, stem, pos, opts, whys, rev = false) {
+function q(si, ref, diff, pri, stem, pos, opts, whys, rev = false, kp = false) {
   const item = { id:_id++, subjectIndex:si, week:SUBJECTS[si].week, slideRef:ref, difficulty:diff, priority:pri, stem:stem,
     options: opts.map((t,i)=>({ text:t, correct:i===pos, why:whys[i] })) };
   if (rev) item.reviewSession = true;
+  if (kp) {
+    item.kineticsPacket = true;
+    item.keyConcept = true;
+    item.reviewSession = true;
+  }
   return item;
 }
 const questionBank = [
@@ -158,6 +163,36 @@ q(0,"Review Session","easy",true,"The number of working copies of an enzyme is i
 q(0,"Review Session","medium",true,"Raising the activation energy lowers the rate because the exponential term exp(-Ea/RT) _______.",1,
  ["grows larger","becomes smaller, so fewer collisions succeed","stays the same","becomes negative"],
  ["A larger Ea makes the exponent more negative, so the term shrinks. [Class 25]","Correct. A higher barrier means a smaller fraction of collisions cross it. [Class 25, Review Session]","Ea appears in the exponent, so the term changes. [Class 25]","The exponential is always positive, just smaller. [Class 25]"],true),
+q(0,"Kinetics Notes","easy",true,"A free energy diagram in which the products sit higher than the reactants represents a(n) _______ reaction.",1,
+ ["exergonic","endergonic","isothermal","irreversible"],
+ ["Exergonic reactions have products lower than reactants. [Kinetics Notes]","Correct. Energy must be added to the system because products are higher. [Kinetics Notes]","Isothermal refers to constant temperature, not energy diagrams. [Kinetics Notes]","Irreversibility is not shown by the diagram level. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","easy",true,"The free energy change of a reaction is calculated as _______.",3,
+ ["reactants minus products","the sum of reactants and products","activation energy minus products","products minus reactants"],
+ ["This reverses the sign convention. [Kinetics Notes]","Delta G is a difference, not a sum. [Kinetics Notes]","Activation energy is not part of the Delta G calculation. [Kinetics Notes]","Correct. A positive result is endergonic and a negative result is exergonic. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","medium",true,"The transition state is best described as the point where original bonds are _______ while new bonds are _______.",0,
+ ["breaking; forming","forming; breaking","stable; unchanged","absent; absent"],
+ ["Correct. Its energy is the activation energy barrier. [Kinetics Notes]","This reverses the order in the definition. [Kinetics Notes]","The transition state is the least stable point. [Kinetics Notes]","Bonds are present in both states during the change. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","medium",true,"Which of the following does NOT directly set how fast a reaction runs?",2,
+ ["Collision frequency of reactants","Orientation of reactants when they collide","The overall free energy change of the reaction","Presence of a catalyst"],
+ ["Collision frequency is a listed kinetic factor. [Kinetics Notes]","Orientation at collision is a listed kinetic factor. [Kinetics Notes]","Correct. Delta G is thermodynamic; it tells favorability, not speed. [Kinetics Notes, Lec 8.2]","A catalyst lowers Ea and speeds the rate. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","hard",true,"In a nucleophilic substitution, whether a collision gives product depends strongly on _______.",1,
+ ["the free energy of the leaving group","how the reactants are oriented at the transition state","the total number of products","the pH of the cytosol only"],
+ ["Delta G is not the determining factor here. [Kinetics Notes]","Correct. The nucleophile must approach so the leaving group can depart; orientation is captured in the pre-exponential factor. [Kinetics Notes]","Product number is not the issue. [Kinetics Notes]","pH can matter but is not the packet's example. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","medium",true,"The turnover number of an enzyme is _______.",3,
+ ["the number of enzyme copies in the cell","the equilibrium constant of its reaction","the activation energy of the reaction","the number of substrate molecules converted to product in a given time"],
+ ["That is Etotal. [Kinetics Notes]","Equilibrium is thermodynamic. [Kinetics Notes]","Ea is the barrier height. [Kinetics Notes]","Correct. It is conversions per second or minute for one enzyme. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","medium",false,"A single enzyme working at its highest activity typically completes about _______ reactions per second.",0,
+ ["10 to 100","1 to 2","10 thousand to 100 thousand","less than 1"],
+ ["Correct. This is why many copies are needed. [Kinetics Notes]","Too slow to meet cellular demand. [Kinetics Notes]","Far above the packet's value. [Kinetics Notes]","Too slow to meet cellular demand. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","medium",false,"For a first-order reaction R = k[A], the units of k are _______.",2,
+ ["L per mol per second","mol per L per second","1 per second","mol per L"],
+ ["That is the unit for a second-order k. [Kinetics Notes]","That is the unit of the rate R. [Kinetics Notes]","Correct. R is mol per L per s and [A] is mol per L, so k is 1 per s. [Kinetics Notes]","That is a concentration unit. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","medium",false,"A reaction that is first order in A and first order in B has an overall order of _______.",3,
+ ["0","1","3","2"],
+ ["Orders add; neither is zero. [Kinetics Notes]","1 would apply to a single first-order dependence. [Kinetics Notes]","3 would need another first-order term. [Kinetics Notes]","Correct. n = a + b = 2, with k in L per mol per s. [Kinetics Notes]"],false,true),
+q(0,"Kinetics Notes","hard",false,"In the catalyzed mechanism, the enzyme binds A first to form an activated complex; the rate-determining step is then _______.",1,
+ ["the release of free enzyme","the slow reaction of the activated complex with B","the equilibrium binding of A","the dissociation of product"],
+ ["Release of E is part of the fast final step. [Kinetics Notes]","Correct. The slow step is where B interacts with the activated complex. [Kinetics Notes]","Binding of A is described as an equilibrium. [Kinetics Notes]","Product release follows the fast step. [Kinetics Notes]"],false,true),
 
 /* ===== 1: Michaelis-Menten ===== */
 q(1,"Class 25","easy",true,"The Michaelis-Menten constant Km is the substrate concentration that gives _______.",3,
@@ -193,6 +228,18 @@ q(1,"Review Session","medium",true,"Under zero-order kinetics, adding more subst
 q(1,"Review Session","medium",true,"When [S] = 7 x Km, the initial velocity equals _______ Vmax.",0,
  ["0.875","0.5","0.7","0.125"],
  ["Correct. v = Vmax x 7Km / (Km + 7Km) = 7/8 Vmax. [Review Session, Class 25]","0.5 occurs at [S] = Km. [Class 25]","The ratio is not simply 7/10. [Class 25]","0.125 is 1/8, the unoccupied fraction. [Class 25]"],true),
+q(1,"Kinetics Notes","medium",true,"In the Michaelis-Menten model, product forms only from _______.",3,
+ ["free enzyme","free substrate","the product complex","the E.S complex"],
+ ["Free enzyme must first bind substrate. [Kinetics Notes]","Substrate alone does not react in this model. [Kinetics Notes]","No product complex is in the model. [Kinetics Notes]","Correct. Binding changes enzyme structure, enabling bond breaking and making. [Kinetics Notes]"],false,true),
+q(1,"Kinetics Notes","medium",true,"At Vmax, _______.",0,
+ ["all enzyme copies are bound to substrate and no free enzyme remains","half of the enzyme is bound","substrate has run out","the enzyme is denatured"],
+ ["Correct. This is saturation kinetics. [Kinetics Notes]","Half bound occurs at [S] = Km. [Kinetics Notes]","Vmax needs abundant substrate. [Kinetics Notes]","Enzyme is intact and cycling. [Kinetics Notes]"],false,true),
+q(1,"Kinetics Notes","medium",true,"When [S] = Km, the fraction of enzyme copies that are bound to substrate is _______.",2,
+ ["one quarter","three quarters","one half","all"],
+ ["That would be below Km. [Kinetics Notes]","That would be above Km. [Kinetics Notes]","Correct. Km half-saturates the enzyme copies, giving v = Vmax/2. [Kinetics Notes]","All bound is saturation. [Kinetics Notes]"],false,true),
+q(1,"Kinetics Notes","easy",false,"The reaction velocity v is expressed in units of _______.",1,
+ ["liters per mole","moles of product per liter per second","moles per liter","seconds per mole"],
+ ["That is an inverse concentration. [Kinetics Notes]","Correct. [Kinetics Notes]","That is a concentration. [Kinetics Notes]","That is an inverse rate. [Kinetics Notes]"],false,true),
 
 /* ===== 2: Enzyme Regulation & Inhibition ===== */
 q(2,"Class 23","medium",true,"Glucose 6-phosphate inhibiting hexokinase is an example of _______.",2,
@@ -222,6 +269,24 @@ q(2,"Class 23","medium",false,"Where an enzyme is regulated by covalent modifica
 q(2,"Review Session","medium",true,"An allosteric effector can change the rate even when the active site is open because it _______.",2,
  ["blocks the active site physically","adds a phosphate to the enzyme","binds a regulatory site and alters the enzyme shape","changes the free energy of the reaction"],
  ["That is competitive inhibition. [Kinetics Notes]","That is covalent modification by a kinase. [Tutoring 9]","Correct. The shape change at the active site alters binding or catalysis. [Review Session, Class 23]","Delta G is unchanged. [Lec 8.2]"],true),
+q(2,"Kinetics Notes","medium",true,"Binding of substrate at the active site usually causes _______.",2,
+ ["permanent denaturation","dissociation of the enzyme into subunits","a conformational change that strains the complex and helps the reaction","a decrease in the number of enzyme copies"],
+ ["Enzymes survive binding. [Kinetics Notes]","Subunit dissociation is not the described effect. [Kinetics Notes]","Correct. The strained complex drives the reaction, and the enzyme relaxes when product leaves. [Kinetics Notes]","Copy number is set by expression. [Kinetics Notes]"],false,true),
+q(2,"Kinetics Notes","medium",true,"Adding a phosphate to a Tyr, Ser or Thr side chain makes the enzyme surface more likely to attract _______.",1,
+ ["Glu and Asp","Arg and Lys","Val and Leu","Gly and Ala"],
+ ["Those are negative side chains and are repelled by phosphate. [Kinetics Notes]","Correct. The negative phosphate attracts positively charged Arg and Lys. [Kinetics Notes]","Those are nonpolar and not drawn to charge. [Kinetics Notes]","Those are small nonpolar side chains. [Kinetics Notes]"],false,true),
+q(2,"Kinetics Notes","easy",true,"Phosphatases remove phosphate groups by _______.",3,
+ ["transferring them to ADP","oxidizing the side chain","condensation with another alcohol","hydrolysis using water"],
+ ["Transfer to ADP is not what phosphatases do. [Kinetics Notes]","Removal is hydrolytic, not oxidative. [Kinetics Notes]","Condensation would form a bond, not remove one. [Kinetics Notes]","Correct. Water restores the alcohol group on Tyr, Ser or Thr. [Kinetics Notes]"],false,true),
+q(2,"Kinetics Notes","medium",true,"An allosteric inhibitor can slow a reaction by _______.",0,
+ ["raising the activation energy and possibly lowering substrate affinity","lowering the activation energy","adding more enzyme copies","binding the active site only"],
+ ["Correct. It changes structure at the allosteric domain, not the active site. [Kinetics Notes]","That describes an activator. [Kinetics Notes]","Copy number is a transcriptional effect. [Kinetics Notes]","Allosteric binding is at a domain separate from the active site. [Kinetics Notes]"],false,true),
+q(2,"Kinetics Notes","hard",true,"Under allosteric activation, which statement is consistent with the packet?",2,
+ ["ka decreases and Vmax decreases","Eact increases and kr decreases","ka is generally unchanged, Eact falls, kr rises, and Vmax rises","Etotal doubles immediately"],
+ ["Activation raises Vmax. [Kinetics Notes]","That describes inhibition. [Kinetics Notes]","Correct. Vmax = kr x Etotal, so a larger kr raises Vmax. [Kinetics Notes]","Activation changes activity of existing copies, not copy number. [Kinetics Notes]"],false,true),
+q(2,"Kinetics Notes","medium",false,"For E + S forming E.S, a higher affinity means _______.",1,
+ ["Keq for binding decreases","more enzyme is present as E.S at a given [S]","less E.S forms","the active site is blocked"],
+ ["Keq = [E.S] / ([E][S]) increases with affinity. [Kinetics Notes]","Correct. The equilibrium shifts toward the bound state. [Kinetics Notes]","That describes low affinity. [Kinetics Notes]","Blocking is competitive inhibition, not affinity. [Kinetics Notes]"],false,true),
 
 /* ===== 3: Glycolysis Steps & Enzymes ===== */
 q(3,"Tutoring 9","easy",true,"Hexokinase adds a phosphate to glucose at carbon _______ using ATP.",2,
@@ -278,6 +343,9 @@ q(3,"Review Session","hard",true,"If triose phosphate isomerase cannot convert D
 q(3,"Review Session","medium",true,"Which enzyme adds the second phosphate at carbon 1 of fructose 6-phosphate?",3,
  ["Hexokinase","Aldolase","Fructose-1,6-bisphosphatase","PFK-1"],
  ["Hexokinase phosphorylates glucose at C6. [Tutoring 9]","Aldolase cleaves F1,6BP. [Class 26]","FBPase-1 removes this phosphate in gluconeogenesis. [Class 26]","Correct. Note carbon 1 is not the anomeric carbon of fructose; that is carbon 2. [Review Session, Class 26, Carbohydrate slides]"],true),
+q(3,"Kinetics Notes","medium",true,"Hexokinase converts alpha-D-glucose efficiently but not beta-D-glucose because _______.",0,
+ ["only the alpha form fits the active site with high affinity","beta-glucose has a different number of carbons","beta-glucose is a ketose","hexokinase requires NAD+"],
+ ["Correct. 3D stereospecific structure dictates which substrate binds. [Kinetics Notes, Lec 6.2]","Both anomers have six carbons. [Lec 6.2]","Beta-D-glucose is an aldose. [Lec 6.2]","Hexokinase uses ATP. [Tutoring 9]"],false,true),
 
 /* ===== 4: Glycolysis Regulation ===== */
 q(4,"Class 23","medium",true,"Which signal activates PFK-1 to indicate low cellular energy?",0,
@@ -481,6 +549,18 @@ q(10,"Review Session","easy",true,"The enzyme that phosphorylates regulatory pro
 q(10,"Review Session","easy",false,"Adding a phosphate to a serine side chain makes it _______.",3,
  ["positively charged","hydrophobic","neutral","negatively charged"],
  ["Phosphate is not positive. [Kinetics Notes]","Phosphorylation adds charge and polarity. [Kinetics Notes]","The phosphate group ionizes. [Kinetics Notes]","Correct. The ionized phosphate adds negative charge and can reshape the protein. [Review Session, Kinetics Notes]"],true),
+q(10,"Kinetics Notes","medium",true,"cAMP activates protein kinase A by binding its _______ subunits, which releases the active _______ subunits.",3,
+ ["catalytic; regulatory","allosteric; covalent","active; inactive","regulatory; catalytic"],
+ ["The roles are reversed. [Kinetics Notes]","These are not the PKA subunit names. [Kinetics Notes]","Subunits are not named this way. [Kinetics Notes]","Correct. R subunits bind cAMP and free the C subunits. [Kinetics Notes]"],false,true),
+q(10,"Kinetics Notes","medium",true,"In the well-fed state, falling cAMP lets protein kinase A _______.",0,
+ ["reassemble into its inactive form","become fully active","phosphorylate pyruvate kinase","degrade cAMP"],
+ ["Correct. Regulatory and catalytic subunits recombine, so no net phosphorylation occurs. [Kinetics Notes]","Active PKA requires cAMP. [Kinetics Notes]","Phosphorylation is the fasting effect. [Kinetics Notes]","Phosphodiesterase degrades cAMP. [Kinetics Notes]"],false,true),
+q(10,"Kinetics Notes","medium",true,"The liver inhibits glycolysis during fasting so that it can _______.",2,
+ ["make more ATP from glucose","stop all metabolism","produce and release glucose to the blood rather than consume it","store more glycogen from blood glucose"],
+ ["Glycolysis is turned down, not up. [Kinetics Notes]","Other pathways continue. [Kinetics Notes]","Correct. Phosphorylated pyruvate kinase is inactive, blocking PEP to pyruvate. [Kinetics Notes]","Fasting favors release, not storage. [Kinetics Notes]"],false,true),
+q(10,"Kinetics Notes","easy",false,"In the fasting state the insulin to glucagon ratio is low and the intracellular cAMP is _______.",1,
+ ["reduced","elevated","unchanged","absent"],
+ ["Glucagon raises cAMP. [Kinetics Notes]","Correct. Elevated cAMP activates PKA. [Kinetics Notes]","cAMP changes with the hormone ratio. [Kinetics Notes]","cAMP is produced by adenylate cyclase. [Kinetics Notes]"],false,true),
 
 /* ===== 11: Vmax, Transcription & Arrhenius ===== */
 q(11,"Assignment","medium",true,"Suppressing transcription lowers the working number of enzyme copies because _______.",3,
@@ -492,6 +572,9 @@ q(11,"Assignment","hard",false,"Transcription of a gene sets the _______ of a me
 q(11,"Assignment","medium",true,"An allosteric effector alters enzyme rate by _______.",1,
  ["binding the active site and blocking substrate","binding a regulatory site and shifting enzyme structure, changing the activation barrier or binding","covalently adding phosphate","changing the free energy of the reaction"],
  ["That is competitive inhibition. [Kinetics Notes]","Correct. Small structural shifts, such as swinging a histidine out of position, matter exponentially. [Lec 9.1, Assignment]","That is covalent modification. [Tutoring 9]","Delta G is unchanged. [Lec 8.2]"]),
+q(11,"Kinetics Notes","easy",false,"Enzymes can be up- or down-regulated because they are made at the ribosome by translating _______.",3,
+ ["DNA directly","tRNA","rRNA","mRNA transcribed from the gene"],
+ ["Translation reads mRNA, not DNA. [Kinetics Notes]","tRNA carries amino acids. [Kinetics Notes]","rRNA builds the ribosome. [Kinetics Notes]","Correct. Transcription and translation set the number of working copies. [Kinetics Notes]"],false,true),
 
 /* ===== 12: TCA Link & Cross-Pathway Control ===== */
 q(12,"Review Session","hard",true,"Inhibition of which TCA enzyme lets citrate accumulate and leave the mitochondria?",0,
