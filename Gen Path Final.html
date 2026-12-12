@@ -2320,380 +2320,300 @@ const questionBank = [
       [/leukemia|lymphoma|hodgkin|burkitt|reed/, 19]
     ]
   };
-  const FALLBACK = { 0:5, 1:6, 2:9, 3:12, 4:15, 5:19, 6:22, 7:10, 8:14, 9:18, 10:21, 11:24, 12:28, 13:13, 14:19 };
-
-  questionBank.forEach((q, i) => {
-    q.id = 2000 + i;
-    const t = i % 4;
-    const c = q.options.findIndex((o) => o.correct);
-    const o = q.options.splice(c, 1)[0];
-    q.options.splice(t, 0, o);
-
-    const rules = RULES[q.week];
-    const correct = q.options.find((opt) => opt.correct);
-    const text = (q.stem + " " + (correct ? correct.text : "")).toLowerCase();
-    let n = null;
-    if (rules) {
-      const hit = rules.find(([re]) => re.test(text));
-      if (hit) n = hit[1];
-    }
-    if (n === null) n = FALLBACK[q.subjectIndex];
-    const title = (TITLES[q.week] && TITLES[q.week][n]) || "";
-    q.slideRef = `Slide-${n}`;
-    const citation = `[Slide #${n}${title ? ": " + title : ""}]`;
-    q.options.forEach((opt) => {
-      opt.why = opt.why.replace(/\[[^\]]*\]\s*$/, "").trim() + " " + citation;
-    });
-  });
-})();
-
-// ============================================================================
-// CLICKABLE CHIP DASHBOARD & QUIZ ENGINE
-// ============================================================================
-const $ = s => document.querySelector(s);
-const app = $("#app");
-const LS = {
-  get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del: (k) => { try { localStorage.removeItem(k); } catch (e) {} }
-};
-
+  const DIFF_RANK = { easy:0, medium:1, hard:2 };
+const PHASE_LABEL = ['Phase 1: Basics','Phase 2: Core Concepts','Phase 3: Application / Hard'];
 let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
-let highYieldOnly = false;
-let prioritizeMissed = false;
-let unansweredOnlyAllView = false;
-let mode = LS.get("quizViewMode", "single");
-let orderMode = LS.get("quizOrderMode", "random");
-let mute = LS.get("stfuErijah", false);
-let hist = LS.get("quiz_missed_history", []);
+let viewMode = 'single', orderMode = 'random', highYieldOnly = false, prioritizeMissed = false, stfu = false;
+let quizQuestions = [], userAnswers = {}, currentIndex = 0, inQuiz = false, inSummary = false, unansweredOnlyAllView = false;
+let hist = {};
+let keyOnly = false;
 
-let quizQuestions = [];
-let ans = [];
-let cur = 0;
-let score = 0;
-let currentBasePool = [];
-let popupTimer = null;
+function lsGet(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
 
-const L = "ABCD";
-const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
-const PHASE_LABEL = ["Phase 1: Basics", "Phase 2: Core Concepts", "Phase 3: Application / Hard"];
+viewMode = lsGet('quizViewMode', 'single') === 'all' ? 'all' : 'single';
+orderMode = lsGet('quizOrderMode', 'random') === 'tiered' ? 'tiered' : 'random';
+stfu = lsGet('stfuErijah', '0') === '1';
+try { hist = JSON.parse(lsGet('quiz_missed_history', '{}')) || {}; } catch(e){ hist = {}; }
 
-function shuffle(a) {
-  a = a.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+const $ = id => document.getElementById(id);
+const app = $('app');
 
-function getFilteredPool() {
-  return questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority));
-}
-
-function toggleWeekFilter(wk) {
-  const idxs = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
-  const allOn = idxs.every(i => selectedSubjects.has(i));
-  idxs.forEach(i => allOn ? selectedSubjects.delete(i) : selectedSubjects.add(i));
-  renderHome();
-}
-
-function tog(i) {
-  selectedSubjects.has(i) ? selectedSubjects.delete(i) : selectedSubjects.add(i);
-  renderHome();
-}
-
-function selAll() {
-  selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
-  renderHome();
-}
-
-function toggleHighYield() {
-  highYieldOnly = !highYieldOnly;
-  renderHome();
-}
-
-function togglePrioritizeMissed() {
-  prioritizeMissed = !prioritizeMissed;
-  renderHome();
-}
-
-function toggleOrder() {
-  orderMode = orderMode === "random" ? "tiered" : "random";
-  LS.set("quizOrderMode", orderMode);
-  renderHome();
-}
-
-function clearMissedHistory() {
-  hist = [];
-  LS.del("quiz_missed_history");
-  renderHome();
-}
-
-function renderHome() {
-  unansweredOnlyAllView = false;
-  const weeks = [...new Set(SUBJECTS.map(s => s.week))].sort(
-    (a, b) => parseInt(a.replace(/\D/g, ""), 10) - parseInt(b.replace(/\D/g, ""), 10)
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function missedTotal(){ return Object.values(hist).filter(v=>v>0).length; }
+function basePool() {
+  return questionBank.filter(x =>
+    (keyOnly ? Boolean(x.reviewSession) : selectedSubjects.has(x.subjectIndex)) &&
+    (!highYieldOnly || x.priority)
   );
-  const wkCount = wk => questionBank.filter(q => q.week === wk && (!highYieldOnly || q.priority)).length;
-  const modCount = i => questionBank.filter(q => q.subjectIndex === i && (!highYieldOnly || q.priority)).length;
-  const totalAllCount = questionBank.filter(q => !highYieldOnly || q.priority).length;
-  const p = getFilteredPool();
-  const mh = Array.isArray(hist) ? hist : [];
-  const missedInPool = p.filter(q => mh.includes(q.id)).length;
+}
+function toggleKeyConcepts() { keyOnly = !keyOnly; renderHome(); }
 
-  app.innerHTML = `<div class="wrap">
-    <a class="btn" id="hubBtn" href="index.html">&larr; Hub</a>
-    <h1 style="color:#ff9900;margin:12px 0 4px">General Pathology: Cumulative Final (Weeks 1–8 &amp; 10)</h1>
-    <div class="muted">Adaptations, Genetics, Immunology, Hypersensitivities, Hemostasis, Inflammation, Necrosis, Accumulations, Deficiencies &amp; Neoplasia</div>
+/* ---------- SAVE & RESUME ---------- */
+const SAVE_KEY = 'quiz_saved_session_' + document.title.replace(/\s+/g, '_');
 
-    <div class="card">
-      <span class="section-label">Quick Week Filter</span>
-      <div style="margin:6px 0 14px">
-        ${weeks.map(wk => {
-          const idxs = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i !== -1);
-          const allOn = idxs.length > 0 && idxs.every(i => selectedSubjects.has(i));
-          return `<span class="chip ${allOn ? "on" : ""}" onclick="toggleWeekFilter('${wk}')">[${wk} Only (${wkCount(wk)})]</span>`;
-        }).join("")}
-      </div>
-
-      <span class="section-label">Modules</span>
-      <div style="margin:6px 0">
-        <span class="chip ${selectedSubjects.size === SUBJECTS.length ? "on" : ""}" onclick="selAll()">All Topics (${totalAllCount})</span>
-        ${SUBJECTS.map((s, i) => `<span class="chip ${selectedSubjects.has(i) ? "on" : ""}" onclick="tog(${i})">[${s.week}] ${s.title} (${modCount(i)})</span>`).join("")}
-      </div>
-      <div class="flex-row">
-        <button class="btn" onclick="selAll()">Select All</button>
-        <button class="btn" onclick="selectedSubjects.clear();renderHome()">Clear</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <span class="section-label">Display Mode</span>
-      <div style="margin:6px 0 14px">
-        <span class="chip ${mode === "single" ? "on" : ""}" onclick="mode='single';LS.set('quizViewMode',mode);renderHome()">One by One (Card View)</span>
-        <span class="chip ${mode === "all" ? "on" : ""}" onclick="mode='all';LS.set('quizViewMode',mode);renderHome()">All at Once (Continuous List)</span>
-      </div>
-
-      <b>Active Pool: ${p.length} ${highYieldOnly ? "high-yield " : ""}questions across ${selectedSubjects.size} modules selected.</b>
-      <div class="flex-row">
-        <button class="btn ${orderMode === "tiered" ? "act" : ""}" onclick="toggleOrder()">Order: ${orderMode === "tiered" ? "Basics &rarr; Hard" : "Random"}</button>
-        <button class="btn ${highYieldOnly ? "act" : ""}" onclick="toggleHighYield()">&#9733; High Yield Only</button>
-        <button class="btn ${prioritizeMissed ? "act" : ""}" onclick="togglePrioritizeMissed()">Prioritize Missed (${missedInPool})</button>
-        <button class="btn" onclick="clearMissedHistory()">Clear Missed History</button>
-      </div>
-
-      <div class="launcher-grid">
-        <button class="launcher-btn" onclick="launchQuiz(15)">Quickie (15)</button>
-        <button class="launcher-btn" onclick="launchQuiz(25)">Foreplay (25)</button>
-        <button class="launcher-btn" onclick="launchQuiz(35)">Play (35)</button>
-        <button class="launcher-btn" onclick="launchQuiz(50)">Marathon (50)</button>
-        <button class="launcher-btn" onclick="launchQuiz(100)">Sweat (100)</button>
-        <button class="launcher-btn chafing" onclick="launchQuiz(${p.length})">Chafing (All ${p.length})</button>
-      </div>
-    </div>
-  </div>`;
+function saveSessionState() {
+  if (!inQuiz || !quizQuestions.length) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      quizQuestions: quizQuestions,
+      userAnswers: userAnswers,
+      currentIndex: currentIndex,
+      viewMode: viewMode,
+      orderMode: orderMode
+    }));
+  } catch (e) {}
 }
 
-function launchQuiz(limitOrPool) {
+function getSavedSession() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.quizQuestions) || !parsed.quizQuestions.length) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearSavedSession() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+}
+
+function resumeSavedSession() {
+  const saved = getSavedSession();
+  if (!saved) return;
+  quizQuestions = saved.quizQuestions;
+  userAnswers = saved.userAnswers || {};
+  currentIndex = saved.currentIndex || 0;
+  viewMode = saved.viewMode || 'single';
+  orderMode = saved.orderMode || 'random';
   unansweredOnlyAllView = false;
-  let p;
-  if (Array.isArray(limitOrPool)) {
-    if (!limitOrPool.length) return;
-    currentBasePool = limitOrPool.slice();
-    p = shuffle(currentBasePool);
-  } else {
-    p = shuffle(getFilteredPool());
-    if (!p.length) return;
-    if (prioritizeMissed) {
-      const mh = Array.isArray(hist) ? hist : [];
-      p = p.filter(q => mh.includes(q.id)).concat(p.filter(q => !mh.includes(q.id)));
-    }
-    p = p.slice(0, Math.min(limitOrPool, p.length));
-    currentBasePool = p.slice();
-  }
-
-  if (orderMode === "tiered") {
-    p.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
-  }
-
-  quizQuestions = p.map(q => ({ ...q, options: shuffle(q.options) }));
-  ans = [];
-  cur = 0;
-  score = 0;
+  inSummary = false;
+  inQuiz = true;
   renderQuiz();
   window.scrollTo(0, 0);
 }
 
-function buildQuestionCard(i) {
-  const q = quizQuestions[i];
-  const a = ans[i];
-  const s = SUBJECTS[q.subjectIndex];
-  const isUnanswered = a === undefined;
-  const cardClass = (mode === "all" && isUnanswered) ? "card unanswered-card" : "card";
-
-  let h = `<div class="${cardClass}">`;
-  if (orderMode === "tiered") {
-    h += `<div class="phase-banner">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>`;
+/* ---------- HEADER ---------- */
+function updateHeader(){
+  const answered = Object.keys(userAnswers).length;
+  const correct = Object.keys(userAnswers).filter(i => quizQuestions[i] && quizQuestions[i].options[userAnswers[i]].correct).length;
+  const pct = answered ? Math.round(correct/answered*100) : 0;
+  $('scorePill').textContent = 'Score: ' + correct + ' / ' + answered + ' (' + pct + '%)';
+  const tot = quizQuestions.length;
+  $('progPill').textContent = !inQuiz ? 'Q 0 of 0' : (viewMode === 'single' ? 'Q ' + (currentIndex+1) + ' of ' + tot : 'Answered ' + answered + ' of ' + tot);
+  $('progressBar').style.width = (inQuiz && tot) ? (answered/tot*100) + '%' : '0';
+  $('modeBtn').textContent = 'View: ' + (viewMode === 'single' ? 'One by One' : 'All at Once');
+  $('stfuBtn').textContent = stfu ? 'Bring Back Erijah' : 'STFU Erijah';
+  $('menuBtn').style.display = (inQuiz || inSummary) ? 'inline-block' : 'none';
+  const showUn = inQuiz && !inSummary && viewMode === 'all';
+  $('unansweredBtn').style.display = showUn ? 'inline-block' : 'none';
+  if (showUn) {
+    $('unansweredBtn').textContent = 'Unanswered Only (' + (tot - answered) + ')' + (unansweredOnlyAllView ? ' \u2713' : '');
+    $('unansweredBtn').classList.toggle('accent', unansweredOnlyAllView);
   }
-  h += `<div class="meta-tags">
-    <span class="tag">Q${i + 1}</span>
-    <span class="tag">${q.week}</span>
-    ${(mode === "all" && isUnanswered) ? `<span class="tag unans">UNANSWERED</span>` : ""}
-    <span class="muted">${s.title} &bull; ${q.difficulty.toUpperCase()}${q.priority ? " &bull; &#9733; High-Yield" : ""}</span>
-  </div>
-  <div class="q-stem">${q.stem}</div>`;
+}
+$('modeBtn').onclick = () => {
+  viewMode = viewMode === 'single' ? 'all' : 'single'; lsSet('quizViewMode', viewMode);
+  if (viewMode !== 'all') unansweredOnlyAllView = false;
+  if (inQuiz && !inSummary) { saveSessionState(); renderQuiz(); }
+  else if (!inQuiz && !inSummary) renderHome();
+  else updateHeader();
+};
+$('stfuBtn').onclick = () => { stfu = !stfu; lsSet('stfuErijah', stfu ? '1' : '0'); updateHeader(); };
+$('menuBtn').onclick = () => renderHome();
+$('unansweredBtn').onclick = () => { unansweredOnlyAllView = !unansweredOnlyAllView; renderQuiz(); };
 
-  q.options.forEach((o, j) => {
-    let c = "";
-    if (!isUnanswered) {
-      if (o.correct) c = "ok";
-      else if (j === a) c = "bad";
-      else c = "dim";
-    }
-    h += `<button class="opt ${c}" ${!isUnanswered ? "disabled" : ""} onclick="pick(${i},${j})">${L[j]}) ${o.text}</button>`;
+/* ---------- HOME ---------- */
+function renderHome(){
+  inQuiz = false; inSummary = false; unansweredOnlyAllView = false; quizQuestions = []; userAnswers = {}; currentIndex = 0;
+  const weeks = [...new Set(SUBJECTS.map(s => s.week))];
+  const cnt = i => questionBank.filter(x => x.subjectIndex === i && (!keyOnly || x.reviewSession) && (!highYieldOnly || x.priority)).length;
+  const total = questionBank.filter(x => (!keyOnly || x.reviewSession) && (!highYieldOnly || x.priority)).length;
+  const keyCount = questionBank.filter(x => x.reviewSession && (!highYieldOnly || x.priority)).length;
+  const allSel = selectedSubjects.size === SUBJECTS.length;
+
+  let h = '';
+  const saved = getSavedSession();
+  if (saved) {
+    const ansKeys = Object.keys(saved.userAnswers || {});
+    const answeredSoFar = ansKeys.length;
+    const totalSaved = saved.quizQuestions.length;
+    const correctSoFar = ansKeys.filter(i => saved.quizQuestions[i] && saved.quizQuestions[i].options[saved.userAnswers[i]].correct).length;
+    const savedPct = answeredSoFar > 0 ? Math.round((correctSoFar / answeredSoFar) * 100) : 0;
+    h += '<div class="card" style="border:2px solid #ff9900;margin-bottom:16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">';
+    h += '<div><b style="color:#ff9900;">Saved Session Found:</b> ' + answeredSoFar + ' / ' + totalSaved + ' answered (' + savedPct + '% score)</div>';
+    h += '<div class="chips"><button class="btn accent" onclick="resumeSavedSession()">Resume Session &rarr;</button><button class="btn" onclick="clearSavedSession();renderHome();">Discard</button></div>';
+    h += '</div>';
+  }
+
+  h += '<div class="section-title">Quick Week Filters</div><div class="chips">';
+  weeks.forEach(wk => {
+    const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
+    const active = !keyOnly && idxs.every(i => selectedSubjects.has(i));
+    const c = idxs.reduce((a,i)=>a+cnt(i),0);
+    h += '<button class="chip' + (active?' active':'') + '" onclick="keyOnly=false;toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
   });
 
-  if (!isUnanswered) {
-    const ok = q.options[a].correct;
-    h += `<div class="ban ${ok ? "g" : "r"}">${ok ? "Correct!" : "Incorrect."}</div>` +
-      q.options.map((o, j) => {
-        const wClass = o.correct ? "why why-ok" : (j === a ? "why why-bad" : "why");
-        return `<div class="${wClass}"><b>${L[j]}) [${o.correct ? "CORRECT" : "INCORRECT"}]:</b> ${o.why}</div>`;
-      }).join("");
+  h += '</div><div class="section-title">Modules</div><div class="chips">';
+  h += '<button class="chip' + (!keyOnly && allSel?' active':'') + '" onclick="keyOnly=false;selectAll()">All Topics (' + total + ')</button>';
+  SUBJECTS.forEach((s,i) => {
+    h += '<button class="chip' + (!keyOnly && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>';
+  });
+  h += '<button class="chip" onclick="keyOnly=false;selectAll()">Select All</button><button class="chip" onclick="keyOnly=false;clearSel()">Clear</button></div>';
+
+  h += '<div class="section-title">Display Mode</div><div class="chips"><button class="chip' + (viewMode==='single'?' active':'') + '" onclick="setView(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode==='all'?' active':'') + '" onclick="setView(\'all\')">All at Once (Continuous List)</button></div>';
+
+  h += '<div class="section-title">Filters &amp; Order</div><div class="chips">';
+  h += '<button class="chip' + (orderMode==='tiered'?' active':'') + '" onclick="toggleOrder()">Order: ' + (orderMode==='tiered'?'Basics \u2192 Hard':'Random') + '</button>';
+  h += '<button class="chip' + (keyOnly?' active':'') + '" onclick="toggleKeyConcepts()">Key Concepts (' + keyCount + ')</button>';
+  h += '<button class="chip' + (highYieldOnly?' active':'') + '" onclick="toggleHighYield()">\u2605 High Yield Only</button>';
+  h += '<button class="chip' + (prioritizeMissed?' active':'') + '" onclick="togglePrioritizeMissed()">Prioritize Missed (' + missedTotal() + ')</button>';
+  h += '<button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
+
+  const pool = questionBank.filter(x =>
+    (keyOnly ? Boolean(x.reviewSession) : selectedSubjects.has(x.subjectIndex)) &&
+    (!highYieldOnly || x.priority)
+  ).length;
+
+  h += '<div class="section-title">Launch</div><div class="launcher-grid">';
+  [['Quickie (15)',15],['Standard / Foreplay (25)',25],['Exam Target / Play (35)',35],['Full Exam / Marathon (50)',50],['Sweat (100)',100]].forEach(p => { h += '<button class="launcher-btn" onclick="launchQuiz(' + p[1] + ')">' + p[0] + '</button>'; });
+  h += '<button class="launcher-btn accent" onclick="launchQuiz(' + pool + ')">All Selected (All ' + pool + ')</button></div>';
+  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
+}
+
+function toggleWeekFilter(wk){
+  const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
+  const all = idxs.every(i => selectedSubjects.has(i));
+  idxs.forEach(i => all ? selectedSubjects.delete(i) : selectedSubjects.add(i)); renderHome();
+}
+function toggleSubject(i){ selectedSubjects.has(i) ? selectedSubjects.delete(i) : selectedSubjects.add(i); renderHome(); }
+function selectAll(){ selectedSubjects = new Set(SUBJECTS.map((_,i)=>i)); renderHome(); }
+function clearSel(){ selectedSubjects = new Set(); renderHome(); }
+function setView(m){ viewMode = m; lsSet('quizViewMode', m); renderHome(); }
+function toggleOrder(){ orderMode = orderMode === 'tiered' ? 'random' : 'tiered'; lsSet('quizOrderMode', orderMode); renderHome(); }
+function toggleHighYield(){ highYieldOnly = !highYieldOnly; renderHome(); }
+function togglePrioritizeMissed(){ prioritizeMissed = !prioritizeMissed; renderHome(); }
+function clearMissedHistory(){ hist = {}; lsDel('quiz_missed_history'); renderHome(); }
+
+/* ---------- LAUNCH ---------- */
+function launchQuiz(arg){
+  let pool;
+  if (Array.isArray(arg)) { pool = shuffle(arg); }
+  else {
+    if (!keyOnly && selectedSubjects.size === 0) { alert('Select at least one topic before launching.'); return; }
+    pool = shuffle(basePool());
+    if (prioritizeMissed) pool = pool.map((x,i)=>({x,i})).sort((a,b)=>((hist[b.x.id]||0)-(hist[a.x.id]||0))||(a.i-b.i)).map(o=>o.x);
+    pool = pool.slice(0, Math.min(arg, pool.length));
   }
-  return h + `</div>`;
-}
-
-function renderSingleQuestion() {
-  const allAnswered = ans.filter(a => a !== undefined).length === quizQuestions.length;
-  return buildQuestionCard(cur) + `<div class="flex-row">
-    <button class="btn" ${cur ? "" : "disabled"} onclick="cur--;renderQuiz();window.scrollTo(0,0)">&larr; Previous</button>
-    ${cur < quizQuestions.length - 1 ? `<button class="btn" onclick="cur++;renderQuiz();window.scrollTo(0,0)">Next Question &rarr;</button>` : ""}
-    ${allAnswered ? `<button class="btn act" onclick="showSummary()">Finish &amp; Results</button>` : ""}
-  </div>`;
-}
-
-function renderAllQuestions() {
-  const allAnswered = ans.filter(a => a !== undefined).length === quizQuestions.length;
-  const indices = quizQuestions.map((_, i) => i).filter(i => !unansweredOnlyAllView || ans[i] === undefined);
-  let cardsHtml = indices.length
-    ? indices.map(buildQuestionCard).join("")
-    : `<div class="card" style="text-align:center;color:#a0a0a0">All questions in this set have been answered!</div>`;
-  if (allAnswered) {
-    cardsHtml += `<div class="flex-row" style="margin-top:14px"><button class="btn act" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>`;
-  }
-  return cardsHtml;
-}
-
-function renderQuiz() {
-  const y = window.scrollY;
-  const done = ans.filter(a => a !== undefined).length;
-  const tot = quizQuestions.length;
-  const remaining = tot - done;
-  const pct = done ? Math.round((score / done) * 100) : 0;
-
-  const unansweredBtnHtml = mode === "all"
-    ? `<button class="btn ${unansweredOnlyAllView ? "act" : ""}" id="unansweredBtn" onclick="unansweredOnlyAllView=!unansweredOnlyAllView;renderQuiz()">Unanswered Only (${remaining})</button>`
-    : "";
-
-  app.innerHTML = `<div id="hdr">
-    <div class="row">
-      <a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
-      <div><b style="color:#ff9900">Gen Path Final</b> <span class="muted">Weeks 1–8 &amp; 10</span></div>
-      <span class="pill">Score: ${score} / ${done} (${pct}%)</span>
-      <span class="pill">${mode === "single" ? `Q ${cur + 1} of ${tot}` : `Answered ${done} of ${tot}`}</span>
-      ${unansweredBtnHtml}
-      <button class="btn" id="modeBtn" onclick="mode=mode==='single'?'all':'single';if(mode==='single')unansweredOnlyAllView=false;LS.set('quizViewMode',mode);renderQuiz()">View: ${mode === "single" ? "One by One" : "All at Once"}</button>
-      <button class="btn ${mute ? "act" : ""}" id="stfuBtn" onclick="toggleMute()">${mute ? "Bring Back Erijah" : "STFU Erijah"}</button>
-      <button class="btn" id="menuBtn" onclick="renderHome()">Back to Menu / Filter</button>
-    </div>
-    <div id="progressBar" style="width:${tot ? (done / tot) * 100 : 0}%"></div>
-  </div>
-  <div class="wrap">${mode === "single" ? renderSingleQuestion() : renderAllQuestions()}</div>`;
-  window.scrollTo(0, y);
-}
-
-function toggleMute() {
-  mute = !mute;
-  LS.set("stfuErijah", mute);
-  if (mute) {
-    try {
-      const a = $("#wrongAudio");
-      if (a) { a.pause(); a.currentTime = 0; }
-    } catch (e) {}
-    if (popupTimer) clearTimeout(popupTimer);
-    const p = $("#wrongPopup");
-    if (p) p.classList.add("hidden");
-  }
+  if (!pool.length) { alert('No questions match the current filters.'); return; }
+  quizQuestions = pool.map(x => Object.assign({}, x, { options: shuffle(x.options) }));
+  if (orderMode === 'tiered') quizQuestions.sort((a,b) => DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty] || a.subjectIndex-b.subjectIndex);
+  userAnswers = {}; currentIndex = 0; inQuiz = true; inSummary = false; unansweredOnlyAllView = false;
+  saveSessionState();
   renderQuiz();
 }
 
-function pick(i, j) {
-  if (ans[i] !== undefined) return;
-  ans[i] = j;
-  const q = quizQuestions[i];
-  const ok = q.options[j].correct;
-  const mh = Array.isArray(hist) ? hist : [];
-
-  if (ok) {
-    score++;
-    hist = mh.filter(x => x !== q.id);
-    LS.set("quiz_missed_history", hist);
+/* ---------- QUIZ RENDER ---------- */
+function cardHTML(qi, allMode){
+  const x = quizQuestions[qi], a = userAnswers[qi], done = a !== undefined, L = ['A','B','C','D'];
+  let h = '<div class="card' + (allMode && !done ? ' unanswered' : '') + '">';
+  if (orderMode === 'tiered') h += '<div class="phase">' + PHASE_LABEL[DIFF_RANK[x.difficulty]] + '</div>';
+  h += '<div class="meta-tags"><span class="tag q">Q' + (qi+1) + '</span><span class="tag">' + x.week + '</span><span class="tag">' + esc(SUBJECTS[x.subjectIndex].title) + '</span><span class="tag">' + x.difficulty + '</span>' + (x.priority?'<span class="tag">\u2605 High Yield</span>':'') + (x.reviewSession ? '<span class="tag">Key Concept</span>' : '') + '<span class="tag">' + esc(x.slideRef) + '</span>' + (allMode && !done?'<span class="tag un">UNANSWERED</span>':'') + '</div>';
+  h += '<div class="stem">' + esc(x.stem) + '</div>';
+  x.options.forEach((o,oi) => {
+    let c = 'opt';
+    if (done) { if (o.correct) c += ' correct'; else if (oi === a) c += ' incorrect'; else c += ' dim'; }
+    h += '<button class="' + c + '"' + (done?' disabled':'') + ' onclick="answer(' + qi + ',' + oi + ')"><b>' + L[oi] + ')</b> ' + esc(o.text) + '</button>';
+  });
+  if (done) {
+    const ok = x.options[a].correct, right = x.options.find(o=>o.correct);
+    h += '<div class="expl"><div class="banner ' + (ok?'good':'bad') + '">' + (ok?'Correct!':'Incorrect.') + '</div><div>' + esc(right.why) + '</div><ul>';
+    x.options.forEach((o,oi) => { h += '<li><b>' + L[oi] + ')</b> ' + esc(o.why) + '</li>'; });
+    h += '</ul></div>';
+  }
+  return h + '</div>';
+}
+function renderQuiz(){
+  const y = window.scrollY, total = quizQuestions.length, answered = Object.keys(userAnswers).length;
+  let h = '';
+  if (viewMode === 'single') {
+    h += cardHTML(currentIndex, false);
+    const has = userAnswers[currentIndex] !== undefined;
+    h += '<div class="nav"><div>' + (currentIndex>0?'<button class="btn" onclick="prevQ()">\u2190 Previous</button>':'') + '</div><div>';
+    if (has && currentIndex < total-1) h += '<button class="btn accent" onclick="nextQ()">Next Question \u2192</button>';
+    h += '</div></div>';
   } else {
-    if (!mh.includes(q.id)) mh.push(q.id);
-    hist = mh;
-    LS.set("quiz_missed_history", hist);
-    wrongFx();
+    quizQuestions.forEach((_, qi) => { if (!(unansweredOnlyAllView && userAnswers[qi] !== undefined)) h += cardHTML(qi, true); });
+    if (answered === total) h += '<div class="nav"><div></div><button class="btn accent" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>';
   }
+  app.innerHTML = h; updateHeader(); window.scrollTo(0, y);
+}
+function nextQ(){ if (currentIndex < quizQuestions.length-1) { currentIndex++; saveSessionState(); renderQuiz(); window.scrollTo(0,0); } }
+function prevQ(){ if (currentIndex > 0) { currentIndex--; saveSessionState(); renderQuiz(); window.scrollTo(0,0); } }
+function answer(qi, oi){
+  if (userAnswers[qi] !== undefined) return;
+  userAnswers[qi] = oi;
+  const x = quizQuestions[qi], ok = x.options[oi].correct;
+  if (ok) {
+    if (hist[x.id] > 0) {
+      hist[x.id] = Math.max(0, hist[x.id] - 1);
+      if (hist[x.id] === 0) delete hist[x.id];
+    }
+  } else {
+    hist[x.id] = (hist[x.id]||0) + 1;
+    wrongFeedback();
+  }
+  lsSet('quiz_missed_history', JSON.stringify(hist));
+  saveSessionState();
   renderQuiz();
 }
-
-function wrongFx() {
-  if (mute) return;
-  try {
-    const a = $("#wrongAudio");
-    if (a) {
-      a.currentTime = 0;
-      a.play().catch(() => {});
-    }
-  } catch (e) {}
-  const p = $("#wrongPopup");
-  if (p) {
-    p.classList.remove("hidden");
-    if (popupTimer) clearTimeout(popupTimer);
-    popupTimer = setTimeout(() => p.classList.add("hidden"), 2000);
-  }
+function wrongFeedback(){
+  if (stfu) return;
+  try { const au = new Audio('Wrong-answer.m4a'); au.onerror = () => { try { new Audio('Wrong-answer.mp3').play().catch(()=>{}); } catch(e){} }; au.play().catch(()=>{}); } catch(e){}
+  const img = $('wrongImg'); img.onerror = () => { img.onerror = null; img.src = 'wrong-answer.png'; };
+  img.src = 'Erijah.png';
+  const p = $('wrongPopup'); p.style.display = 'flex'; setTimeout(() => { p.style.display = 'none'; }, 2000);
 }
 
-function showSummary() {
-  unansweredOnlyAllView = false;
-  const pct = Math.round((score / quizQuestions.length) * 100);
-  const tierMsg = pct >= 90 ? "Absolute Gigachad. You drained that test dry."
-    : pct >= 70 ? "You lasted less than 30 seconds. Time for a rematch."
-    : "You really didn’t fucking know that.";
-  const tierColor = pct >= 90 ? "#22c55e" : pct >= 70 ? "#ff9900" : "#ef4444";
-  const missedQs = quizQuestions.filter((q, i) => !q.options[ans[i]].correct);
-
-  app.innerHTML = `<div class="wrap"><div class="card" style="text-align:center;padding:30px 20px">
-    <h1 style="color:#ff9900;margin-bottom:8px">Exam Complete</h1>
-    <h2 style="font-size:32px;margin:10px 0">${score} / ${quizQuestions.length} (${pct}%)</h2>
-    <p style="font-size:18px;font-weight:700;color:${tierColor};margin:14px 0 24px">${tierMsg}</p>
-    <div class="flex-row" style="justify-content:center">
-      <button class="btn" onclick="launchQuiz(currentBasePool)">Retake Current Set</button>
-      ${missedQs.length ? `<button class="btn act" id="reviewMissedBtn">Review Missed (${missedQs.length})</button>` : ""}
-      <button class="btn" onclick="renderHome()">Back to Menu</button>
-      <a href="index.html" class="btn">Back to Hub</a>
-    </div>
-  </div></div>`;
-
-  if (missedQs.length) {
-    $("#reviewMissedBtn").addEventListener("click", () => launchQuiz(missedQs));
-  }
-  window.scrollTo(0, 0);
+/* ---------- SUMMARY ---------- */
+function showSummary(){
+  clearSavedSession();
+  inSummary = true; inQuiz = false; unansweredOnlyAllView = false;
+  const total = quizQuestions.length;
+  const correct = quizQuestions.filter((_,i)=>userAnswers[i]!==undefined && quizQuestions[i].options[userAnswers[i]].correct).length;
+  const pct = total ? Math.round(correct/total*100) : 0;
+  const msg = pct >= 90 ? 'Absolute Gigachad. You drained that test dry.' : pct >= 70 ? 'You lasted less than 30 seconds. Time for a rematch.' : 'You really didn\u2019t fucking know that.';
+  const per = {};
+  quizQuestions.forEach((x,i) => { const s = x.subjectIndex; per[s] = per[s] || {t:0,c:0}; per[s].t++; if (userAnswers[i]!==undefined && x.options[userAnswers[i]].correct) per[s].c++; });
+  let h = '<div class="card summary"><h2>Quiz Complete</h2><div class="big">' + correct + ' / ' + total + ' (' + pct + '%)</div><p style="margin:8px 0 14px">' + msg + '</p>';
+  h += '<table><tr><th>Week</th><th>Module</th><th>Correct</th><th>Accuracy</th></tr>';
+  Object.keys(per).sort((a,b)=>a-b).forEach(s => { const p = per[s]; h += '<tr><td>' + SUBJECTS[s].week + '</td><td>' + esc(SUBJECTS[s].title) + '</td><td>' + p.c + ' / ' + p.t + '</td><td>' + Math.round(p.c/p.t*100) + '%</td></tr>'; });
+  h += '</table><div class="actions"><button class="btn accent" onclick="retake()">Retake Current Set</button><button class="btn" onclick="reviewMissed()">Review Missed</button><button class="btn" onclick="renderHome()">Back to Menu</button><a href="index.html" class="btn">Back to Hub</a></div></div>';
+  app.innerHTML = h; updateHeader(); window.scrollTo(0,0);
+}
+function retake(){ launchQuiz(quizQuestions.slice()); }
+function reviewMissed(){
+  const missed = quizQuestions.filter((x,i) => userAnswers[i] === undefined || !x.options[userAnswers[i]].correct);
+  if (!missed.length) { alert('No missed questions in this set. Nice work.'); return; }
+  launchQuiz(missed);
 }
 
-renderHome();
+/* ---------- REFRESH GUARD ---------- */
+document.addEventListener('keydown', e => {
+  const k = (e.key || '').toLowerCase();
+  if (k === 'f5' || ((e.ctrlKey || e.metaKey) && k === 'r')) {
+    if (!confirm('Are you sure you want to refresh the page? Current progress will be lost.')) e.preventDefault();
+  }
+});
+window.addEventListener('beforeunload', e => { e.preventDefault(); e.returnValue = ''; });
+
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', renderHome); } else { renderHome(); }
 </script>
 </body>
 </html>
