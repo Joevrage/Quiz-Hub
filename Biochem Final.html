@@ -913,13 +913,23 @@ const noSpecial = !keyOnly && !kineticsPdfOnly;
     h += '</div>';
   }
 
-  h += '<div class="section-title">Quick Week Filters</div><div class="chips">';
+h += '</div><div class="section-title">Quick Week Filters</div><div class="chips">';
   weeks.forEach(wk => {
     const idxs = SUBJECTS.map((s,i)=>s.week===wk?i:-1).filter(i=>i>=0);
     const active = noSpecial && idxs.every(i => selectedSubjects.has(i));
     const c = idxs.reduce((a,i)=>a+cnt(i),0);
     h += '<button class="chip' + (active?' active':'') + '" onclick="keyOnly=false;kineticsPdfOnly=false;toggleWeekFilter(\'' + wk + '\')">' + wk + ' Only (' + c + ')</button>';
   });
+
+  h += '</div><div class="section-title">Modules</div><div class="chips">';
+  h += '<button class="chip' + (noSpecial && allSel?' active':'') + '" onclick="keyOnly=false;kineticsPdfOnly=false;selectAll()">All Topics (' + total + ')</button>';
+  SUBJECTS.forEach((s,i) => {
+    h += '<button class="chip' + (noSpecial && selectedSubjects.has(i)?' active':'') + '" onclick="keyOnly=false;kineticsPdfOnly=false;toggleSubject(' + i + ')">[' + s.week + '] ' + esc(s.title) + ' (' + cnt(i) + ')</button>';
+  });
+  h += '<button class="chip' + (keyOnly?' active':'') + '" onclick="toggleKeyConcepts()">Key Concepts (' + keyCount + ')</button>';
+  h += '<button class="chip' + (kineticsPdfOnly?' active':'') + '" onclick="toggleKineticsPdf()">Kinetics PDF (' + kineticsPdfCount + ')</button>';
+  h += '<button class="chip" onclick="keyOnly=false;kineticsPdfOnly=false;selectAll()">Select All (' + total + ')</button>';
+  h += '<button class="chip" onclick="keyOnly=false;kineticsPdfOnly=false;clearSel()">Clear</button></div>';
 
 h += '</div><div class="section-title">Modules</div><div class="chips">';
   h += '<button class="chip' + (noSpecial && allSel?' active':'') + '" onclick="keyOnly=false;kineticsPdfOnly=false;selectAll()">All Topics (' + total + ')</button>';
