@@ -102,11 +102,64 @@ function Q(s, ref, d, stem, c, o) {
   });
 }
 
+const SUBJECTS = [
+  { title: "Fluids, Osmolality & Thirst", week: "Test 1" },                       // 0
+  { title: "Cellular Respiration & Glucose Metabolism", week: "Test 1" },         // 1
+  { title: "Blood Vessels & Microcirculation", week: "Test 1" },                  // 2
+  { title: "Spinal Nerves & Sympathetic Pathway", week: "Test 1" },               // 3
+  { title: "Renal & RAAS", week: "Test 2" },                                      // 4
+  { title: "Adrenal, Endocrine & Feedback", week: "Test 2" },                     // 5
+  { title: "GI: Stomach, B12 & Portal Flow", week: "Test 2" },                    // 6
+  { title: "Motor Pathways & Muscle Spindle", week: "Test 2" },                   // 7
+  { title: "Cardiomyocyte Action Potential", week: "Test 2" },                    // 8
+  { title: "Heart Fun Facts, Risk Factors & Embryology", week: "Wk 8" },          // 9
+  { title: "Great Vessels, Ductus Arteriosus, PDA & Eisenmenger", week: "Wk 8" },  // 10
+  { title: "Stroke Volume, Ejection Fraction & Mediastinum", week: "Wk 8" },       // 11
+  { title: "Thoracic Inlet/Outlet Syndrome, Sternum & Ribs", week: "Wk 8" },       // 12
+  { title: "Heart Surface Anatomy & Coronary Arteries", week: "Wk 9" },            // 13
+  { title: "Coronary Veins, Right Atrium Features & Coronary Sulcus", week: "Wk 9" }, // 14
+  { title: "Heart Wall, Pericardium & Aortic Aneurysms", week: "Wk 9" },           // 15
+  { title: "Cardiac Tamponade & Heart Sounds", week: "Wk 9" },                     // 16
+  { title: "Cardiac Conduction System", week: "Wk 9" },                            // 17
+  { title: "Cardiac Cycle: Isovolumetric Relaxation & Filling", week: "Wk 9" },    // 18
+  { title: "Cardiac Cycle: Isovolumetric Contraction & Ejection", week: "Wk 9" },  // 19
+  { title: "ECG & Wiggers Diagram", week: "Wk 10" },                               // 20
+  { title: "Respiratory System & TB Tree", week: "Wk 10" }                         // 21
+];
+
+const questionBank = [];
+let _id = 7000;
+
+/* Helper: Q(subjectIndex, slideRef, difficulty ['e'|'m'|'h' or uppercase for priority], stem, correctIndex, [[optText, why], ...]) */
+function Q(s, ref, d, stem, c, o) {
+  questionBank.push({
+    id: _id++,
+    subjectIndex: s,
+    week: SUBJECTS[s].week,
+    slideRef: ref,
+    difficulty: { e: "easy", m: "medium", h: "hard" }[d.toLowerCase()],
+    priority: d === d.toUpperCase(),
+    stem: stem,
+    options: o.map((x, i) => ({
+      text: x[0],
+      correct: i === c,
+      why: x[1] + " [" + ref + "]"
+    }))
+  });
+}
+
 /* ==========================================================================
    TEST 1 MATERIAL
    ========================================================================== */
 
 /* ---------------- SUBJECT 0: Fluids, Osmolality & Thirst ---------------- */
+Q(0, "T1 p.34 / Wk1.1 Transcript", "E", "According to the 60-40-20 body fluid distribution rule, what percentages of total body weight are represented by intracellular fluid (ICF), interstitial fluid, and intravascular plasma?", 1, [
+  ["60% ICF, 20% interstitium, 20% plasma", "60% represents total body water as a whole, which splits into 40% intracellular and 20% extracellular fluid."],
+  ["40% ICF, 15% interstitium, 5% plasma", "Total body water (~60% of body weight) divides into 40% ICF and 20% ECF, with the 20% ECF further splitting into 15% interstitial fluid and 5% intravascular plasma."],
+  ["40% ICF, 5% interstitium, 15% plasma", "The interstitial and plasma fractions are reversed; interstitial fluid is three times larger than plasma volume."],
+  ["20% ICF, 40% interstitium, 10% plasma", "Intracellular fluid is the largest fluid compartment (40%), twice the volume of extracellular fluid (20%)."]
+]);
+
 Q(0, "T1 p.39 / Wk1.2 Transcript", "M", "Which solute is NOT a very effective osmolyte?", 2, [
   ["Albumin", "Albumin is a large plasma protein that cannot cross the capillary wall or cell membrane, making it an essential osmolyte for oncotic pressure."],
   ["Sodium across the cell membrane", "Sodium is actively pumped out by the Na+/K+ ATPase and cannot freely cross the lipid bilayer, making it an effective osmolyte at the cell membrane."],
@@ -133,6 +186,13 @@ Q(0, "T1 p.47", "m", "The Gibbs-Donnan effect causes slightly more positive ions
   ["Potassium is pumped into the blood by the Na/K ATPase", "The Na+/K+ ATPase pumps potassium into cells rather than into the intravascular plasma."],
   ["The capillary wall blocks all ions", "Small electrolytes like Na+ and Cl- cross capillary walls freely through intercellular clefts."],
   ["Large negatively charged blood proteins (albumin) attract and hold onto Na+", "Negatively charged albumin cannot leave the capillary, so it electrostatically retains a slightly higher concentration of positively charged Na+ ions inside the plasma to bolster oncotic pressure."]
+]);
+
+Q(0, "T1 p.57 / Wk1.2 Transcript", "M", "Which of the following is NOT one of the three fundamental pathophysiological causes of hyperosmolar states?", 3, [
+  ["Water deficit (insufficient water intake)", "Failing to drink enough water concentrates existing solutes in a shrinking volume of body water."],
+  ["Pure water loss (hypotonic or free-water excretion)", "Losing water without proportional salt—such as in diabetes insipidus, fever, or profuse sweating—leaves plasma hyperosmolar."],
+  ["Solute or salt addition", "Adding excess solute such as Na+ (hypernatremia) or glucose (uncontrolled diabetes mellitus) directly raises plasma osmolality."],
+  ["Excessive vasopressin (ADH) secretion", "Excessive ADH (SIADH) retains free water and dilutes plasma solutes, causing hypo-osmolality rather than hyperosmolality."]
 ]);
 
 Q(0, "T1 p.58", "M", "Which is a cause of hyperosmolality from pure water loss through the kidney?", 1, [
@@ -269,6 +329,13 @@ Q(1, "T1 p.131", "M", "Gluconeogenesis can synthesize brand-new glucose from all
   ["Glucogenic amino acids", "Amino acids (especially alanine) provide roughly half of gluconeogenic carbon skeletons by entering as pyruvate or Krebs cycle intermediates."]
 ]);
 
+Q(1, "T1 p.131 / Wk2.1 Transcript", "M", "Why can hepatocytes release newly synthesized free glucose into the bloodstream during fasting, whereas skeletal muscle fibers cannot?", 0, [
+  ["Hepatocytes express glucose-6-phosphatase, whereas skeletal muscle lacks this enzyme", "Glucose-6-phosphatase cleaves the phosphate off glucose-6-phosphate so free glucose can exit via GLUT2; lacking this enzyme, skeletal muscle keeps all G6P trapped for its own glycolysis."],
+  ["Skeletal muscle lacks hexokinase to phosphorylate glucose", "Skeletal muscle expresses abundant insulin-regulated hexokinase II."],
+  ["Hepatocytes lack GLUT2 transporters on their plasma membrane", "Hepatocytes rely on bidirectional GLUT2 transporters specifically to import and export free glucose."],
+  ["Skeletal muscle stores glycogen in an irreversible cross-linked form", "Skeletal muscle readily breaks down glycogen via glycogen phosphorylase, but the resulting glucose-6-phosphate cannot be dephosphorylated for export."]
+]);
+
 /* ---------------- SUBJECT 2: Blood Vessels & Microcirculation ---------------- */
 Q(2, "T1 p.149 / Wk2 Transcript", "E", "Which structure is NOT a member of the microcirculation?", 3, [
   ["Arterioles", "Arterioles are microscopic resistance vessels that feed directly into capillary beds."],
@@ -289,6 +356,20 @@ Q(2, "T1 p.151", "M", "The tunica adventitia (tunica externa) of blood vessels i
   ["Endothelial cells", "Simple squamous endothelial cells form the innermost tunica intima lining the vessel lumen."],
   ["Smooth muscle cells", "Circularly arranged smooth muscle cells make up the middle tunica media responsible for vasoconstriction and vasodilation."],
   ["Pericytes", "Pericytes wrap around capillaries and postcapillary venules to regulate permeability and stability."]
+]);
+
+Q(2, "T1 p.164 / Wk1.1 Transcript", "M", "At the venous (distal) end of a systemic capillary, which force dominates to pull interstitial fluid back into the bloodstream, and which plasma protein generates it?", 2, [
+  ["Capillary hydrostatic pressure; fibrinogen", "Hydrostatic pressure dominates at the proximal arterial end to push fluid out, and fibrinogen contributes minimally to oncotic pressure."],
+  ["Interstitial hydrostatic pressure; hemoglobin", "Hemoglobin is confined inside red blood cells and does not generate plasma colloid osmotic pressure."],
+  ["Blood colloid osmotic (oncotic) pressure; albumin", "Because capillary hydrostatic pressure falls along the vessel while plasma oncotic pressure (~25 mmHg, driven by negatively charged albumin) stays constant, distal capillaries reabsorb interstitial fluid."],
+  ["Lymphatic hydrostatic pressure; globulin", "Lymphatic vessels drain excess unabsorbed interstitial fluid separately; capillary reabsorption is driven by albumin-generated oncotic pressure."]
+]);
+
+Q(2, "T1 p.164 / Wk1.1 Transcript", "M", "Along with water, which of the following is NOT one of the three main cellular waste products pulled into the distal end of systemic capillaries?", 1, [
+  ["Hydrogen ions (H+)", "Metabolic acid (H+) produced by active cells is drawn back into the distal capillary by oncotic reabsorption."],
+  ["Albumin", "Albumin is a large plasma protein retained inside the capillary lumen to generate oncotic pressure rather than a cellular waste product pulled in from the interstitium."],
+  ["Carbon dioxide (CO2)", "CO2 generated by cellular respiration diffuses into the distal capillary bed for venous transport to the lungs."],
+  ["Free radicals", "Reactive oxygen species/free radicals are cleared from the interstitium into the distal microcirculation alongside H+ and CO2."]
 ]);
 
 Q(2, "T1 p.175", "m", "Norepinephrine released in the arteriole's tunica adventitia binds to _______ receptors on smooth muscle and activates the _______ second messenger system.", 2, [
@@ -312,11 +393,25 @@ Q(2, "T1 p.167", "E", "Which of the following is NOT one of the three layers of 
   ["Reticular lamina", "The reticular lamina is the deeper collagen-rich layer secreted by underlying fibroblasts."]
 ]);
 
+Q(2, "T1 p.167 / Wk2.2 Transcript", "E", "In classical histology and board anatomy, the skin (integument) consists of which layers?", 2, [
+  ["Epidermis, dermis, and hypodermis", "The hypodermis (subcutaneous tissue / superficial fascia) lies deep to the skin and is excluded from the strict histological definition of skin."],
+  ["Epidermis and subcutaneous fascia only", "The dermis (papillary and reticular layers) is an essential structural layer of the skin."],
+  ["Epidermis and dermis only", "True skin comprises the superficial stratified squamous epidermis and the underlying connective tissue dermis (papillary and reticular layers), excluding the hypodermis."],
+  ["Stratum corneum and lamina propria only", "Lamina propria is the connective tissue layer of mucous membranes, not skin."]
+]);
+
 Q(2, "T1 p.166", "E", "The classic microvascular triopathy of diabetes mellitus (driven by advanced glycation end-product formation) consists of:", 0, [
   ["Retinopathy, neuropathy, nephropathy", "Chronic hyperglycemia glycosylates basement membrane proteins (AGEs), thickening capillary walls and causing blindness (retinopathy), nerve ischemia (neuropathy), and kidney failure (nephropathy)."],
   ["Retinopathy, hepatopathy, cardiomyopathy", "Hepatopathy and cardiomyopathy are not components of the classic diabetic microvascular triad."],
   ["Neuropathy, myopathy, arthropathy", "Myopathy and arthropathy are not part of the classic diabetic triopathy."],
   ["Nephropathy, encephalopathy, dermopathy", "Encephalopathy and dermopathy are not included in the classic triad."]
+]);
+
+Q(2, "T1 p.195 / Wk2.2 Transcript", "M", "Venous blood returns from the lower extremities against gravity primarily via one-way venous valves, negative intrathoracic pressure during inspiration, and the _______ pump.", 0, [
+  ["calf muscle (soleus)", "Contraction of the soleus and gastrocnemius muscles compresses deep leg veins, milking blood upward past one-way valves toward the heart."],
+  ["arteriolar smooth muscle", "Arterioles regulate systemic arterial resistance upstream of capillaries rather than pumping venous blood."],
+  ["carotid sinus", "The carotid sinus is a baroreceptor sensor in the neck that regulates autonomic tone rather than mechanically pumping venous blood."],
+  ["lymphatic thoracic duct", "The thoracic duct returns lymph to the left subclavian vein rather than propelling venous blood from the calves."]
 ]);
 
 Q(2, "T1 p.200", "E", "The human circulatory system is divided into which two overarching divisions?", 2, [
@@ -341,6 +436,20 @@ Q(2, "T1 p.171-172", "m", "Where does blood hydrostatic pressure drop the most i
 ]);
 
 /* ---------------- SUBJECT 3: Spinal Nerves & Sympathetic Pathway ---------------- */
+Q(3, "T1 p.250 / Wk3.2 Transcript", "M", "General visceral afferent (GVA) fibers—commonly termed visceral sensory fibers on board exams—carry sensory signals exclusively from:", 0, [
+  ["Internal organs and glands", "GVA (visceral sensory) fibers transmit stretch, ischemia, and chemical signals from viscera and glands, whereas GSA fibers carry somatic sensation from skin, skeletal muscle, and joints."],
+  ["Skeletal muscle spindles and Golgi tendon organs", "Proprioceptive input from skeletal muscles and tendons travels via general somatic afferent (GSA) fibers."],
+  ["Epidermal pain and temperature receptors of the limbs", "Cutaneous pain and temperature from the body wall and limbs are carried by GSA fibers."],
+  ["Extrafusal skeletal muscle motor endplates", "Skeletal muscle motor innervation is efferent (GSE), not afferent."]
+]);
+
+Q(3, "T1 p.255 / Wk3.2 Transcript", "M", "Which of the following is NOT one of the three structures transmitted through the groove for the vertebral artery on the posterior arch of the atlas (C1)?", 3, [
+  ["Vertebral artery", "A single vertebral artery courses through the groove on each side of the C1 posterior arch before piercing the posterior atlanto-occipital membrane."],
+  ["C1 spinal nerve (suboccipital nerve)", "The C1 spinal nerve exits above the posterior arch of C1 within this same groove (bypassing a traditional IVF)."],
+  ["Suboccipital venous plexus", "Multiple veins of the suboccipital venous plexus accompany the single vertebral artery and C1 nerve in the groove."],
+  ["Greater occipital nerve (C2 dorsal ramus)", "The greater occipital nerve emerges inferior to the C1 posterior arch (between C1 and C2) and wraps around the inferior oblique muscle, not through the C1 groove."]
+]);
+
 Q(3, "T1 p.262", "M", "The superior roof and inferior floor of the intervertebral foramen (IVF) are formed by the:", 1, [
   ["Laminae", "The laminae form the posterior arch of the vertebral canal and are not borders of the IVF."],
   ["Pedicles", "The inferior vertebral notch of the pedicle above forms the roof, and the superior vertebral notch of the pedicle below forms the floor of the IVF."],
@@ -362,6 +471,13 @@ Q(3, "T1 p.263", "M", "Facet (zygapophyseal) joint pain is transmitted via the:"
   ["Ventral ramus", "Ventral rami supply the anterolateral body wall and limbs rather than the posterior facet joints."]
 ]);
 
+Q(3, "T1 p.267 / Wk3.2 Transcript", "M", "The rostral ventrolateral medulla (RVLM)—the primary tonic vasomotor center driving preganglionic sympathetic neurons in the T1–L2 lateral horn—is located in the:", 1, [
+  ["Hypothalamus", "Although the hypothalamus projects downward to autonomic centers, the RVLM itself resides inferiorly in the brainstem medulla."],
+  ["Medulla oblongata", "Located in the ventrolateral medulla, the RVLM sends bulbospinal excitatory axons down to the intermediolateral cell column (T1–L2) to maintain vascular tone."],
+  ["Dorsal root ganglion", "The dorsal root ganglion houses primary sensory neuron cell bodies."],
+  ["Cerebellar cortex", "The cerebellum coordinates somatic motor timing and balance rather than sympathetic vasomotor outflow."]
+]);
+
 Q(3, "T1 p.267", "M", "Where are the cell bodies of preganglionic sympathetic neurons located?", 2, [
   ["Anterior horn", "The anterior (ventral) horn contains somatic alpha and gamma lower motor neurons."],
   ["Dorsal root ganglion", "The DRG contains pseudounipolar primary sensory neuron cell bodies."],
@@ -374,6 +490,20 @@ Q(3, "T1 p.264", "M", "Which structure carries postganglionic sympathetic fibers
   ["Gray ramus communicans", "Unmyelinated postganglionic fibers exit the sympathetic trunk via gray rami communicantes at every spinal level (C1–Co1) to trigger vasoconstriction, sweating, and piloerection."],
   ["Dorsal root", "Dorsal roots carry incoming afferent sensory axons into the spinal cord."],
   ["Sinuvertebral nerve", "The sinuvertebral nerve is a recurrent sensory/autonomic branch to spinal canal structures."]
+]);
+
+Q(3, "T1 p.270 / Wk3.2 Transcript", "E", "Which trio comprises the three essential components of a standard clinical neurological examination for evaluating spinal nerve root integrity?", 1, [
+  ["Reflex testing, orthopedic range of motion, and palpation", "Range of motion and palpation assess biomechanical joint/soft-tissue function rather than direct spinal nerve conduction."],
+  ["Reflex testing, muscle (motor) testing, and sensation testing", "Testing deep tendon reflexes, myotomal muscle strength, and dermatomal sensation evaluates both afferent sensory and efferent motor fibers of a spinal nerve root."],
+  ["Cranial nerve testing, cerebellar balance, and fundoscopy", "These tests evaluate brainstem, cerebellar, and intracranial pathways rather than individual spinal nerve roots."],
+  ["Blood pressure, pulse grading, and lung auscultation", "These are cardiovascular and pulmonary vital/physical exam skills rather than spinal nerve root testing."]
+]);
+
+Q(3, "T1 p.272 / Wk3.2 Transcript", "H", "A patient presents with unilateral lower-extremity radicular pain. Which deep tendon reflex finding is most clinically concerning for true nerve root compression (radiculopathy)?", 2, [
+  ["Bilaterally absent Achilles reflexes in a heavy competitive weightlifter", "Heavy resistance training can chronically dampen muscle spindle sensitivity, making symmetric bilateral hyporeflexia/areflexia a common benign variant."],
+  ["Symmetrically brisk (3+) patellar reflexes without pain or weakness", "Symmetric hyperreflexia without lateralizing radicular signs does not localize a single compressed nerve root."],
+  ["An absent reflex on the exact same side as the radicular pain while the opposite side is normal", "Asymmetric unilateral reflex loss matching the symptomatic limb indicates objective conduction block in that spinal nerve root."],
+  ["An absent hamstring reflex in isolation", "Because the hamstrings receive multi-level innervation (L5, S1, S2), an isolated hamstring reflex change is poorly diagnostic."]
 ]);
 
 Q(3, "T1 p.228", "M", "A patient with acute low back pain presents with saddle anesthesia and new-onset bladder retention. What is the immediate clinical action?", 3, [
@@ -407,6 +537,20 @@ Q(4, "T2 p.91 / Wk5.1 Transcript", "E", "The renal corpuscle consists of the:", 
   ["Glomerulus and Bowman's capsule (with Bowman's space)", "The renal corpuscle is the initial blood-filtering unit made of the glomerular capillary tuft enclosed by Bowman's capsule."],
   ["Collecting duct and renal papilla", "These structures carry finished urine at the medullary tip into the minor calyx."],
   ["Afferent and efferent arterioles", "These resistance arterioles regulate glomerular pressure but are vascular feeders rather than the corpuscle itself."]
+]);
+
+Q(4, "T2 p.93, 198 / Wk5.2 & Wk6.2 Transcripts", "M", "Why does endogenous creatinine clearance closely approximate the glomerular filtration rate (GFR), and which peptide counteracts Angiotensin II to protect the kidneys?", 0, [
+  ["Creatinine is freely filtered and NOT reabsorbed; Angiotensin-(1–7)", "Because renal tubules do not reabsorb filtered creatinine, its excretion rate tracks GFR; meanwhile, Angiotensin-(1–7) opposes Ang II by promoting vasodilation and natriuresis."],
+  ["Creatinine is 100% reabsorbed in the PCT; Angiotensinogen", "If a solute is 100% reabsorbed (like glucose at normal levels), its urinary clearance is zero."],
+  ["Creatinine is bound tightly to albumin; Cortisol", "Protein-bound molecules cannot cross the glomerular filtration barrier."],
+  ["Creatinine is secreted exclusively by the collecting duct; Renin", "Creatinine is freely filtered at the glomerulus (with only tiny proximal secretion) rather than entering solely via the collecting duct."]
+]);
+
+Q(4, "T2 p.96 / Wk5.2 Transcript", "M", "Which of the following is NOT one of the three hormones synthesized and secreted directly by the kidney?", 2, [
+  ["Renin", "Renin is synthesized and secreted by juxtaglomerular (granular) cells in the afferent arteriole wall."],
+  ["Erythropoietin (EPO)", "EPO is secreted by peritubular interstitial cells in response to hypoxia to stimulate red blood cell production."],
+  ["Aldosterone", "Aldosterone is a steroid hormone synthesized by the adrenal zona glomerulosa in response to Ang II and hyperkalemia, not by the kidney."],
+  ["Calcitriol (1,25-dihydroxycholecalciferol)", "Proximal tubule cells perform the final 1-alpha-hydroxylation step to activate vitamin D into calcitriol."]
 ]);
 
 Q(4, "T2 p.115-116", "M", "Each renal pyramid empties urine through its apical renal papilla directly into a:", 2, [
@@ -522,6 +666,13 @@ Q(4, "T2 p.195 / Wk7 Transcript", "m", "Chronic psychological or physiological s
 ]);
 
 /* ---------------- SUBJECT 5: Adrenal, Endocrine & Feedback ---------------- */
+Q(5, "T2 p.174 / Wk6.2 Transcript", "H", "Untreated primary adrenal insufficiency (Addison's disease) can become rapidly fatal within days primarily because loss of aldosterone causes:", 3, [
+  ["Severe salt and water retention with hypertensive crisis", "Retention of salt and water occurs in aldosterone excess (Conn's syndrome), whereas Addison's disease causes massive renal salt and water loss."],
+  ["Severe hypokalemia and metabolic alkalosis", "Without aldosterone to drive principal cell ROMK and intercalated cell H+-ATPase activity, patients retain potassium (hyperkalemia) and acid (metabolic acidosis)."],
+  ["Hyperglycemia and cushingoid weight gain", "Loss of cortisol in Addison's disease causes hypoglycemia and weight loss rather than hyperglycemia."],
+  ["Renal salt wasting, severe dehydration, hyperkalemia, and hypovolemic shock", "Without aldosterone, water follows unabsorbed sodium into the urine ('salt wasting'), collapsing blood volume and pressure while dangerous hyperkalemia and acidosis develop."]
+]);
+
 Q(5, "T2 p.177-178", "E", "Which layer of the adrenal cortex synthesizes the mineralocorticoid aldosterone?", 0, [
   ["Zona glomerulosa", "The outermost zona glomerulosa produces aldosterone in response to angiotensin II and elevated serum K+ (with minimal influence from ACTH)."],
   ["Zona fasciculata", "The middle zona fasciculata produces glucocorticoids such as cortisol under ACTH stimulation."],
@@ -644,6 +795,13 @@ Q(8, "T2 p.312-314 / Wk9.2 Transcript", "M", "Phase 0 (rapid depolarization via 
   ["-70 mV", "-70 mV is near the firing threshold that triggers fast Na+ channel opening."]
 ]);
 
+Q(8, "Wk9W Slide-124-125", "M", "What happens to the ventricular cardiomyocyte during phase 1?", 2, [
+  ["It depolarizes as Na+ enters", "This is phase 0."],
+  ["It depolarizes as Ca2+ enters", "Ca2+ entry belongs to phase 2."],
+  ["It repolarizes as K+ leaves through transient outward channels", "Positive charge leaving moves the membrane from about +20 mV to about 0 mV."],
+  ["It repolarizes as Na+ leaves through fast Na+ channels", "Na+ channels are inactivated, and Na+ does not leave through them."]
+]);
+
 Q(8, "T2 p.315-317", "H", "Phase 1 (the early repolarization notch) of the ventricular action potential ends when:", 0, [
   ["Transient outward K+ (iTo) channels close", "Brief K+ efflux through iTo channels drops membrane voltage from +20 mV to ~0 mV; once iTo channels close, L-type Ca2+ influx balances delayed K+ efflux to start phase 2."],
   ["Fast voltage-gated Na+ channels open", "Fast Na+ channel opening initiates the phase 0 upstroke."],
@@ -651,11 +809,32 @@ Q(8, "T2 p.315-317", "H", "Phase 1 (the early repolarization notch) of the ventr
   ["Inward rectifier K+ (iK1) channels open", "iK1 channels reopen in phase 3 to drive the membrane all the way back to -90 mV."]
 ]);
 
+Q(8, "Wk9W Slide-127", "M", "Which two channels are open during phase 2 (the plateau) of the ventricular action potential?", 1, [
+  ["Fast Na+ channels and transient outward K+ channels", "These drive phase 0 and phase 1."],
+  ["L-type Ca2+ channels and delayed rectifier K+ channels", "Ca2+ flows in while K+ flows out, which nearly cancel and produce the plateau."],
+  ["L-type Ca2+ channels and fast Na+ channels", "Fast Na+ channels are closed during the plateau."],
+  ["Inward rectifier K+ channels and fast Na+ channels", "Inward rectifier channels work late in phase 3 and in phase 4."]
+]);
+
+Q(8, "Wk9W Slide-127-128", "M", "At what point in the ventricular action potential does the cardiomyocyte begin to contract?", 2, [
+  ["At the peak of phase 0", "Phase 0 is the Na+ driven upstroke; contraction has not started yet."],
+  ["During the phase 1 notch", "Phase 1 is a brief early repolarization caused by K+ leaving."],
+  ["During the phase 2 plateau", "Ca2+ entering through L-type channels triggers more Ca2+ release from the sarcoplasmic reticulum, and the cell contracts."],
+  ["During phase 4", "Phase 4 is the resting membrane potential."]
+]);
+
 Q(8, "T2 p.307, 319 / Wk9.2 Transcript", "H", "The ventricular action potential plateau (phase 2) is not perfectly flat, but instead slopes slowly downward because:", 2, [
   ["Fast Na+ channels continue leaking sodium inward", "Fast Na+ channels remain inactivated throughout the plateau until the membrane repolarizes."],
   ["Ca2+ influx is stronger than K+ efflux", "If inward Ca2+ current exceeded outward K+ current, the membrane would depolarize upward rather than slowly repolarize."],
   ["Outward K+ channels are slightly more efficient than inward L-type Ca2+ channels", "Because K+ efflux slightly outpaces Ca2+ influx, net positive charge slowly leaves the cell, creating a gradual downward slope until Ca2+ channels close."],
   ["The Na+/K+ ATPase shuts off during contraction", "The Na+/K+ ATPase runs continuously throughout every phase of the cardiac cycle."]
+]);
+
+Q(8, "Wk9W Slide-129", "H", "Which pair of events ends phase 2 and starts phase 3 of the ventricular action potential?", 0, [
+  ["L-type Ca2+ channels close and delayed rectifier K+ channels open even wider", "Ca2+ influx stops while K+ efflux increases, so the membrane repolarizes quickly."],
+  ["Fast Na+ channels close and transient outward K+ channels open", "This marks the change from phase 0 to phase 1."],
+  ["Transient outward K+ channels close and L-type Ca2+ channels open", "This marks the change from phase 1 to phase 2."],
+  ["L-type Ca2+ channels open and delayed rectifier K+ channels close", "This is the reverse of what ends the plateau."]
 ]);
 
 Q(8, "T2 p.307", "e", "Why is cardiac muscle physiologically incapable of undergoing sustained tetanic contraction?", 3, [
@@ -734,11 +913,25 @@ Q(10, "Wk8 Slide-20", "E", "Which three venous vessels drain deoxygenated blood 
   ["Superior vena cava, ascending aorta, pulmonary veins", "The ascending aorta carries oxygenated blood out of the left ventricle."]
 ]);
 
+Q(10, "Wk9M Slide-82", "H", "Which of the following is NOT considered one of the great vessels of the heart?", 3, [
+  ["Pulmonary trunk", "The pulmonary trunk is a great vessel."],
+  ["Superior vena cava", "Both venae cavae are great vessels."],
+  ["Pulmonary veins", "The pulmonary veins are included among the great vessels."],
+  ["Right pulmonary artery", "The Week 9 slide and lecture exclude the pulmonary arteries, although a Week 8 slide lists them."]
+]);
+
 Q(10, "Wk8 Slide-31", "e", "Which heart valve separates the right ventricle from the pulmonary trunk?", 3, [
   ["Tricuspid valve", "The tricuspid valve is the right atrioventricular valve between the right atrium and right ventricle."],
   ["Bicuspid (mitral) valve", "The bicuspid valve separates the left atrium from the left ventricle."],
   ["Aortic valve", "The aortic semilunar valve separates the left ventricle from the ascending aorta."],
   ["Pulmonary valve", "The pulmonary (pulmonic/right semilunar) valve prevents backflow from the pulmonary trunk into the right ventricle during diastole."]
+]);
+
+Q(10, "Wk8 Slide-31 / Wk3.1 Transcript", "E", "Which heart valve guards the orifice between the left atrium and the left ventricle?", 1, [
+  ["Tricuspid valve", "The tricuspid valve separates the right atrium from the right ventricle."],
+  ["Mitral (bicuspid) valve", "The mitral (bicuspid) valve prevents backflow from the high-pressure left ventricle into the left atrium during ventricular systole."],
+  ["Aortic semilunar valve", "The aortic valve separates the left ventricle from the ascending aorta."],
+  ["Pulmonary semilunar valve", "The pulmonary valve separates the right ventricle from the pulmonary trunk."]
 ]);
 
 Q(10, "Wk8 Slide-25", "M", "The ligamentum arteriosum connects the distal pulmonary trunk (near the left pulmonary artery) to the _______.", 0, [
@@ -1071,6 +1264,13 @@ Q(14, "Wk9M Slide-22", "M", "Which pairing correctly matches each cardiac vein w
   ["Middle cardiac vein with circumflex; great cardiac vein with RCA", "The left circumflex runs with the great cardiac vein/coronary sinus in the AV groove."]
 ]);
 
+Q(14, "Wk9M Slide-68, 76", "H", "Which vessel runs with the left circumflex artery in the coronary sulcus?", 0, [
+  ["Coronary sinus", "The coronary sulcus holds the circumflex artery, right coronary artery and coronary sinus."],
+  ["Middle cardiac vein", "The middle cardiac vein runs with the posterior descending artery."],
+  ["Great cardiac vein only as it travels with the LAD", "The slides pair the great cardiac vein with the left anterior descending artery."],
+  ["Pulmonary trunk", "The pulmonary trunk does not run in the coronary sulcus."]
+]);
+
 Q(14, "Wk9M Slide-24", "H", "Which vessel does NOT travel within the coronary sulcus (atrioventricular groove)?", 3, [
   ["Left circumflex artery", "The circumflex artery winds around the left side of the heart inside the coronary sulcus."],
   ["Right coronary artery", "The RCA travels rightward and posteriorly within the coronary sulcus."],
@@ -1156,6 +1356,13 @@ Q(15, "Wk9M Slide-31", "H", "A patient with an ascending aortic dissection sudde
   ["Rupture of the ligamentum arteriosum", "The ligamentum arteriosum is a solid fibrous cord with no blood lumen."]
 ]);
 
+Q(15, "Wk9M Slide-86", "M", "Which are the two types of TRUE aneurysm?", 0, [
+  ["Fusiform and saccular", "Both are bulges of an intact vessel wall: fusiform is all the way around, saccular is a focal outpouching."],
+  ["Dissecting and saccular", "A dissection splits the wall and creates a false lumen."],
+  ["Fusiform and pseudoaneurysm", "A pseudoaneurysm is a false aneurysm."],
+  ["Dissecting and pseudoaneurysm", "Neither of these is a true aneurysm."]
+]);
+
 Q(15, "Wk9M Slide-34", "M", "Which type of aneurysm involves a complete rip through all three vessel tunics, with blood held back only by surrounding connective tissue?", 3, [
   ["Saccular aneurysm", "A saccular aneurysm is a true aneurysm featuring a one-sided focal bulge with an intact wall."],
   ["Fusiform aneurysm", "A fusiform aneurysm is a true aneurysm featuring generalized circumferential dilation with an intact wall."],
@@ -1168,6 +1375,13 @@ Q(15, "Wk9M Slide-34", "m", "A true aneurysm characterized by generalized circum
   ["fusiform", "A fusiform aneurysm involves symmetrical, all-around dilation of the vessel segment (analogous to a circumferential disc bulge)."],
   ["dissecting", "A dissection creates a false channel within the tunica media."],
   ["false", "A false aneurysm (pseudoaneurysm) is a contained transmural rupture."]
+]);
+
+Q(15, "Wk9M Slide-33 / Wk3.1 Transcript", "M", "A routine lateral lumbar spine radiograph of an asymptomatic older patient reveals a large, curvilinear calcified outline anterior to the vertebral bodies (>5 cm diameter). What is the most appropriate immediate action?", 2, [
+  ["Perform high-velocity lumbar spinal manipulation to relieve paraspinal tension", "Spinal manipulation over a large abdominal aortic aneurysm (AAA) risks catastrophic rupture and is strictly contraindicated."],
+  ["Reassure the patient that it is a benign calcified lymph node and recheck in one year", "A wide curvilinear calcified wall anterior to the lumbar spine indicates a large abdominal aortic aneurysm rather than a small focal lymph node."],
+  ["Withhold lumbar adjustment and refer the patient immediately to the emergency room", "A large calcified abdominal aortic aneurysm carries a high risk of fatal rupture and requires urgent emergency medical/vascular evaluation without chiropractic manipulation."],
+  ["Prescribe aggressive abdominal flexion exercises", "Physical exertion or mechanical compression can spike intra-abdominal/arterial pressure and precipitate rupture."]
 ]);
 
 /* ---------------- SUBJECT 16: Cardiac Tamponade & Heart Sounds ---------------- */
@@ -1508,6 +1722,13 @@ Q(20, "Wk10M Slide-32-34", "M", "The Q wave is a small downward deflection repre
   ["ventricular free wall; acute pericarditis", "Acute pericarditis classically presents with diffuse ST-segment elevation and PR depression."]
 ]);
 
+Q(20, "Wk10M Slide-221", "M", "Which statement correctly describes the S wave in limb lead II?", 2, [
+  ["It is upward and represents atrial depolarization", "This describes the P wave."],
+  ["It is upward and represents ventricular repolarization", "This describes the T wave."],
+  ["It is downward and represents final depolarization at the base of the ventricles", "The S wave is a negative deflection between the R wave and the ST segment."],
+  ["It is downward and represents depolarization of the interventricular septum", "This describes the Q wave."]
+]);
+
 Q(20, "Wk10M Slide-35, 37", "M", "A normal QRS complex should have a duration of fewer than _______ small boxes (less than _______ seconds).", 1, [
   ["5; 0.20", "0.20 seconds (5 small boxes / 1 big box) is the upper limit for a normal PR interval, not the QRS duration."],
   ["3; 0.12", "Because the Purkinje network conducts action potentials extremely rapidly (~4 m/s), normal ventricular depolarization finishes in <3 small boxes (<0.12 s)."],
@@ -1593,11 +1814,46 @@ Q(21, "Wk10M Slide-62", "M", "Complete aerobic oxidation of one glucose molecule
   ["6 CO2 molecules all generated by oxidative phosphorylation", "The electron transport chain consumes O2 to form H2O and releases zero CO2."]
 ]);
 
+Q(21, "Wk10M Slide-246", "M", "Which statement about ATP synthase is correct?", 0, [
+  ["It is part of oxidative phosphorylation but not part of the electron transport chain", "Oxidative phosphorylation has two parts: the electron transport chain and ATP synthase."],
+  ["It is one of the electron transport chain complexes that pumps H+", "Complexes I, III and IV pump H+; ATP synthase lets H+ flow back to make ATP."],
+  ["It is located in the cytosol and works during glycolysis", "It sits in the inner mitochondrial membrane."],
+  ["It uses O2 as its substrate to release CO2", "O2 is the final electron acceptor of the chain; CO2 comes from PDC and the Krebs cycle."]
+]);
+
+Q(21, "Wk10M Slide-244", "E", "Which epidermal layer is found in glabrous skin (palms and soles) but not in hairy skin?", 1, [
+  ["Stratum basale", "The basal stem cell layer is present in all skin."],
+  ["Stratum lucidum", "This extra layer is found only in thick, glabrous skin."],
+  ["Stratum spinosum", "The spiny cell layer is present in all skin."],
+  ["Stratum granulosum", "The granular layer is not what sets glabrous skin apart."]
+]);
+
 Q(21, "Wk10M Slide-60 / Wk10.1 Transcript", "m", "Which structure is NOT one of the three concentric coats (tunics) of the eyeball?", 3, [
   ["Sclera (outer fibrous coat)", "The sclera and cornea form the tough outer fibrous tunic of the eye."],
   ["Choroid (middle vascular coat)", "The choroid, ciliary body, and iris form the middle vascular tunic (uvea)."],
   ["Retina (inner neural coat)", "The retina forms the innermost photoreceptor neural tunic."],
   ["Lens", "The crystalline lens is a transparent avascular refractive structure suspended behind the iris, not one of the three wall coats."]
+]);
+
+Q(21, "Wk10M Slide-245", "m", "Which structure of the eye controls the thickness of the lens?", 3, [
+  ["Cornea", "The cornea is the outer covering that bends light."],
+  ["Iris", "The iris uses its two muscles to change pupil size."],
+  ["Sclera", "The sclera is the tough outer coat."],
+  ["Ciliary body", "The ciliary body (muscle) attaches to the lens by the zonules and controls its thickness."]
+]);
+
+Q(21, "Wk10M Slide-249, 251", "E", "The oropharynx leads directly into the:", 1, [
+  ["Nasopharynx", "The nasopharynx is above and drains into the oropharynx."],
+  ["Laryngopharynx", "The order is nasopharynx, oropharynx, laryngopharynx."],
+  ["Trachea", "Air passes through the laryngopharynx and larynx first."],
+  ["Nasal cavity", "The nasal cavity is upstream and drains into the nasopharynx."]
+]);
+
+Q(21, "Wk10M Slide-259", "M", "On a PA chest film, blunting of which landmark suggests fluid from lung disease?", 3, [
+  ["Aortic knob", "The aortic knob is the shadow of the aortic arch."],
+  ["Gastric air bubble", "This is air in the fundus of the stomach."],
+  ["Right and left hila", "The hila are where bronchi and vessels enter the lungs."],
+  ["Costophrenic angles", "These are normally sharp; fluid collects there and blunts them."]
 ]);
 
 Q(21, "Wk10M Slide-66 / Wk10.1 Transcript", "E", "Which anatomical landmark divides the upper respiratory airway from the lower respiratory airway?", 1, [
@@ -1698,6 +1954,13 @@ Q(21, "Wk10W Slide-28 / Wk10.2 Transcript", "H", "Which airway structure is the 
   ["Alveolar duct", "Alveolar ducts (generations 20–22) are walls lined almost entirely by alveoli inside the respiratory unit."]
 ]);
 
+Q(21, "Wk10W Slide-297", "M", "Respiratory bronchioles are formed by the splitting of:", 0, [
+  ["Terminal bronchioles", "Terminal bronchioles (generation 16) divide to form respiratory bronchioles."],
+  ["Alveolar ducts", "Alveolar ducts lie downstream of respiratory bronchioles."],
+  ["Segmental bronchi", "Segmental bronchi are generation 3, far upstream."],
+  ["Alveolar sacs", "Alveolar sacs are the end of the airway."]
+]);
+
 Q(21, "Wk10W Slide-29", "m", "Club (Clara) cells located in the epithelium of terminal bronchioles perform which functions?", 1, [
   ["Secrete thick mucin glycoproteins like goblet cells", "Club cells replace goblet cells in the terminal bronchioles so sticky mucus does not plug tiny airways."],
   ["Secrete surfactant-like lipoproteins, detoxify inhaled toxins, and act as progenitor stem cells", "Club cells protect bronchioles from collapse and oxidative injury while regenerating damaged bronchiolar epithelium."],
@@ -1752,136 +2015,6 @@ Q(21, "Wk10W Slide-50 / Wk10.2 Transcript", "H", "Which structure is NOT one of 
   ["Type I alveolar epithelium and its epithelial basement membrane", "Layers 2 and 3 are the simple squamous Type I pneumocyte and its underlying basal lamina."],
   ["Interstitial space and capillary basement membrane", "Layers 4 and 5 are the ultra-thin interstitial space (often fused) and the capillary endothelial basal lamina."],
   ["Capillary smooth muscle layer", "Capillaries consist solely of endothelium and basement membrane with zero smooth muscle; Layer 6 is the capillary endothelial cell itself."]
-]);
-
-/* ==========================================================================
-   SUPPLEMENTAL HIGH-YIELD TRANSCRIPT & STUDY GUIDE GAPS
-   ========================================================================== */
-
-/* ---------------- SUBJECT 0: Fluids, Osmolality & Thirst ---------------- */
-Q(0, "T1 p.34 / Wk1.1 Transcript", "E", "According to the 60-40-20 body fluid distribution rule, what percentages of total body weight are represented by intracellular fluid (ICF), interstitial fluid, and intravascular plasma?", 1, [
-  ["60% ICF, 20% interstitium, 20% plasma", "60% represents total body water as a whole, which splits into 40% intracellular and 20% extracellular fluid."],
-  ["40% ICF, 15% interstitium, 5% plasma", "Total body water (~60% of body weight) divides into 40% ICF and 20% ECF, with the 20% ECF further splitting into 15% interstitial fluid and 5% intravascular plasma."],
-  ["40% ICF, 5% interstitium, 15% plasma", "The interstitial and plasma fractions are reversed; interstitial fluid is three times larger than plasma volume."],
-  ["20% ICF, 40% interstitium, 10% plasma", "Intracellular fluid is the largest fluid compartment (40%), twice the volume of extracellular fluid (20%)."]
-]);
-
-Q(0, "T1 p.57 / Wk1.2 Transcript", "M", "Which of the following is NOT one of the three fundamental pathophysiological causes of hyperosmolar states?", 3, [
-  ["Water deficit (insufficient water intake)", "Failing to drink enough water concentrates existing solutes in a shrinking volume of body water."],
-  ["Pure water loss (hypotonic or free-water excretion)", "Losing water without proportional salt—such as in diabetes insipidus, fever, or profuse sweating—leaves plasma hyperosmolar."],
-  ["Solute or salt addition", "Adding excess solute such as Na+ (hypernatremia) or glucose (uncontrolled diabetes mellitus) directly raises plasma osmolality."],
-  ["Excessive vasopressin (ADH) secretion", "Excessive ADH (SIADH) retains free water and dilutes plasma solutes, causing hypo-osmolality rather than hyperosmolality."]
-]);
-
-/* ---------------- SUBJECT 1: Cellular Respiration & Glucose Metabolism ---------------- */
-Q(1, "T1 p.131 / Wk2.1 Transcript", "M", "Why can hepatocytes release newly synthesized free glucose into the bloodstream during fasting, whereas skeletal muscle fibers cannot?", 0, [
-  ["Hepatocytes express glucose-6-phosphatase, whereas skeletal muscle lacks this enzyme", "Glucose-6-phosphatase cleaves the phosphate off glucose-6-phosphate so free glucose can exit via GLUT2; lacking this enzyme, skeletal muscle keeps all G6P trapped for its own glycolysis."],
-  ["Skeletal muscle lacks hexokinase to phosphorylate glucose", "Skeletal muscle expresses abundant insulin-regulated hexokinase II."],
-  ["Hepatocytes lack GLUT2 transporters on their plasma membrane", "Hepatocytes rely on bidirectional GLUT2 transporters specifically to import and export free glucose."],
-  ["Skeletal muscle stores glycogen in an irreversible cross-linked form", "Skeletal muscle readily breaks down glycogen via glycogen phosphorylase, but the resulting glucose-6-phosphate cannot be dephosphorylated for export."]
-]);
-
-/* ---------------- SUBJECT 2: Blood Vessels & Microcirculation ---------------- */
-Q(2, "T1 p.164 / Wk1.1 Transcript", "M", "At the venous (distal) end of a systemic capillary, which force dominates to pull interstitial fluid back into the bloodstream, and which plasma protein generates it?", 2, [
-  ["Capillary hydrostatic pressure; fibrinogen", "Hydrostatic pressure dominates at the proximal arterial end to push fluid out, and fibrinogen contributes minimally to oncotic pressure."],
-  ["Interstitial hydrostatic pressure; hemoglobin", "Hemoglobin is confined inside red blood cells and does not generate plasma colloid osmotic pressure."],
-  ["Blood colloid osmotic (oncotic) pressure; albumin", "Because capillary hydrostatic pressure falls along the vessel while plasma oncotic pressure (~25 mmHg, driven by negatively charged albumin) stays constant, distal capillaries reabsorb interstitial fluid."],
-  ["Lymphatic hydrostatic pressure; globulin", "Lymphatic vessels drain excess unabsorbed interstitial fluid separately; capillary reabsorption is driven by albumin-generated oncotic pressure."]
-]);
-
-Q(2, "T1 p.164 / Wk1.1 Transcript", "M", "Along with water, which of the following is NOT one of the three main cellular waste products pulled into the distal end of systemic capillaries?", 1, [
-  ["Hydrogen ions (H+)", "Metabolic acid (H+) produced by active cells is drawn back into the distal capillary by oncotic reabsorption."],
-  ["Albumin", "Albumin is a large plasma protein retained inside the capillary lumen to generate oncotic pressure rather than a cellular waste product pulled in from the interstitium."],
-  ["Carbon dioxide (CO2)", "CO2 generated by cellular respiration diffuses into the distal capillary bed for venous transport to the lungs."],
-  ["Free radicals", "Reactive oxygen species/free radicals are cleared from the interstitium into the distal microcirculation alongside H+ and CO2."]
-]);
-
-Q(2, "T1 p.195 / Wk2.2 Transcript", "M", "Venous blood returns from the lower extremities against gravity primarily via one-way venous valves, negative intrathoracic pressure during inspiration, and the _______ pump.", 0, [
-  ["calf muscle (soleus)", "Contraction of the soleus and gastrocnemius muscles compresses deep leg veins, milking blood upward past one-way valves toward the heart."],
-  ["arteriolar smooth muscle", "Arterioles regulate systemic arterial resistance upstream of capillaries rather than pumping venous blood."],
-  ["carotid sinus", "The carotid sinus is a baroreceptor sensor in the neck that regulates autonomic tone rather than mechanically pumping venous blood."],
-  ["lymphatic thoracic duct", "The thoracic duct returns lymph to the left subclavian vein rather than propelling venous blood from the calves."]
-]);
-
-Q(2, "T1 p.167 / Wk2.2 Transcript", "E", "In classical histology and board anatomy, the skin (integument) consists of which layers?", 2, [
-  ["Epidermis, dermis, and hypodermis", "The hypodermis (subcutaneous tissue / superficial fascia) lies deep to the skin and is excluded from the strict histological definition of skin."],
-  ["Epidermis and subcutaneous fascia only", "The dermis (papillary and reticular layers) is an essential structural layer of the skin."],
-  ["Epidermis and dermis only", "True skin comprises the superficial stratified squamous epidermis and the underlying connective tissue dermis (papillary and reticular layers), excluding the hypodermis."],
-  ["Stratum corneum and lamina propria only", "Lamina propria is the connective tissue layer of mucous membranes, not skin."]
-]);
-
-/* ---------------- SUBJECT 3: Spinal Nerves & Sympathetic Pathway ---------------- */
-Q(3, "T1 p.270 / Wk3.2 Transcript", "E", "Which trio comprises the three essential components of a standard clinical neurological examination for evaluating spinal nerve root integrity?", 1, [
-  ["Reflex testing, orthopedic range of motion, and palpation", "Range of motion and palpation assess biomechanical joint/soft-tissue function rather than direct spinal nerve conduction."],
-  ["Reflex testing, muscle (motor) testing, and sensation testing", "Testing deep tendon reflexes, myotomal muscle strength, and dermatomal sensation evaluates both afferent sensory and efferent motor fibers of a spinal nerve root."],
-  ["Cranial nerve testing, cerebellar balance, and fundoscopy", "These tests evaluate brainstem, cerebellar, and intracranial pathways rather than individual spinal nerve roots."],
-  ["Blood pressure, pulse grading, and lung auscultation", "These are cardiovascular and pulmonary vital/physical exam skills rather than spinal nerve root testing."]
-]);
-
-Q(3, "T1 p.272 / Wk3.2 Transcript", "H", "A patient presents with unilateral lower-extremity radicular pain. Which deep tendon reflex finding is most clinically concerning for true nerve root compression (radiculopathy)?", 2, [
-  ["Bilaterally absent Achilles reflexes in a heavy competitive weightlifter", "Heavy resistance training can chronically dampen muscle spindle sensitivity, making symmetric bilateral hyporeflexia/areflexia a common benign variant."],
-  ["Symmetrically brisk (3+) patellar reflexes without pain or weakness", "Symmetric hyperreflexia without lateralizing radicular signs does not localize a single compressed nerve root."],
-  ["An absent reflex on the exact same side as the radicular pain while the opposite side is normal", "Asymmetric unilateral reflex loss matching the symptomatic limb indicates objective conduction block in that spinal nerve root."],
-  ["An absent hamstring reflex in isolation", "Because the hamstrings receive multi-level innervation (L5, S1, S2), an isolated hamstring reflex change is poorly diagnostic."]
-]);
-
-Q(3, "T1 p.255 / Wk3.2 Transcript", "M", "Which of the following is NOT one of the three structures transmitted through the groove for the vertebral artery on the posterior arch of the atlas (C1)?", 3, [
-  ["Vertebral artery", "A single vertebral artery courses through the groove on each side of the C1 posterior arch before piercing the posterior atlanto-occipital membrane."],
-  ["C1 spinal nerve (suboccipital nerve)", "The C1 spinal nerve exits above the posterior arch of C1 within this same groove (bypassing a traditional IVF)."],
-  ["Suboccipital venous plexus", "Multiple veins of the suboccipital venous plexus accompany the single vertebral artery and C1 nerve in the groove."],
-  ["Greater occipital nerve (C2 dorsal ramus)", "The greater occipital nerve emerges inferior to the C1 posterior arch (between C1 and C2) and wraps around the inferior oblique muscle, not through the C1 groove."]
-]);
-
-Q(3, "T1 p.250 / Wk3.2 Transcript", "M", "General visceral afferent (GVA) fibers—commonly termed visceral sensory fibers on board exams—carry sensory signals exclusively from:", 0, [
-  ["Internal organs and glands", "GVA (visceral sensory) fibers transmit stretch, ischemia, and chemical signals from viscera and glands, whereas GSA fibers carry somatic sensation from skin, skeletal muscle, and joints."],
-  ["Skeletal muscle spindles and Golgi tendon organs", "Proprioceptive input from skeletal muscles and tendons travels via general somatic afferent (GSA) fibers."],
-  ["Epidermal pain and temperature receptors of the limbs", "Cutaneous pain and temperature from the body wall and limbs are carried by GSA fibers."],
-  ["Extrafusal skeletal muscle motor endplates", "Skeletal muscle motor innervation is efferent (GSE), not afferent."]
-]);
-
-Q(3, "T1 p.267 / Wk3.2 Transcript", "M", "The rostral ventrolateral medulla (RVLM)—the primary tonic vasomotor center driving preganglionic sympathetic neurons in the T1–L2 lateral horn—is located in the:", 1, [
-  ["Hypothalamus", "Although the hypothalamus projects downward to autonomic centers, the RVLM itself resides inferiorly in the brainstem medulla."],
-  ["Medulla oblongata", "Located in the ventrolateral medulla, the RVLM sends bulbospinal excitatory axons down to the intermediolateral cell column (T1–L2) to maintain vascular tone."],
-  ["Dorsal root ganglion", "The dorsal root ganglion houses primary sensory neuron cell bodies."],
-  ["Cerebellar cortex", "The cerebellum coordinates somatic motor timing and balance rather than sympathetic vasomotor outflow."]
-]);
-
-/* ---------------- SUBJECT 4: Renal & RAAS ---------------- */
-Q(4, "T2 p.96 / Wk5.2 Transcript", "M", "Which of the following is NOT one of the three hormones synthesized and secreted directly by the kidney?", 2, [
-  ["Renin", "Renin is synthesized and secreted by juxtaglomerular (granular) cells in the afferent arteriole wall."],
-  ["Erythropoietin (EPO)", "EPO is secreted by peritubular interstitial cells in response to hypoxia to stimulate red blood cell production."],
-  ["Aldosterone", "Aldosterone is a steroid hormone synthesized by the adrenal zona glomerulosa in response to Ang II and hyperkalemia, not by the kidney."],
-  ["Calcitriol (1,25-dihydroxycholecalciferol)", "Proximal tubule cells perform the final 1-alpha-hydroxylation step to activate vitamin D into calcitriol."]
-]);
-
-Q(4, "T2 p.93, 198 / Wk5.2 & Wk6.2 Transcripts", "M", "Why does endogenous creatinine clearance closely approximate the glomerular filtration rate (GFR), and which peptide counteracts Angiotensin II to protect the kidneys?", 0, [
-  ["Creatinine is freely filtered and NOT reabsorbed; Angiotensin-(1–7)", "Because renal tubules do not reabsorb filtered creatinine, its excretion rate tracks GFR; meanwhile, Angiotensin-(1–7) opposes Ang II by promoting vasodilation and natriuresis."],
-  ["Creatinine is 100% reabsorbed in the PCT; Angiotensinogen", "If a solute is 100% reabsorbed (like glucose at normal levels), its urinary clearance is zero."],
-  ["Creatinine is bound tightly to albumin; Cortisol", "Protein-bound molecules cannot cross the glomerular filtration barrier."],
-  ["Creatinine is secreted exclusively by the collecting duct; Renin", "Creatinine is freely filtered at the glomerulus (with only tiny proximal secretion) rather than entering solely via the collecting duct."]
-]);
-
-/* ---------------- SUBJECT 5: Adrenal, Endocrine & Feedback ---------------- */
-Q(5, "T2 p.174 / Wk6.2 Transcript", "H", "Untreated primary adrenal insufficiency (Addison's disease) can become rapidly fatal within days primarily because loss of aldosterone causes:", 3, [
-  ["Severe salt and water retention with hypertensive crisis", "Retention of salt and water occurs in aldosterone excess (Conn's syndrome), whereas Addison's disease causes massive renal salt and water loss."],
-  ["Severe hypokalemia and metabolic alkalosis", "Without aldosterone to drive principal cell ROMK and intercalated cell H+-ATPase activity, patients retain potassium (hyperkalemia) and acid (metabolic acidosis)."],
-  ["Hyperglycemia and cushingoid weight gain", "Loss of cortisol in Addison's disease causes hypoglycemia and weight loss rather than hyperglycemia."],
-  ["Renal salt wasting, severe dehydration, hyperkalemia, and hypovolemic shock", "Without aldosterone, water follows unabsorbed sodium into the urine ('salt wasting'), collapsing blood volume and pressure while dangerous hyperkalemia and acidosis develop."]
-]);
-
-/* ---------------- SUBJECT 10 & 15: Mitral Valve & Calcified AAA ---------------- */
-Q(10, "Wk8 Slide-31 / Wk3.1 Transcript", "E", "Which heart valve guards the orifice between the left atrium and the left ventricle?", 1, [
-  ["Tricuspid valve", "The tricuspid valve separates the right atrium from the right ventricle."],
-  ["Mitral (bicuspid) valve", "The mitral (bicuspid) valve prevents backflow from the high-pressure left ventricle into the left atrium during ventricular systole."],
-  ["Aortic semilunar valve", "The aortic valve separates the left ventricle from the ascending aorta."],
-  ["Pulmonary semilunar valve", "The pulmonary valve separates the right ventricle from the pulmonary trunk."]
-]);
-
-Q(15, "Wk9M Slide-33 / Wk3.1 Transcript", "M", "A routine lateral lumbar spine radiograph of an asymptomatic older patient reveals a large, curvilinear calcified outline anterior to the vertebral bodies (>5 cm diameter). What is the most appropriate immediate action?", 2, [
-  ["Perform high-velocity lumbar spinal manipulation to relieve paraspinal tension", "Spinal manipulation over a large abdominal aortic aneurysm (AAA) risks catastrophic rupture and is strictly contraindicated."],
-  ["Reassure the patient that it is a benign calcified lymph node and recheck in one year", "A wide curvilinear calcified wall anterior to the lumbar spine indicates a large abdominal aortic aneurysm rather than a small focal lymph node."],
-  ["Withhold lumbar adjustment and refer the patient immediately to the emergency room", "A large calcified abdominal aortic aneurysm carries a high risk of fatal rupture and requires urgent emergency medical/vascular evaluation without chiropractic manipulation."],
-  ["Prescribe aggressive abdominal flexion exercises", "Physical exertion or mechanical compression can spike intra-abdominal/arterial pressure and precipitate rupture."]
 ]);
  
 const DIFF_RANK={easy:0,medium:1,hard:2},PHASE_LABEL=["Phase 1: Basics","Phase 2: Core Concepts","Phase 3: Application / Hard"];
