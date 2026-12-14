@@ -2052,6 +2052,11 @@ Q(21, "Wk10W Slide-50 / Wk10.2 Transcript", "H", "Which structure is NOT one of 
   ["Capillary smooth muscle layer", "Capillaries consist solely of endothelium and basement membrane with zero smooth muscle; Layer 6 is the capillary endothelial cell itself."]
 ]);
  
+function renderQuestionImage(q) {
+  if (!q || !q.image) return "";
+  return `<img src="${q.image}" alt="Wiggers diagram reference" loading="lazy" style="display:block;max-width:100%;max-height:420px;margin:14px auto 18px;border-radius:8px;border:1px solid #2a2a2a;background:#141414;">`;
+}
+
 /* ==========================================================================
    SECTION 3: APPLICATION STATE & CORE CONTROLLERS
    ========================================================================== */
@@ -2084,20 +2089,18 @@ function toggleOrder() {
 try { muted = localStorage.getItem('stfuErijah') === '1'; } catch (e) {}
 try { viewMode = localStorage.getItem('quizViewMode') || 'single'; } catch (e) {}
 
-const $id = id => document.getElementById(id);
-
 function updateModeButton() {
-  const b = $('modeBtn');
+  const b = $('#modeBtn');
   if (!b) return;
   b.textContent = viewMode === 'all' ? 'View: All at Once' : 'View: One by One';
   b.classList.toggle('active', viewMode === 'all');
 }
 
 function updateStfuButton() {
-  const b = $('stfuBtn');
+  const b = $('#stfuBtn');
   if (!b) return;
   b.textContent = muted ? 'Bring Back Erijah' : 'STFU Erijah';
-  b.classList.toggle('btn-accent', muted);
+  b.classList.toggle('active', muted);
 }
 
 function toggleMode() {
@@ -2148,11 +2151,11 @@ function renderHome() {
   const allSelected = selectedSubjects.size === SUBJECTS.length;
 
   let html = `
-    <div class="dashboard-panel">
-      <div class="panel-heading">
-        <span>Subject Modules (Week Breakdown)</span>
-        <div>
-          <button class="btn" onclick="selectDeckOnly()">Test 2 Deck Only</button>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <h3 style="margin:0;">Subject Modules (Week Breakdown)</h3>
+        <div class="row">
+          <button class="btn" onclick="selectDeckOnly()">All Deck Modules</button>
           <button class="btn" onclick="selectAllSubjects(true)">Select All</button>
           <button class="btn" onclick="selectAllSubjects(false)">Clear</button>
         </div>
@@ -2160,82 +2163,77 @@ function renderHome() {
   `;
 
   const weeks = [...new Set(SUBJECTS.map(s => s.week))];
-  html += `<div class="chip-grid" style="margin-bottom:12px;">`;
+  html += `<div class="row" style="margin-bottom:12px;">`;
   weeks.forEach(wk => {
     const wkIndices = SUBJECTS.map((s, i) => s.week === wk ? i : -1).filter(i => i >= 0);
     const wkCount = questionBank.filter(q => wkIndices.includes(q.subjectIndex) && (!highYieldOnly || q.priority)).length;
     const wkAllSelected = wkIndices.length > 0 && wkIndices.every(i => selectedSubjects.has(i));
     html += `
-      <div class="filter-chip ${wkAllSelected ? 'active' : ''}" onclick="toggleWeekFilter('${wk}')">
-        <span>${wk} Only</span>
-        <span class="chip-count">(${wkCount})</span>
-      </div>
+      <button class="chip ${wkAllSelected ? 'active' : ''}" onclick="toggleWeekFilter('${wk}')">
+        ${wk} Only (${wkCount})
+      </button>
     `;
   });
   html += `</div>`;
 
   html += `
-      <div class="chip-grid">
-        <div class="filter-chip ${allSelected ? 'active' : ''}" onclick="selectAllSubjects(true)">
-          <span>All Topics</span>
-          <span class="chip-count">(${questionBank.filter(q => !highYieldOnly || q.priority).length})</span>
-        </div>
+      <div class="row">
+        <button class="chip ${allSelected ? 'active' : ''}" onclick="selectAllSubjects(true)">
+          All Topics (${questionBank.filter(q => !highYieldOnly || q.priority).length})
+        </button>
   `;
 
   SUBJECTS.forEach((sub, idx) => {
     const count = questionBank.filter(q => q.subjectIndex === idx && (!highYieldOnly || q.priority)).length;
     const isActive = selectedSubjects.has(idx);
     html += `
-      <div class="filter-chip ${isActive ? 'active' : ''}" onclick="toggleSubjectFilter(${idx})">
-        <span>[${sub.week}] ${sub.title}</span>
-        <span class="chip-count">(${count})</span>
-      </div>
+      <button class="chip ${isActive ? 'active' : ''}" onclick="toggleSubjectFilter(${idx})">
+        [${sub.week}] ${sub.title} (${count})
+      </button>
     `;
   });
 
   html += `
       </div>
 
-      <div style="margin-top:20px;">
-        <div class="panel-heading" style="margin-bottom:10px;">Display Mode</div>
-        <div class="chip-grid">
-          <div class="filter-chip ${viewMode === 'single' ? 'active' : ''}" onclick="setViewMode('single')"><span>One by One (Card View)</span></div>
-          <div class="filter-chip ${viewMode === 'all' ? 'active' : ''}" onclick="setViewMode('all')"><span>All at Once (Continuous List)</span></div>
-        </div>
+      <h3>Display Mode</h3>
+      <div class="row">
+        <button class="chip ${viewMode === 'single' ? 'active' : ''}" onclick="setViewMode('single')">One by One (Card View)</button>
+        <button class="chip ${viewMode === 'all' ? 'active' : ''}" onclick="setViewMode('all')">All at Once (Continuous List)</button>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:16px;">
-        <div style="font-size:0.85rem; color:var(--text-muted)">
+        <div class="muted">
           Active Pool: <strong style="color:#fff">${totalFiltered}</strong> ${highYieldOnly ? 'high-yield ' : ''}questions across <strong style="color:#fff">${selectedSubjects.size}</strong> modules selected.
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn ${orderMode === 'tiered' ? 'btn-accent' : ''}" onclick="toggleOrder()">
+        <div class="row">
+          <button class="chip ${orderMode === 'tiered' ? 'active' : ''}" onclick="toggleOrder()">
             Order: ${orderMode === 'tiered' ? 'Basics &rarr; Hard' : 'Random'}
           </button>
-          <button class="btn ${highYieldOnly ? 'btn-accent' : ''}" onclick="toggleHighYield()">
+          <button class="chip ${highYieldOnly ? 'active' : ''}" onclick="toggleHighYield()">
             &#9733; High Yield Only
           </button>
-          <button class="btn ${prioritizeMissed ? 'btn-accent' : ''}" onclick="togglePrioritizeMissed()">
+          <button class="chip ${prioritizeMissed ? 'active' : ''}" onclick="togglePrioritizeMissed()">
             Prioritize Missed (${missedCount})
           </button>
         </div>
       </div>
 
-      <div style="margin-top:24px; border-top:1px solid #282828; padding-top:20px;">
-        <div class="panel-heading" style="margin-bottom:10px;">Select Exam Length &amp; Launch</div>
+      <div style="margin-top:20px; border-top:1px solid #2a2a2a; padding-top:16px;">
+        <h3 style="margin-top:0;">Select Exam Length &amp; Launch</h3>
         <div class="launcher-grid">
           <button class="launcher-btn" ${totalFiltered === 0 ? 'disabled' : ''} onclick="launchQuiz(15)">Quickie (15)</button>
           <button class="launcher-btn" ${totalFiltered === 0 ? 'disabled' : ''} onclick="launchQuiz(25)">Foreplay (25)</button>
           <button class="launcher-btn" ${totalFiltered === 0 ? 'disabled' : ''} onclick="launchQuiz(35)">Stamina Check (35)</button>
           <button class="launcher-btn" ${totalFiltered === 0 ? 'disabled' : ''} onclick="launchQuiz(50)">Marathon (50)</button>
           <button class="launcher-btn" ${totalFiltered === 0 ? 'disabled' : ''} onclick="launchQuiz(100)">Sweat (100)</button>
-          <button class="launcher-btn" style="border-color:var(--accent);" ${totalFiltered === 0 ? 'disabled' : ''} onclick="launchQuiz(${totalFiltered})">Chafing (All ${totalFiltered})</button>
+          <button class="launcher-btn acc" ${totalFiltered === 0 ? 'disabled' : ''} onclick="launchQuiz(${totalFiltered})">Chafing (All ${totalFiltered})</button>
         </div>
       </div>
     </div>
   `;
 
-  $('appRoot').innerHTML = html;
+  $('#main').innerHTML = html;
   updateModeButton();
   updateStfuButton();
 }
@@ -2289,6 +2287,10 @@ function togglePrioritizeMissed() {
 function toggleHighYield() {
   highYieldOnly = !highYieldOnly;
   renderHome();
+}
+
+function toggleUn() {
+  renderActiveQuiz();
 }
 
 /* ==========================================================================
@@ -2347,17 +2349,27 @@ function updateHeader() {
   const answeredCount = Object.keys(userAnswers).length;
   const pct = answeredCount > 0 ? Math.round((score / answeredCount) * 100) : 0;
 
-  if ($('scorePill')) $('scorePill').textContent = `Score: ${score} / ${answeredCount} (${pct}%)`;
-  if ($('progressPill')) {
+  if ($('#score')) {
+    $('#score').style.display = total > 0 ? '' : 'none';
+    $('#score').textContent = `Score: ${score} / ${answeredCount} (${pct}%)`;
+  }
+  if ($('#prog')) {
+    $('#prog').style.display = total > 0 ? '' : 'none';
     if (viewMode === 'single') {
-      $('progressPill').textContent = total > 0 ? `Q ${currentIndex + 1} of ${total}` : 'Q 0 of 0';
+      $('#prog').textContent = total > 0 ? `Q ${currentIndex + 1} of ${total}` : 'Q 0 of 0';
     } else {
-      $('progressPill').textContent = total > 0 ? `Answered ${answeredCount} of ${total}` : 'Answered 0 of 0';
+      $('#prog').textContent = total > 0 ? `Answered ${answeredCount} of ${total}` : 'Answered 0 of 0';
     }
+  }
+  if ($('#unansweredBtn')) {
+    $('#unansweredBtn').style.display = 'none';
+  }
+  if ($('#menuBtn')) {
+    $('#menuBtn').style.display = total > 0 ? '' : 'none';
   }
 
   const barPct = total > 0 ? (answeredCount / total) * 100 : 0;
-  if ($('progressBar')) $('progressBar').style.width = `${barPct}%`;
+  if ($('#progressBar')) $('#progressBar').style.width = `${barPct}%`;
 }
 
 /* ==========================================================================
@@ -2371,39 +2383,39 @@ function renderSingleQuestion() {
   const sub = SUBJECTS[q.subjectIndex];
 
   let html = `
-    <div class="question-card">
-      ${orderMode === 'tiered' ? `<div style="color:var(--accent); font-weight:700; font-size:0.8rem; margin-bottom:10px;">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>` : ''}
-      <div class="card-meta">
-        <div class="meta-tags">
-          <span class="tag tag-week">[${sub.week}] ${sub.title}</span>
-          <span class="tag">Ref: ${q.slideRef}</span>
-          <span class="tag">${q.difficulty.toUpperCase()}</span>
-          ${q.priority ? '<span class="tag tag-priority">&#9733; HIGH YIELD</span>' : ''}
-        </div>
-        <span>Question ${currentIndex + 1} of ${quizQuestions.length}</span>
+    <div class="card">
+      ${orderMode === 'tiered' ? `<div class="phase">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>` : ''}
+      <div class="meta-tags">
+        <span class="tag">[${sub.week}] ${sub.title}</span>
+        <span class="tag">Ref: ${q.slideRef}</span>
+        <span class="tag">${q.difficulty.toUpperCase()}</span>
+        ${q.priority ? '<span class="tag hy">&#9733; HIGH YIELD</span>' : ''}
+        <span class="tag" style="margin-left:auto;">Question ${currentIndex + 1} of ${quizQuestions.length}</span>
       </div>
 
-      <div class="stem-text">${q.stem}</div>
+      <div class="stem">${q.stem}</div>
       ${renderQuestionImage(q)}
 
-      <div class="options-grid">
+      <div>
   `;
 
   const keys = ["A", "B", "C", "D"];
   q.shuffledOptions.forEach((opt, idx) => {
-    let btnClass = "option-btn";
+    let btnClass = "opt";
     if (hasAnswered) {
+      btnClass += " locked";
       if (idx === chosenIdx) {
-        btnClass += opt.correct ? " selected-correct" : " selected-incorrect";
+        btnClass += opt.correct ? " ok" : " bad";
       } else if (opt.correct) {
-        btnClass += " show-correct";
+        btnClass += " ok";
+      } else {
+        btnClass += " dim";
       }
     }
 
     html += `
       <button class="${btnClass}" ${hasAnswered ? 'disabled' : ''} onclick="handleAnswer(${currentIndex}, ${idx})">
-        <span class="opt-key">${keys[idx]}</span>
-        <span>${opt.text}</span>
+        <b>${keys[idx]}.</b> ${opt.text}
       </button>
     `;
   });
@@ -2413,33 +2425,31 @@ function renderSingleQuestion() {
   if (hasAnswered) {
     const isCorrect = q.shuffledOptions[chosenIdx].correct;
     html += `
-      <div class="rationale-panel">
-        <div class="status-banner ${isCorrect ? 'correct' : 'incorrect'}">
-          ${isCorrect ? '&#10004; Correct!' : '&#10008; Incorrect.'}
-        </div>
+      <div class="banner ${isCorrect ? 'g' : 'r'}">
+        ${isCorrect ? '&#10004; Correct!' : '&#10008; Incorrect.'}
+      </div>
     `;
     q.shuffledOptions.forEach((opt, idx) => {
       html += `
-        <div class="rationale-item">
-          <strong>${keys[idx]}) ${opt.correct ? '[CORRECT]' : '[INCORRECT]'}:</strong> ${opt.why}
+        <div class="why ${opt.correct ? 'g' : 'r'}">
+          <b>${keys[idx]}) ${opt.correct ? '[CORRECT]' : '[INCORRECT]'}:</b> ${opt.why}
         </div>
       `;
     });
-    html += `</div>`;
   }
 
   html += `
-    <div class="card-footer">
+    <div class="nav">
       ${currentIndex > 0 ? `<button class="btn" style="margin-right:auto;" onclick="prevQuestion()">Previous</button>` : ''}
       ${hasAnswered ? (
         currentIndex < quizQuestions.length - 1
-          ? `<button class="btn btn-accent" onclick="nextQuestion()">Next Question &rarr;</button>`
-          : `<button class="btn btn-accent" onclick="showSummary()">Finish &amp; Results</button>`
+          ? `<button class="btn active" onclick="nextQuestion()">Next Question &rarr;</button>`
+          : `<button class="btn active" onclick="showSummary()">Finish &amp; Results</button>`
       ) : ''}
     </div>
   </div>`;
 
-  $('appRoot').innerHTML = html;
+  $('#main').innerHTML = html;
 }
 
 function prevQuestion() {
@@ -2472,38 +2482,38 @@ function renderAllQuestions() {
     const sub = SUBJECTS[q.subjectIndex];
 
     html += `
-      <div class="question-card" id="qcard-${qIdx}">
-        ${orderMode === 'tiered' ? `<div style="color:var(--accent); font-weight:700; font-size:0.8rem; margin-bottom:10px;">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>` : ''}
-        <div class="card-meta">
-          <div class="meta-tags">
-            <span class="tag" style="background:var(--accent); color:#000; font-weight:700;">Q${qIdx + 1}</span>
-            <span class="tag tag-week">[${sub.week}] ${sub.title}</span>
-            <span class="tag">Ref: ${q.slideRef}</span>
-            <span class="tag">${q.difficulty.toUpperCase()}</span>
-            ${q.priority ? '<span class="tag tag-priority">&#9733; HIGH YIELD</span>' : ''}
-          </div>
+      <div class="card" id="qcard-${qIdx}">
+        ${orderMode === 'tiered' ? `<div class="phase">${PHASE_LABEL[DIFF_RANK[q.difficulty]]}</div>` : ''}
+        <div class="meta-tags">
+          <span class="tag q">Q${qIdx + 1}</span>
+          <span class="tag">[${sub.week}] ${sub.title}</span>
+          <span class="tag">Ref: ${q.slideRef}</span>
+          <span class="tag">${q.difficulty.toUpperCase()}</span>
+          ${q.priority ? '<span class="tag hy">&#9733; HIGH YIELD</span>' : ''}
         </div>
 
-        <div class="stem-text">${q.stem}</div>
+        <div class="stem">${q.stem}</div>
         ${renderQuestionImage(q)}
 
-        <div class="options-grid">
+        <div>
     `;
 
     q.shuffledOptions.forEach((opt, optIdx) => {
-      let btnClass = "option-btn";
+      let btnClass = "opt";
       if (hasAnswered) {
+        btnClass += " locked";
         if (optIdx === chosenIdx) {
-          btnClass += opt.correct ? " selected-correct" : " selected-incorrect";
+          btnClass += opt.correct ? " ok" : " bad";
         } else if (opt.correct) {
-          btnClass += " show-correct";
+          btnClass += " ok";
+        } else {
+          btnClass += " dim";
         }
       }
 
       html += `
         <button class="${btnClass}" ${hasAnswered ? 'disabled' : ''} onclick="handleAnswer(${qIdx}, ${optIdx})">
-          <span class="opt-key">${keys[optIdx]}</span>
-          <span>${opt.text}</span>
+          <b>${keys[optIdx]}.</b> ${opt.text}
         </button>
       `;
     });
@@ -2513,19 +2523,17 @@ function renderAllQuestions() {
     if (hasAnswered) {
       const isCorrect = q.shuffledOptions[chosenIdx].correct;
       html += `
-        <div class="rationale-panel">
-          <div class="status-banner ${isCorrect ? 'correct' : 'incorrect'}">
-            ${isCorrect ? '&#10004; Correct!' : '&#10008; Incorrect.'}
-          </div>
+        <div class="banner ${isCorrect ? 'g' : 'r'}">
+          ${isCorrect ? '&#10004; Correct!' : '&#10008; Incorrect.'}
+        </div>
       `;
       q.shuffledOptions.forEach((opt, optIdx) => {
         html += `
-          <div class="rationale-item">
-            <strong>${keys[optIdx]}) ${opt.correct ? '[CORRECT]' : '[INCORRECT]'}:</strong> ${opt.why}
+          <div class="why ${opt.correct ? 'g' : 'r'}">
+            <b>${keys[optIdx]}) ${opt.correct ? '[CORRECT]' : '[INCORRECT]'}:</b> ${opt.why}
           </div>
         `;
       });
-      html += `</div>`;
     }
 
     html += `</div>`;
@@ -2534,15 +2542,15 @@ function renderAllQuestions() {
   const answeredCount = Object.keys(userAnswers).length;
   if (answeredCount === quizQuestions.length) {
     html += `
-      <div style="text-align:center; margin:32px 0;">
-        <button class="btn btn-accent" style="padding:14px 28px; font-size:1rem;" onclick="showSummary()">
+      <div class="nav" style="justify-content:center; margin:24px 0;">
+        <button class="btn active" style="padding:14px 28px; font-size:15px;" onclick="showSummary()">
           View Complete Performance Analysis &rarr;
         </button>
       </div>
     `;
   }
 
-  $('appRoot').innerHTML = html;
+  $('#main').innerHTML = html;
 }
 
 /* ==========================================================================
@@ -2582,30 +2590,17 @@ function triggerWrongFeedback() {
   if (muted) return;
 
   try {
-    const audioEl = $('wrongAudio');
-    if (audioEl) {
-      audioEl.currentTime = 0;
-      audioEl.play().catch(() => {});
-    } else {
-      const a = new Audio("Wrong-answer.m4a");
-      a.onerror = () => { new Audio("Wrong-answer.mp3").play().catch(() => {}); };
-      a.play().catch(() => {});
-    }
+    const a = new Audio("Wrong-answer.m4a");
+    a.onerror = () => { new Audio("Wrong-answer.mp3").play().catch(() => {}); };
+    a.play().catch(() => {});
   } catch (e) {}
 
-  const popup = $('wrongPopup');
-  if (popup) {
-    const img = popup.querySelector('img');
-    if (img) {
-      img.src = "Erijah.png";
-      img.onerror = () => { img.onerror = null; img.src = "wrong-answer.png"; };
-    }
-    popup.classList.remove('hidden');
-    if (popupTimeout) clearTimeout(popupTimeout);
-    popupTimeout = setTimeout(() => {
-      popup.classList.add('hidden');
-    }, 2000);
-  }
+  const d = document.createElement("div");
+  d.className = "pop";
+  d.innerHTML = '<img src="Erijah.png" onerror="this.onerror=null;this.src=\'wrong-answer.png\'">';
+  document.body.appendChild(d);
+  if (popupTimeout) clearTimeout(popupTimeout);
+  popupTimeout = setTimeout(() => d.remove(), 2000);
 }
 
 /* ==========================================================================
@@ -2640,23 +2635,23 @@ function showSummary() {
   lastMissedQuestions = missedEntries.map(entry => entry.q);
 
   let html = `
-    <div class="dashboard-panel" style="text-align:center; padding:36px 20px;">
-      <h2 style="font-size:1.6rem; color:var(--accent); margin-bottom:8px;">Exam Completed</h2>
-      <p style="color:var(--text-muted); margin-bottom:24px;">Sys Phys Mastery Assessment</p>
+    <div class="card sum" style="padding:36px 20px;">
+      <h2 style="font-size:1.6rem; color:#ff9900; margin-bottom:8px;">Exam Completed</h2>
+      <p class="muted" style="margin-bottom:24px;">Sys Phys Mastery Assessment</p>
 
-      <div style="font-size:3rem; font-weight:800; color:#fff; margin-bottom:12px;">
+      <div class="big" style="margin-bottom:12px;">
         ${score} / ${total}
       </div>
       <div class="pill" style="font-size:1rem; padding:6px 16px; margin-bottom:24px; display:inline-block;">
         Overall Accuracy: ${pct}%
       </div>
-      <p style="font-size:1.15rem; font-weight:700; color:#fff; margin-bottom:8px;">${verdict}</p>
+      <p class="msg">${verdict}</p>
 
-      <div style="margin-top:20px; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-        <button class="btn ${missedEntries.length === 0 ? 'btn-accent' : ''}" onclick="retakeCurrentSet()">Retake Current Set (${currentSet.length})</button>
-        ${missedEntries.length > 0 ? `<button class="btn btn-accent" onclick="reviewMissed()">Review Missed (${missedEntries.length})</button>` : ''}
+      <div class="nav">
+        <button class="btn ${missedEntries.length === 0 ? 'active' : ''}" onclick="retakeCurrentSet()">Retake Current Set (${currentSet.length})</button>
+        ${missedEntries.length > 0 ? `<button class="btn active" onclick="reviewMissed()">Review Missed (${missedEntries.length})</button>` : ''}
         <button class="btn" onclick="renderHome()">Back to Menu</button>
-        <a href="index.html" class="btn hub-btn">Back to Hub</a>
+        <a href="index.html" class="btn">Back to Hub</a>
       </div>
     </div>
   `;
@@ -2665,62 +2660,57 @@ function showSummary() {
     const keys = ["A", "B", "C", "D"];
     html += `
       <div style="margin-top: 28px;">
-        <div class="panel-heading" style="margin-bottom: 16px;">
-          <span>Review Missed Questions (${missedEntries.length})</span>
-        </div>
+        <h3 style="margin-bottom: 12px;">Review Missed Questions (${missedEntries.length})</h3>
     `;
 
     missedEntries.forEach(({ q, qNum, chosenIdx }) => {
       const sub = SUBJECTS[q.subjectIndex];
       html += `
-        <div class="question-card" style="border-color: rgba(239,68,68,0.4);">
-          <div class="card-meta">
-            <div class="meta-tags">
-              <span class="tag" style="background:var(--incorrect-bg); border-color:var(--incorrect-border); color:#fff; font-weight:700;">Missed Q${qNum}</span>
-              <span class="tag tag-week">[${sub.week}] ${sub.title}</span>
-              <span class="tag">Ref: ${q.slideRef}</span>
-              <span class="tag">${q.difficulty.toUpperCase()}</span>
-            </div>
+        <div class="card" style="border-color: rgba(239,68,68,0.4);">
+          <div class="meta-tags">
+            <span class="tag" style="background:#7f1d1d; border-color:#ef4444; color:#fff; font-weight:700;">Missed Q${qNum}</span>
+            <span class="tag">[${sub.week}] ${sub.title}</span>
+            <span class="tag">Ref: ${q.slideRef}</span>
+            <span class="tag">${q.difficulty.toUpperCase()}</span>
           </div>
 
-          <div class="stem-text">${q.stem}</div>
+          <div class="stem">${q.stem}</div>
           ${renderQuestionImage(q)}
 
-          <div class="options-grid">
+          <div>
       `;
 
       q.shuffledOptions.forEach((opt, optIdx) => {
-        let btnClass = "option-btn";
+        let btnClass = "opt locked";
         if (optIdx === chosenIdx) {
-          btnClass += " selected-incorrect";
+          btnClass += " bad";
         } else if (opt.correct) {
-          btnClass += " show-correct";
+          btnClass += " ok";
+        } else {
+          btnClass += " dim";
         }
 
         html += `
           <button class="${btnClass}" disabled>
-            <span class="opt-key">${keys[optIdx]}</span>
-            <span>${opt.text}</span>
+            <b>${keys[optIdx]}.</b> ${opt.text}
           </button>
         `;
       });
 
       html += `
           </div>
-          <div class="rationale-panel">
-            <div class="status-banner incorrect">&#10008; Your Answer: ${keys[chosenIdx]}</div>
+          <div class="banner r">&#10008; Your Answer: ${keys[chosenIdx]}</div>
       `;
 
       q.shuffledOptions.forEach((opt, optIdx) => {
         html += `
-          <div class="rationale-item">
-            <strong>${keys[optIdx]}) ${opt.correct ? '[CORRECT]' : '[INCORRECT]'}:</strong> ${opt.why}
+          <div class="why ${opt.correct ? 'g' : 'r'}">
+            <b>${keys[optIdx]}) ${opt.correct ? '[CORRECT]' : '[INCORRECT]'}:</b> ${opt.why}
           </div>
         `;
       });
 
       html += `
-          </div>
         </div>
       `;
     });
@@ -2728,13 +2718,13 @@ function showSummary() {
     html += `</div>`;
   } else {
     html += `
-      <div class="dashboard-panel" style="text-align:center; color:#4ade80; font-weight:600;">
+      <div class="card" style="text-align:center; color:#22c55e; font-weight:600;">
         &#10004; Perfect score! No missed questions to review.
       </div>
     `;
   }
 
-  $('appRoot').innerHTML = html;
+  $('#main').innerHTML = html;
   window.scrollTo(0, 0);
 }
 
