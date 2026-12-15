@@ -84,64 +84,44 @@ th { color:#a0a0a0; font-weight:600; }
 <script>
 // YOUR EXISTING const SUBJECTS = [ ... ]; AND const questionBank = [ ... ]; STAY RIGHT HERE
 
+// General Pathology question bank (150 questions). Complete file: SUBJECTS, makeQ and questionBank.
+// In each makeQ call the FIRST option is the correct one; positions are shuffled below.
 const SUBJECTS = [
-  { title: "Hemostasis & Neurogenic vs Chemical Signaling", week: "Wk 6" },
-  { title: "Coagulation Pathways & Fates of a Thrombus", week: "Wk 6" },
-  { title: "Clotting Disorders & Bruising", week: "Wk 6" },
-  { title: "Injury Terms, Mediators & Arachidonic Acid", week: "Wk 6" },
-  { title: "Phases of Inflammation & Exudates", week: "Wk 6" },
-  { title: "Macrophages, Collagen & Tissue Repair", week: "Wk 6" },
-  { title: "Wound Healing & Pathological Healing", week: "Wk 6" },
-  { title: "Cell Death & Necrotic Patterns", week: "Wk 7" },
-  { title: "Starling's Forces & Edema", week: "Wk 7" },
-  { title: "Lipid Accumulations", week: "Wk 7" },
-  { title: "Mineral & Heavy Metal Accumulations", week: "Wk 7" },
-  { title: "Amyloidosis & Multiple Myeloma", week: "Wk 7" },
-  { title: "Vitamin & Mineral Deficiencies", week: "Wk 7" },
-  { title: "Neoplasia: Growth Abnormalities, Benign vs Malignant & Staging", week: "Wk 8" },
-  { title: "Blood, Lymph & Bone Cancers", week: "Wk 8" },
-  { title: "Cell Adaptations & Injury", week: "Wk 1" },
-  { title: "Genetic, Congenital & Epigenetics", week: "Wk 1" },
-  { title: "Defense Layers & Hematology", week: "Wk 1" },
-  { title: "Granulocytes & Chemotaxis", week: "Wk 2" },
-  { title: "Macrophages, Cytokines & PAMPs", week: "Wk 2" },
-  { title: "MHC, APCs & HLA", week: "Wk 2" },
-  { title: "T Cells, Granuloma & HIV", week: "Wk 3" },
-  { title: "B Cells, Antibodies, Complement & Immunity Types", week: "Wk 3" },
-  { title: "Hypersensitivities", week: "Wk 4" },
-  { title: "Cumulative Application Chains", week: "Wk 10" }
+  {"title":"Hemostasis & Neurogenic vs Chemical Signaling","week":"Wk 6"},
+  {"title":"Coagulation Pathways & Fates of a Thrombus","week":"Wk 6"},
+  {"title":"Clotting Disorders & Bruising","week":"Wk 6"},
+  {"title":"Injury Terms, Mediators & Arachidonic Acid","week":"Wk 6"},
+  {"title":"Phases of Inflammation & Exudates","week":"Wk 6"},
+  {"title":"Macrophages, Collagen & Tissue Repair","week":"Wk 6"},
+  {"title":"Wound Healing & Pathological Healing","week":"Wk 6"},
+  {"title":"Cell Death & Necrotic Patterns","week":"Wk 7"},
+  {"title":"Starling's Forces & Edema","week":"Wk 7"},
+  {"title":"Lipid Accumulations","week":"Wk 7"},
+  {"title":"Mineral & Heavy Metal Accumulations","week":"Wk 7"},
+  {"title":"Amyloidosis & Multiple Myeloma","week":"Wk 7"},
+  {"title":"Vitamin & Mineral Deficiencies","week":"Wk 7"},
+  {"title":"Neoplasia: Growth Abnormalities, Benign vs Malignant & Staging","week":"Wk 8"},
+  {"title":"Blood, Lymph & Bone Cancers","week":"Wk 8"},
+  {"title":"Cell Adaptations & Injury","week":"Wk 1"},
+  {"title":"Genetic, Congenital & Epigenetics","week":"Wk 1"},
+  {"title":"Defense Layers & Hematology","week":"Wk 1"},
+  {"title":"Granulocytes & Chemotaxis","week":"Wk 2"},
+  {"title":"Macrophages, Cytokines & PAMPs","week":"Wk 2"},
+  {"title":"MHC, APCs & HLA","week":"Wk 2"},
+  {"title":"T Cells, Granuloma & HIV","week":"Wk 3"},
+  {"title":"B Cells, Antibodies, Complement & Immunity Types","week":"Wk 3"},
+  {"title":"Hypersensitivities","week":"Wk 4"}
 ];
 
 let _id = 1;
-function makeQ(weekNum, subjectIndex, ref, difficulty, priority, stem, opts) {
-  const wkStr = `Wk ${weekNum}`;
-  const options = opts.map((item, idx) => ({
-    text: item[0],
-    correct: idx === 0,
-    why: `${item[1]} [${ref}]`
-  }));
-  const id = _id++;
-  const target = id % 4;
-  const correctOpt = options.splice(0, 1)[0];
-  options.splice(target, 0, correctOpt);
-  return {
-    id: id,
-    subjectIndex: subjectIndex,
-    week: wkStr,
-    slideRef: ref,
-    difficulty: difficulty,
-    priority: priority,
-    stem: stem,
-    options: options
-  };
+function makeQ(weekNum, subjectIndex, slideRef, difficulty, priority, stem, opts) {
+  return { id: _id++, week: "Wk " + weekNum, subjectIndex, slideRef, difficulty, priority, stem,
+    options: opts.map(([text, why], i) => ({ text, correct: i === 0, why })) };
 }
 
-const T = "Lecture Transcript";
-const S = "Slide Deck";
-
 const questionBank = [
-  // ================= SUBJECT 0: Hemostasis & Signaling (Wk 6) =================
-makeQ(6, 0, "Wk 6 Deck: Types of Communication", "medium", false, "Compared with chemical signaling after tissue injury, neurogenic signaling is _______ acting and _______ lasting.", [
+  // ===== SUBJECT 0: Hemostasis & Neurogenic vs Chemical Signaling (Wk 6) =====
+  makeQ(6, 0, "Wk 6 Deck: Types of Communication", "medium", false, "Compared with chemical signaling after tissue injury, neurogenic signaling is _______ acting and _______ lasting.", [
     ["faster; shorter", "Sympathetic neural reflexes fire within seconds but fatigue rapidly, whereas chemical mediators act slower and persist longer."],
     ["faster; longer", "Neural reflexes act immediately upon injury but do not sustain prolonged vascular responses."],
     ["slower; shorter", "Chemical mediators are slower acting; neurogenic pathways provide the fastest initial response."],
@@ -165,18 +145,6 @@ makeQ(6, 0, "Wk 6 Deck: Types of Communication", "medium", false, "Compared with
     ["activating plasminogen to lyse early clots", "Fibrinolysis happens after the clot has done its job."],
     ["activating Factor VII in the injured tissue", "Tissue thromboplastin activates Factor VII."]
   ]),
-  makeQ(6, 0, "Wk 6 Deck: Response to Tissue Injury: Bleeding", "medium", false, "Which mediator do platelets release after binding medial collagen, and what is its effect on vascular spasm?", [
-    ["thromboxane; enhances", "Platelet-derived thromboxane reinforces arterial vasoconstriction and promotes further platelet aggregation."],
-    ["thromboplastin; enhances", "Thromboplastin is tissue factor released by injured extravascular cells, not a platelet granule product."],
-    ["thromboxane; inhibits", "Thromboxane promotes vasoconstriction and aggregation rather than relaxing arterial smooth muscle."],
-    ["plasmin; enhances", "Plasmin digests fibrin clots and plays no role in recruiting platelets or sustaining spasm."]
-  ]),
-  makeQ(6, 0, "Wk 6 Deck: Response to Tissue Injury: Bleeding", "medium", false, "What do platelet-derived growth factor with fibroblast growth factor and vascular endothelial growth factor from activated platelets each stimulate during vessel repair?", [
-    ["fibroblast proliferation and collagen synthesis; local blood supply", "Platelet-derived growth factor (PDGF) and fibroblast growth factor (FGF) drive fibroblast collagen deposition, whereas vascular endothelial growth factor (VEGF) stimulates angiogenesis."],
-    ["local blood supply; fibroblast proliferation and collagen synthesis", "Vascular endothelial growth factor (VEGF) drives new capillary formation, while platelet-derived growth factor (PDGF) and fibroblast growth factor (FGF) stimulate fibroblast collagen repair."],
-    ["fibrinolytic clot dissolution; platelet plug aggregation", "Growth factors coordinate tissue repair and angiogenesis rather than clot lysis or aggregation."],
-    ["Factor XII contact activation; Factor VII extrinsic activation", "Clotting factors are activated by collagen and tissue factor rather than platelet growth factors."]
-  ]),
   makeQ(6, 0, "Wk 6 Deck: Response to Tissue Injury: Bleeding", "hard", false, "A patient with severe thrombocytopenia exhibits normal initial blanching after a minor skin cut but continues to ooze blood persistently. Which phase of hemostasis is primarily impaired?", [
     ["platelet plug formation", "Insufficient circulating platelets prevent mechanical sealing of the vascular defect despite intact vascular spasm."],
     ["vascular spasm", "Initial skin blanching confirms that the neurogenic vasoconstrictive reflex is functioning normally."],
@@ -184,66 +152,18 @@ makeQ(6, 0, "Wk 6 Deck: Types of Communication", "medium", false, "Compared with
     ["plasminogen conversion to plasmin", "Fibrinolysis removes clots after healing and does not cause primary oozing from a fresh cut."]
   ]),
 
-  // ================= SUBJECT 1: Coagulation & Thrombus Fates (Wk 6) =================
-makeQ(6, 1, "Wk 6 Deck: Clotting Factor Pathways", "medium", true, "Which substance released by extravascular tissue trauma activates which factor of the extrinsic pathway?", [
-    ["Tissue thromboplastin activating proconvertin", "Tissue thromboplastin activating proconvertin: also written platelet eicosanoid, Factor VII. Tissue thromboplastin released by injured cells activates Factor VII to start the extrinsic cascade."],
+  // ===== SUBJECT 1: Coagulation Pathways & Fates of a Thrombus (Wk 6) =====
+  makeQ(6, 1, "Wk 6 Deck: Clotting Factor Pathways", "medium", true, "Which substance released by extravascular tissue trauma activates which factor of the extrinsic pathway?", [
+    ["Tissue thromboplastin activating proconvertin", "Tissue thromboplastin activating proconvertin: also written Factor III, Factor VII. Tissue thromboplastin released by injured cells activates Factor VII to start the extrinsic cascade."],
     ["Thromboxane activating proconvertin", "Thromboxane activating proconvertin: also written platelet eicosanoid, Factor VII. Thromboxane comes from activated platelets and enhances spasm and aggregation; it does not activate Factor VII."],
     ["Tissue thromboplastin activating Hageman factor", "Tissue thromboplastin activating Hageman factor: also written Factor III, Factor XII. Hageman factor (Factor XII) is activated by negatively charged medial collagen in the intrinsic pathway."],
     ["Thromboxane activating Hageman factor", "Thromboxane activating Hageman factor: also written platelet eicosanoid, Factor XII. Neither element belongs to the tissue-factor extrinsic cascade."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Clotting Factor Pathways", "medium", false, "Whole blood in an unlined glass tube clots without tissue trauma because the negatively charged glass mimics which activator?", [
-    ["exposed medial collagen", "Both glass and medial collagen carry negative surface charges that activate Factor XII in the intrinsic pathway."],
-    ["tissue thromboplastin", "Tissue thromboplastin activates the extrinsic pathway via Factor VII rather than contact activation."],
-    ["circulating plasminogen", "Plasminogen is the inactive precursor of fibrinolytic plasmin and does not initiate clotting."],
-    ["platelet thromboxane", "Thromboxane is a chemical eicosanoid mediator rather than a negatively charged contact surface."]
   ]),
   makeQ(6, 1, "Wk 6 Deck: Clotting Factor Pathways", "medium", true, "Both coagulation pathways converge at _______, enabling _______ to cleave soluble fibrinogen into insoluble _______.", [
     ["Stuart-Prower factor; thrombin; fibrin", "Stuart-Prower factor; thrombin; fibrin: also written Factor X. Activated Factor X converts prothrombin into thrombin, which polymerizes fibrinogen into a fibrin mesh."],
     ["Antihemophilic factor; plasmin; fibrin", "Antihemophilic factor; plasmin; fibrin: also written Factor VIII. Factor VIII is an intrinsic cofactor upstream of Factor X, and plasmin degrades fibrin."],
     ["Stuart-Prower factor; plasmin; fibrinogen", "Stuart-Prower factor; plasmin; fibrinogen: also written Factor X. Plasmin is a fibrinolytic enzyme that dissolves clots rather than forming fibrin."],
     ["Hageman factor; thrombin; plasminogen", "Hageman factor; thrombin; plasminogen: also written Factor XII. Factor XII initiates only the intrinsic pathway and is not the convergence point."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Clotting Factor Pathways", "hard", false, "A hypertensive patient with an ulcerated atherosclerotic plaque develops a coronary thrombus without external trauma, while a laceration patient clots at a skin wound. Which factors initiate clotting, respectively?", [
-    ["Hageman factor and proconvertin", "Hageman factor and proconvertin: also written Factor XII, Factor VII. Exposed subendothelial collagen activates intrinsic Factor XII; extravascular tissue trauma releases thromboplastin to activate extrinsic Factor VII."],
-    ["Proconvertin and Hageman factor", "Proconvertin and Hageman factor: also written Factor VII, Factor XII. Internal endothelial injury triggers intrinsic Factor XII; external tissue injury triggers extrinsic Factor VII."],
-    ["Antihemophilic factor and Stuart-Prower factor", "Antihemophilic factor and Stuart-Prower factor: also written Factor VIII, Factor X. Factor VIII is an intrinsic cofactor and Factor X is the convergence point, not initiators."],
-    ["Prothrombin and Christmas factor", "Prothrombin and Christmas factor: also written Factor II, Factor IX. Factors II and IX are vitamin K-dependent factors downstream of the initial triggers."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Fates of a Thrombus", "easy", false, "A thrombus fragment detaches from a deep leg vein, travels through the circulation, and occludes a distal vessel. What is this migrating mass?", [
-    ["embolus", "An embolus is any detached intravascular mass carried by blood flow to a distant site."],
-    ["hematoma", "A hematoma is a localized collection of extravasated blood outside the vascular lumen."],
-    ["aneurysm", "An aneurysm is a localized pathological dilation or ballooning of a weakened arterial wall."],
-    ["varicosity", "A varicosity is a dilated, tortuous vein resulting from valvular incompetence."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Fates of a Thrombus", "medium", false, "What process describes an intravascular thrombus that becomes infiltrated by fibroblasts and permanently replaced with collagenous scar?", [
-    ["organization", "Organization replaces the thrombus with vascularized connective tissue scar anchored to the vessel wall."],
-    ["lysis", "Lysis refers to enzymatic dissolution of the fibrin clot by plasmin."],
-    ["embolization", "Embolization occurs when fragments break loose and travel downstream."],
-    ["debridement", "Debridement is the phagocytic removal of necrotic cellular debris by macrophages."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Fates of a Thrombus", "medium", false, "Which pair names a localized ballooning of a weakened arterial wall and a dilated vein prone to stasis clots?", [
-    ["aneurysm; varicosity", "Arterial wall weakness produces aneurysms, while venous valve failure produces varicosities."],
-    ["varicosity; aneurysm", "Varicosities occur in veins, whereas aneurysms occur in weakened arterial walls."],
-    ["embolus; aneurysm", "An embolus is a mobile intravascular clot rather than a structural arterial dilation."],
-    ["hematoma; varicosity", "A hematoma represents extravascular blood accumulation rather than an arterial wall bulge."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Fates of a Thrombus", "medium", false, "A thrombus forming in a sluggish varicose vein produces a _______ thrombus due to trapped erythrocytes, whereas a high-flow arterial clot forms a _______ thrombus.", [
-    ["red; white", "Venous stasis traps abundant red blood cells, whereas rapid arterial flow yields platelet-rich white thrombi."],
-    ["white; red", "White thrombi form in high-shear arteries, while red thrombi form in low-flow veins."],
-    ["red; red", "Arterial thrombi are composed primarily of platelets and fibrin and appear pale rather than red."],
-    ["white; white", "Slow venous circulation traps red cells, producing dark red thrombi."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Fates of a Thrombus", "medium", false, "Why does slow or turbulent blood flow predispose patients to thrombosis?", [
-    ["clotting factors and platelets collect at the wall", "Stasis concentrates activated factors and increases platelet contact with the vessel wall."],
-    ["sympathetic nerves dilate the arterial wall", "Sympathetic input constricts injured arteries."],
-    ["plasmin activity rises and weakens the clot", "Stasis does not enhance fibrinolysis."],
-    ["platelets are destroyed by an immune response", "Platelet destruction causes bleeding, not thrombosis."]
-  ]),
-  makeQ(6, 1, "Wk 6 Deck: Fates of a Thrombus", "medium", false, "Which pair correctly classifies heparin and plasmin?", [
-    ["anticoagulant; thrombolytic", "Heparin inhibits coagulation cascade enzymes to prevent clotting, whereas plasmin digests existing fibrin clots."],
-    ["thrombolytic; anticoagulant", "Heparin prevents new thrombus formation, while plasmin dissolves formed fibrin."],
-    ["anticoagulant; procoagulant", "Plasmin breaks down fibrin meshes and opposes clot persistence."],
-    ["procoagulant; thrombolytic", "Heparin inhibits clotting factors rather than promoting coagulation."]
   ]),
   makeQ(6, 1, "Wk 6 Deck: Fates of a Thrombus", "hard", true, "A patient with severe metabolic syndrome develops marked hyperinsulinemia that inhibits plasminogen activator. What is the most direct consequence?", [
     ["impaired fibrinolysis leading to a hypercoagulable state", "Inhibiting plasminogen activator reduces plasmin generation, preventing normal breakdown of fibrin clots."],
@@ -258,8 +178,8 @@ makeQ(6, 1, "Wk 6 Deck: Clotting Factor Pathways", "medium", true, "Which substa
     ["Tissue thromboplastin, calcium, proaccelerin, antihemophilic factor", "Tissue thromboplastin, calcium, proaccelerin, antihemophilic factor: also written III, IV, V, VIII. Tissue factor, calcium, Factor V, and Factor VIII do not depend on vitamin K."]
   ]),
 
-  // ================= SUBJECT 2: Clotting Disorders & Bruising (Wk 6) =================
-makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "hard", true, "A 5-year-old boy with spontaneous joint bleeding and a normal platelet count has absent antihemophilic factor (Factor VIII) activity. Which factor cannot be activated, and which common-pathway product is deficient?", [
+  // ===== SUBJECT 2: Clotting Disorders & Bruising (Wk 6) =====
+  makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "hard", true, "A 5-year-old boy with spontaneous joint bleeding and a normal platelet count has absent antihemophilic factor (Factor VIII) activity. Which factor cannot be activated, and which common-pathway product is deficient?", [
     ["Stuart-Prower factor; fibrin", "Stuart-Prower factor; fibrin: also written Factor X. Without Factor VIII cofactor activity, Factor X activation fails and common-pathway fibrin formation is impaired."],
     ["Hageman factor; fibrin", "Hageman factor; fibrin: also written Factor XII. Factor XII acts upstream at the start of the intrinsic pathway and does not require Factor VIII."],
     ["Stuart-Prower factor; plasmin", "Stuart-Prower factor; plasmin: also written Factor X. Plasmin dissolves clots and is generated from plasminogen, not Factor X."],
@@ -283,56 +203,14 @@ makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "hard", true, "A 5-year-old boy 
     ["Tissue thromboplastin", "Also called Factor III; it activates the extrinsic pathway."],
     ["Platelet-derived growth factor", "It promotes vessel repair, not Factor VIII transport."]
   ]),
-  makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "hard", false, "A patient with advanced hepatic cirrhosis develops easy bruising and prolonged bleeding. Which mechanism best accounts for this coagulopathy?", [
-    ["impaired hepatic synthesis of clotting factors", "The liver makes clotting factors and inhibitors, so failure impairs coagulation."],
-    ["excessive plasmin release from necrotic muscle", "Cirrhosis causes bleeding mainly through lost synthetic function."],
-    ["X-linked deficiency of coagulation Factor IX", "That is hemophilia B, an inherited disorder."],
-    ["hyperinsulinemia blocking plasminogen activator", "This produces a hypercoagulable state, not bleeding."]
-  ]),
-  makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "medium", false, "Thrombocytopenia predisposes a patient to _______, whereas thrombocytosis predisposes a patient to _______.", [
-    ["excessive bleeding; excessive clotting", "Low platelet counts impair primary platelet plug formation, whereas elevated platelet counts promote thrombosis."],
-    ["excessive clotting; excessive bleeding", "Reduced platelets cause hemorrhage, while excess platelets increase thrombotic risk."],
-    ["excessive bleeding; excessive bleeding", "Thrombocytosis increases clot formation rather than causing hemorrhage."],
-    ["excessive clotting; excessive clotting", "Thrombocytopenia impairs hemostasis and leads to bleeding rather than clotting."]
-  ]),
-  makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "easy", false, "What term describes an inherited or acquired tendency to form abnormal intravascular clots?", [
-    ["thrombophilia", "Thrombophilia refers to an increased tendency toward pathological thrombosis."],
-    ["thrombocytopenia", "Thrombocytopenia is an abnormally low circulating platelet count causing bleeding."],
-    ["purpura", "Purpura refers to purplish skin discoloration caused by small-vessel fragility or bleeding."],
-    ["hemophilia", "Hemophilia is an inherited clotting factor deficiency resulting in hemorrhage."]
-  ]),
-  makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "hard", false, "A patient with Gram-negative sepsis develops widespread microvascular thrombi that consume platelets and clotting factors, rapidly followed by severe diffuse hemorrhage. What syndrome is this?", [
-    ["disseminated intravascular coagulation", "Widespread clotting consumes platelets and factors, followed by severe bleeding."],
-    ["thrombotic complications of hemophilia", "Hemophilia is a factor deficiency that causes bleeding, not widespread thrombi."],
-    ["primary thrombocytosis with hemorrhage", "A raised platelet count does not explain consumption of platelets and factors."],
-    ["vitamin K deficiency coagulopathy", "Impaired factor synthesis does not cause microvascular thrombi."]
-  ]),
   makeQ(6, 2, "Wk 6 Deck: Bruising Terminology", "medium", true, "An elderly patient presents with flat, non-blanching purple-brown macules on the forearms caused by fragile, sun-damaged dermal vessels. What are these lesions?", [
     ["purpura", "Age-related loss of perivascular connective tissue support leads to fragile vessels and purpuric patches."],
     ["petechiae", "Petechiae are pinpoint 1–2 mm hemorrhages typically associated with thrombocytopenia."],
     ["ecchymoses", "Ecchymoses are large, deep traumatic bruises exceeding 1–2 cm."],
     ["pallor", "Pallor is pale skin coloration caused by vasoconstriction or anemia rather than extravasated blood."]
   ]),
-  makeQ(6, 2, "Wk 6 Deck: Bruising Terminology", "easy", false, "Which pair names a pinpoint 1 to 2 mm cutaneous hemorrhage and a large, deep-purple traumatic bruise?", [
-    ["petechia; ecchymosis", "Hemorrhagic skin lesions are classified by diameter from pinpoint petechiae to larger ecchymoses."],
-    ["ecchymosis; petechia", "Petechiae are pinpoint hemorrhages, whereas ecchymoses are large bruises."],
-    ["purpura; hematoma", "Purpura refers to confluent small-vessel bleeding, not pinpoint hemorrhages."],
-    ["hematoma; purpura", "A hematoma is a palpable mass of extravasated blood rather than a pinpoint skin lesion."]
-  ]),
 
-  // ================= SUBJECT 3: Injury Terms, Mediators & Arachidonic Acid (Wk 6) =================
- makeQ(6, 3, "Wk 6 Deck: Response to Tissue Injury: Inflammation", "easy", false, "What term classifies tissue injury resulting directly from a medical or therapeutic intervention, such as a rib fracture during manipulation?", [
-    ["iatrogenic", "Iatrogenic conditions are inadvertently induced by a healthcare provider or treatment."],
-    ["idiopathic", "Idiopathic denotes a disease or condition arising spontaneously from an unknown cause."],
-    ["etiologic", "Etiology refers broadly to the underlying cause of any disease."],
-    ["pathogenic", "Pathogenesis describes the cellular and physiological sequence of disease development."]
-  ]),
-  makeQ(6, 3, "Wk 6 Deck: Response to Tissue Injury: Inflammation", "medium", false, "Which pairing of general pathology terminology and definition is accurate?", [
-    ["idiopathic: unknown cause; etiology: primary cause of disease", "Idiopathic means of unknown origin, while etiology refers to the initiating cause of a disorder."],
-    ["idiopathic: provider-induced injury; etiology: mechanism of injury", "Provider-induced injury is iatrogenic, and mechanism of injury is pathogenesis."],
-    ["iatrogenic: unknown cause; etiology: mechanism of injury", "Iatrogenic means treatment-induced, while etiology refers to the cause of disease."],
-    ["iatrogenic: primary cause of disease; etiology: provider-induced injury", "The definitions of iatrogenic and etiology are transposed."]
-  ]),
+  // ===== SUBJECT 3: Injury Terms, Mediators & Arachidonic Acid (Wk 6) =====
   makeQ(6, 3, "Wk 6 Deck: Response to Tissue Injury: Inflammation", "medium", true, "Which clinical finding is NOT one of the five cardinal signs of local acute inflammation?", [
     ["systemic fever", "Fever is a systemic cytokine-mediated response rather than one of the five local cardinal signs (SHARP: Swelling, Heat, Altered function, Redness, Pain)."],
     ["loss of function", "Loss or alteration of function (functio laesa) is one of the five cardinal signs."],
@@ -345,29 +223,17 @@ makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "hard", true, "A 5-year-old boy 
     ["vasodilation; decreased capillary permeability", "Histamine widens interendothelial junctions to increase permeability rather than decreasing it."],
     ["vasoconstriction; decreased capillary permeability", "Both vascular effects of histamine are inverted."]
   ]),
-  makeQ(6, 3, "Wk 6 Deck: Response to Tissue Damage", "medium", false, "How do mast cells degranulate in allergic reactions compared with acute mechanical injury?", [
-    ["IgE cross-linking; direct tissue damage", "Allergy uses IgE bound to mast cells, whereas trauma triggers degranulation through injury itself."],
-    ["IgG binding; circulating fibrin strands", "IgE, not IgG, arms mast cells for allergy."],
-    ["IgM binding; platelet thromboxane release", "Neither is the mast cell trigger in these settings."],
-    ["IgA binding; plasminogen activator release", "IgA protects secretions and does not arm mast cells."]
-  ]),
   makeQ(6, 3, "Wk 6 Deck: Response to Tissue Damage", "medium", true, "Phospholipase A2 liberates arachidonic acid from membrane phospholipids; the cyclooxygenase pathway converts it into _______, whereas the lipoxygenase pathway produces _______.", [
     ["prostaglandins; leukotrienes", "Cyclooxygenase (COX) generates prostaglandins and thromboxane, while 5-lipoxygenase generates chemotactic and bronchoconstrictive leukotrienes."],
     ["leukotrienes; prostaglandins", "Cyclooxygenase (COX) produces prostaglandins, whereas lipoxygenase produces leukotrienes."],
     ["lipoxins; histamine", "Lipoxins are anti-inflammatory resolvers, and histamine is stored preformed in mast cell granules."],
     ["thromboxane; bradykinin", "Bradykinin is cleaved from plasma kininogen by kallikrein rather than synthesized from arachidonic acid."]
   ]),
-  makeQ(6, 3, "Wk 6 Deck: Response to Tissue Damage", "hard", true, "Which pharmacological agent and enzymatic target simultaneously inhibit both prostaglandin and leukotriene synthesis?", [
+  makeQ(6, 3, "Wk 6 Deck: Response to Tissue Damage", "medium", true, "Which pharmacological agent and enzymatic target simultaneously inhibit both prostaglandin and leukotriene synthesis?", [
     ["corticosteroids inhibiting phospholipase A2", "Blocking phospholipase A2 prevents arachidonic acid release, shutting down both cyclooxygenase (COX) and lipoxygenase pathways."],
     ["ibuprofen inhibiting cyclooxygenase", "Nonsteroidal anti-inflammatory drugs (NSAIDs) inhibit cyclooxygenase (COX) to block prostaglandins but leave the lipoxygenase leukotriene pathway active."],
     ["acetaminophen inhibiting central cyclooxygenase", "Acetaminophen provides analgesia and antipyresis without suppressing peripheral leukotriene synthesis."],
     ["aspirin inhibiting 5-lipoxygenase", "Aspirin acetylates cyclooxygenase (COX) rather than inhibiting the lipoxygenase enzyme."]
-  ]),
-  makeQ(6, 3, "Wk 6 Deck: Inflammatory & Anti-inflammatory Mediators", "medium", false, "Which pair consists exclusively of anti-inflammatory mediators that suppress or resolve inflammation?", [
-    ["lipoxins and cortisol", "Lipoxins actively halt neutrophil recruitment during resolution, and cortisol inhibits phospholipase A2."],
-    ["bradykinin and leukotrienes", "Both bradykinin and leukotrienes are potent pro-inflammatory mediators."],
-    ["tumor necrosis factor and interleukin-6", "Tumor necrosis factor (TNF) and interleukin-6 (IL-6) are classic pro-inflammatory cytokines driving acute-phase responses."],
-    ["nitric oxide and reactive oxygen species", "Both molecules mediate oxidative tissue damage and amplify acute inflammation."]
   ]),
   makeQ(6, 3, "Wk 6 Deck: Inflammatory & Anti-inflammatory Mediators", "hard", true, "A patient with chronic systemic inflammation exhibits elevated serum C-reactive protein. Which cytokine, secreted by which cell, primarily stimulates hepatic C-reactive protein synthesis?", [
     ["tumor necrosis factor; M1 macrophages", "Pro-inflammatory M1 macrophages release tumor necrosis factor (TNF / cachectin) and interleukin-6 (IL-6), stimulating hepatocytes to secrete acute-phase proteins like C-reactive protein (CRP)."],
@@ -375,113 +241,41 @@ makeQ(6, 2, "Wk 6 Deck: Coagulation Disorders", "hard", true, "A 5-year-old boy 
     ["tumor necrosis factor; M2 macrophages", "M2 macrophages secrete anti-inflammatory cytokines and growth factors (transforming growth factor-beta, vascular endothelial growth factor) rather than tumor necrosis factor (TNF)."],
     ["interleukin-4; T helper 2 lymphocytes", "Interleukin-4 (IL-4) promotes B-cell class switching to immunoglobulin E (IgE) and alternative M2 activation rather than hepatic C-reactive protein (CRP) synthesis."]
   ]),
-  makeQ(6, 3, "Wk 6 Deck: Inflammatory & Anti-inflammatory Mediators", "medium", false, "Which electron configuration characterizes a free radical, and what process does it cause when it steals electrons from membrane lipids?", [
-    ["unpaired electron; oxidation", "Reactive oxygen species (ROS) carry an unpaired outer-shell electron and oxidize neighboring lipids, proteins, and deoxyribonucleic acid (DNA)."],
-    ["paired electron; reduction", "Stable molecules have paired electrons, and losing electrons to a free radical is oxidation rather than reduction."],
-    ["unpaired electron; reduction", "The target cellular molecule loses electrons and undergoes oxidation, not reduction."],
-    ["paired electron; oxidation", "Free radicals are defined by having a single unpaired electron in their outer orbital."]
-  ]),
-  makeQ(6, 3, "Wk 6 Deck: Response to Injury: Over Time", "hard", true, "Immediately after soft-tissue trauma the skin appears pale and cool, followed hours later by warmth and erythema. What do these sequential vascular changes reflect?", [
-    ["sympathetic vasoconstriction followed by histamine-mediated vasodilation", "Rapid neurogenic vasoconstriction minimizes initial blood loss before slower chemical mediators dilate arterioles."],
-    ["histamine-mediated vasodilation followed by sympathetic vasoconstriction", "Vasoconstriction occurs first during hemostasis, whereas histamine vasodilation develops later during acute inflammation."],
-    ["parasympathetic vascular spasm followed by thromboxane release", "Vascular spasm is mediated by sympathetic fibers, and thromboxane promotes vasoconstriction rather than erythema."],
-    ["plasminogen activation followed by hepatic C-reactive protein release", "Neither plasmin nor C-reactive protein (CRP) accounts for immediate blanching followed by local hyperemia."]
-  ]),
 
-  // ================= SUBJECT 4: Phases of Inflammation & Exudates (Wk 6) =================
-  makeQ(6, 4, S, "medium", true, "Extravascular fluid escaping capillaries due to increased permeability and containing protein and leukocytes is an _______, whereas non-inflammatory fluid caused by Starling pressure imbalances is a _______.", [
-    ["exudate; transudate", "Exudates reflect inflammatory vascular leakiness, whereas transudates are protein-poor ultrafiltrates."],
-    ["transudate; exudate", "Exudates contain inflammatory proteins and cells; transudates result from hydrostatic or oncotic shifts."],
-    ["exudate; exudate", "Non-inflammatory edema from altered Starling forces is classified as a transudate."],
-    ["transudate; transudate", "Inflammatory fluid rich in protein and leukocytes is classified as an exudate."]
-  ]),
-  makeQ(6, 4, S, "medium", true, "For a typical minor musculoskeletal injury, the acute inflammatory phase lasts approximately _______, displays swelling, heat, altered function, redness, and pain, and is managed with _______.", [
-    ["48 hours; rest, ice, compression, and elevation", "Limiting blood flow and hydrostatic pressure during the first 48 hours curbs excessive active congestion (managed with RICE: rest, ice, compression, elevation, or POLICE: protection, optimal loading, ice, compression, elevation)."],
-    ["3 to 5 days; alternating contrast therapy", "Days 3 to 5 correspond to the subacute passive congestion phase rather than the acute phase."],
-    ["5 or more days; continuous moist heat", "Beyond day 5 marks the chronic repair phase where heat supports anabolic remodeling."],
-    ["48 hours; continuous moist heat", "Applying heat during the first 48 hours amplifies vasodilation and worsens acute swelling."]
-  ]),
-  makeQ(6, 4, S, "medium", true, "Four days after an ankle inversion sprain, histamine release has stopped, yet sluggish venous drainage leaves residual swelling. This stage is the _______ phase.", [
+  // ===== SUBJECT 4: Phases of Inflammation & Exudates (Wk 6) =====
+  makeQ(6, 4, "Wk 6 Deck: Phases of Inflammation", "medium", true, "Four days after an ankle inversion sprain, histamine release has stopped, yet sluggish venous drainage leaves residual swelling. Which phase is this?", [
     ["subacute passive congestion", "Between days 3 and 5, active histamine secretion ends, but pooled fluid awaits lymphatic clearance and macrophage debridement."],
     ["acute active congestion", "Active congestion occurs during the first 48 hours while histamine is actively secreted."],
     ["chronic anabolic remodeling", "The chronic repair phase begins after day 5 once congestion clears and fibroblasts synthesize collagen."],
     ["immediate neurogenic hemostatic", "Hemostasis occurs within seconds to minutes of acute vessel rupture."]
   ]),
-  makeQ(6, 4, T, "medium", true, "The earliest and most abundant inflammatory exudate, composed primarily of watery serum resembling blister fluid, is a _______ exudate.", [
-    ["serous", "Serous exudate consists of watery, low-viscosity fluid seen in mild burns, skin blisters, and early viral effusions."],
-    ["fibrinous", "Fibrinous exudate occurs with larger vascular leaks that allow fibrinogen to polymerize into fibrin strands."],
-    ["purulent", "Purulent exudate (pus) contains abundant dead neutrophils, liquefied necrotic debris, and pyogenic bacteria."],
-    ["transudative", "A transudate is non-inflammatory edema rather than an inflammatory exudate."]
-  ]),
-  makeQ(6, 4, S, "medium", true, "A patient with bacterial pneumonia develops pleuritic chest pain and an audible pleural friction rub on auscultation. The pleural exudate is most likely _______.", [
-    ["fibrinous", "Fibrin strands deposited on inflamed serosal surfaces create rough friction rubs in pleuritis and pericarditis."],
-    ["serous", "Watery serous fluid lubricates serosal membranes without generating a coarse friction rub."],
-    ["purulent", "Purulent exudate forms frank pus (empyema) rather than dry fibrin strands causing a friction rub."],
-    ["transudative", "Transudates are non-inflammatory effusions lacking the fibrin mesh responsible for friction rubs."]
-  ]),
-  makeQ(6, 4, T, "medium", false, "The terms suppurative exudate, purulent exudate, and pus all describe an inflammatory fluid rich in _______.", [
+  makeQ(6, 4, "Wk 6 Deck: Phases of Inflammation", "medium", true, "Suppurative exudate, purulent exudate, and pus all describe inflammatory fluid rich in which cells?", [
     ["neutrophils and pyogenic bacteria", "Suppurative inflammation is characterized by dense collections of viable and necrotic neutrophils, bacteria, and liquefied tissue."],
     ["cross-linked fibrin strands", "Fibrin-rich exudates are classified as fibrinous rather than purulent."],
     ["cell-free watery serum", "Watery, cell-poor inflammatory fluid is classified as a serous exudate."],
     ["eosinophils and helminth larvae", "Eosinophilic infiltrates occur in allergic or parasitic reactions rather than suppurative pus."]
   ]),
-  makeQ(6, 4, T, "medium", true, "Clearance of necrotic tissue debris during the subacute phase is performed primarily by _______, with the _______ phenotype favored for uncomplicated healing.", [
+  makeQ(6, 4, "Wk 6 Deck: Phases of Inflammation", "medium", true, "Which cell clears necrotic tissue debris during the subacute phase, and which phenotype is favored for uncomplicated healing?", [
     ["macrophages; M2", "M2 macrophages phagocytose cellular debris while secreting anti-inflammatory cytokines and growth factors for repair."],
     ["neutrophils; M1", "Neutrophils predominate in the acute phase and form pus, whereas M1 macrophages prolong tissue destruction."],
     ["macrophages; M1", "M1 macrophages release nitric oxide and tumor necrosis factor (TNF), promoting chronic inflammation and fibrosis rather than smooth repair."],
     ["platelets; M2", "Platelets form hemostatic plugs and release early growth factors rather than phagocytosing tissue debris."]
   ]),
-  makeQ(6, 4, T, "medium", false, "The rehabilitation acronym protection, optimal loading, ice, compression, and elevation modifies traditional rest, ice, compression, and elevation by replacing prolonged rest with _______.", [
-    ["optimal loading", "Controlled, progressive mechanical loading in POLICE (protection, optimal loading, ice, compression, elevation) stimulates fibroblast alignment and tissue remodeling without re-injury."],
-    ["complete joint immobilization", "Prolonged immobilization promotes disorganized scar formation and joint stiffness."],
-    ["continuous superficial heat", "Heat is contraindicated in acute injuries and is not represented in the POLICE acronym."],
-    ["corticosteroid infiltration", "Pharmacological steroid injection is not part of conservative POLICE management."]
-  ]),
-  makeQ(6, 4, T, "hard", true, "Twelve hours after sustaining an acute hamstring strain, an athlete applies a heating pad for 30 minutes and develops markedly worse swelling and pain. Which mechanism best explains this deterioration?", [
-    ["heat induces additional vasodilation while histamine is actively increasing capillary permeability", "Amplifying arteriolar blood flow during active histamine-mediated vascular leakiness drives more fluid into the interstitium."],
-    ["heat suppresses phospholipase A2 and blocks prostaglandin synthesis", "Inhibiting phospholipase A2 would decrease inflammation rather than worsening acute edema."],
-    ["heat accelerates plasmin-mediated fibrinolysis of the hematoma", "Worsening acute swelling reflects increased capillary fluid exudation rather than clot lysis."],
-    ["heat converts reparative M2 macrophages into inflammatory M1 cells", "The immediate exacerbation within hours is driven by vascular hyperemia rather than macrophage polarization."]
-  ]),
-  makeQ(6, 4, T, "hard", true, "Four days after a Grade II ankle sprain, acute redness and throbbing have subsided, though passive stiffness and mild residual edema persist. Which therapeutic approach best matches this subacute stage?", [
-    ["gentle passive range-of-motion exercises paired with contrast hydrotherapy", "Subacute passive congestion benefits from mechanical pumping via contrast baths and light motion to clear pooled fluid."],
-    ["continuous high-intensity moist heat alone", "Unopposed heat in the subacute phase risks re-triggering active inflammatory hyperemia."],
-    ["strict non-weight-bearing cast immobilization for six weeks", "Prolonged complete immobilization prevents tensile collagen alignment and causes dense fibrosis."],
-    ["maximal-effort plyometric jumping drills", "High-load ballistic stress exceeds the tensile strength of early subacute granulation tissue."]
-  ]),
-  makeQ(6, 4, T, "medium", false, "Once a healing musculoskeletal injury enters the chronic repair phase after day 5, local tissue metabolism shifts to an _______ state that benefits from _______.", [
-    ["anabolic; heat and increased blood flow", "Collagen synthesis and remodeling require robust oxygen and nutrient delivery supported by local vasodilation."],
-    ["catabolic; continuous cryotherapy", "Catabolic breakdown occurs acutely, whereas chronic repair is anabolic and requires warmth rather than ice."],
-    ["exudative; strict immobilization", "Active exudation characterizes the first 48 hours rather than the chronic anabolic phase."],
-    ["passive congested; cold packs alone", "Passive congestion occurs during days 3 to 5; chronic repair requires increased perfusion."]
+  makeQ(6, 4, "Wk 6 Deck: Phases of Inflammation", "medium", true, "Four days after an ankle sprain, redness and throbbing have subsided, while stiffness and mild edema persist. Which approach best matches this stage?", [
+    ["gentle motion with contrast hydrotherapy", "Subacute passive congestion benefits from alternating hot and cold plus gentle movement."],
+    ["continuous moist heat with full rest", "Rest removes the pumping action needed to clear residual fluid."],
+    ["strict cast immobilization for six weeks", "Immobility favors disorganized collagen and stiffness."],
+    ["maximal plyometric jumping drills", "Heavy loading is premature at four days."]
   ]),
 
-  // ================= SUBJECT 5: Macrophages, Collagen & Tissue Repair (Wk 6) =================
-makeQ(6, 5, "Wk 6 Deck: Phases of Inflammation", "medium", true, "What primarily determines whether M1 or M2 macrophages predominate during tissue repair?", [
+  // ===== SUBJECT 5: Macrophages, Collagen & Tissue Repair (Wk 6) =====
+  makeQ(6, 5, "Wk 6 Deck: Phases of Inflammation", "medium", true, "What primarily determines whether M1 or M2 macrophages predominate during tissue repair?", [
     ["baseline systemic inflammation and stress", "A pro-inflammatory or fight-or-flight state favors M1; a calm state favors M2."],
     ["circulating platelet count at time of injury", "Platelet number does not set macrophage phenotype."],
     ["hepatic albumin synthesis rate", "Albumin governs oncotic pressure, not macrophage type."],
     ["Factor VIII activity in the plasma", "Factor VIII is a clotting cofactor."]
   ]),
-  makeQ(6, 5, "Wk 6 Deck: Tissue Repair", "medium", false, "Histologically, which two components make up the pink, granular granulation tissue filling a healing wound bed?", [
-    ["fibroblasts; newly formed capillary buds", "Granulation tissue combines fibroblast extracellular matrix synthesis with vascular endothelial growth factor (VEGF)-driven angiogenesis."],
-    ["degenerate neutrophils; liquefied necrotic debris", "Neutrophils and liquefied debris constitute purulent exudate (pus) rather than healing granulation tissue."],
-    ["aggregated platelets; cross-linked fibrin strands", "Platelets and fibrin form the initial hemostatic clot prior to granulation tissue invasion."],
-    ["contractile myofibroblasts; dystrophic calcium crystals", "Calcification represents pathological degeneration rather than healthy granulation tissue."]
-  ]),
-  makeQ(6, 5, "Wk 6 Deck: Tissue Repair", "medium", false, "What type of factor is vascular endothelial growth factor secreted in hypoxic healing tissue, and what does it stimulate?", [
-    ["angiogenesis; sprouts to bud from existing vessels", "Vascular endothelial growth factor (VEGF) drives angiogenesis to restore oxygen and nutrient perfusion to proliferating fibroblasts."],
-    ["fibrinolytic; clots to dissolve via plasmin", "Fibrinolysis is mediated by plasmin rather than vascular endothelial growth factor (VEGF)."],
-    ["chemotactic; pus to accumulate in the wound", "Vascular endothelial growth factor (VEGF) promotes endothelial proliferation rather than neutrophil suppuration."],
-    ["anticoagulant; platelet plugs to disperse", "Vascular endothelial growth factor (VEGF) regulates blood vessel growth rather than inhibiting platelet aggregation."]
-  ]),
-  makeQ(6, 5, "Wk 6 Deck: Tissue Repair", "medium", false, "How does a completely torn ligament predominantly heal, and how well does ligament tissue regenerate?", [
-    ["collagenous scar; poorly", "Dense regular connective tissue has low cellularity and vascularity, resulting in permanent scar replacement."],
-    ["mitotic ligament cell proliferation; rapidly", "Ligaments possess limited regenerative capacity and cannot restore native collagen architecture without scarring."],
-    ["collagenous scar; rapidly", "Scar formation occurs precisely because native parenchymal regeneration is poor."],
-    ["mitotic ligament cell proliferation; poorly", "Poor regenerative capacity forces healing via fibrous scar rather than native cell replacement."]
-  ]),
-  makeQ(6, 5, "Wk 6 Deck: Tissue Repair", "hard", false, "Following a lateral ankle sprain, a patient immobilizes the joint strictly for eight weeks and subsequently presents with a rigid, hypomobile ankle. Which cellular mechanism best explains this outcome?", [
+  makeQ(6, 5, "Wk 6 Deck: Tissue Repair", "medium", false, "Following a lateral ankle sprain, a patient immobilizes the joint strictly for eight weeks and subsequently presents with a rigid, hypomobile ankle. Which cellular mechanism best explains this outcome?", [
     ["collagen stayed disorganized without tensile stress", "Fibroblasts need loading to remodel type III into aligned type I collagen."],
     ["M2 macrophages released too many growth factors", "M2 activity supports normal healing."],
     ["plasmin stayed active and prevented collagen synthesis", "Plasmin lyses fibrin and does not explain stiffness."],
@@ -493,20 +287,8 @@ makeQ(6, 5, "Wk 6 Deck: Phases of Inflammation", "medium", true, "What primarily
     ["plasma cells; monoclonal immunoglobulin E secretion", "Plasma cells synthesize antibodies in humoral immunity rather than contracting wounds."],
     ["platelets; sustained thromboxane release", "Platelets act during acute hemostasis and are not activated by M1 macrophages."]
   ]),
-  makeQ(6, 5, "Wk 6 Deck: Collagen Synthesis", "medium", false, "Uncomplicated connective tissue repair initially deposits disorganized collagen type _______, which is subsequently remodeled into high-tensile collagen type _______.", [
-    ["III; I", "Early granulation tissue contains weak, randomly oriented type III collagen that is replaced by strong, aligned type I collagen."],
-    ["I; III", "Type III collagen is laid down first as a temporary scaffold and is later replaced by stronger type I collagen."],
-    ["II; I", "Type II collagen is characteristic of hyaline cartilage rather than initial granulation scar."],
-    ["IV; II", "Type IV collagen forms basement membranes and does not remodel into type II cartilage collagen."]
-  ]),
-  makeQ(6, 5, "Wk 6 Deck: Collagen Synthesis", "medium", false, "Fibroblasts align newly synthesized collagen parallel to lines of mechanical tension. What clinical practice does this support?", [
-    ["controlled rehabilitation loading and joint mobilization after injury", "Progressive tensile forces guide fibroblasts to remodel weak type III scar into strong, functional type I collagen."],
-    ["prolonged complete immobilization until pain completely disappears", "Absence of mechanical tension leaves collagen fibers randomly oriented, resulting in weak, fibrotic tissue."],
-    ["applying moist heat during the first 24 hours of acute inflammation", "Acute heat increases inflammatory edema and is unrelated to fibroblast mechanotransduction."],
-    ["administering systemic corticosteroids during the remodeling phase", "Corticosteroids inhibit phospholipase A2 and impair collagen synthesis rather than aligning fibers."]
-  ]),
 
-// ================= SUBJECT 6: Wound Healing & Pathological Healing (Wk 6) =================
+  // ===== SUBJECT 6: Wound Healing & Pathological Healing (Wk 6) =====
   makeQ(6, 6, "Wk 6 Deck: Wound Healing Outcomes", "medium", true, "A clean surgical incision with closely approximated edges heals by _______ intention, whereas a wide, jagged laceration with tissue loss heals by _______ intention.", [
     ["primary; secondary", "Approximated edges require minimal granulation tissue (primary), whereas wide defects fill from the base upward with granulation tissue and myofibroblast contraction (secondary)."],
     ["secondary; primary", "Primary intention applies to clean, sutured wounds, while secondary intention applies to gaping wounds."],
@@ -524,24 +306,6 @@ makeQ(6, 5, "Wk 6 Deck: Phases of Inflammation", "medium", true, "What primarily
     ["neutrophils", "Neutrophils form pus and clear bacteria and do not contract wounds."],
     ["plasma cells", "Plasma cells secrete antibodies."],
     ["mast cells", "Mast cells release histamine and do not contract wounds."]
-  ]),
-  makeQ(6, 6, "Wk 6 Deck: Factors Influencing Healing Outcome", "medium", true, "Which adult tissue exhibits the highest continuous mitotic capacity, enabling rapid regeneration and primary-intention closure?", [
-    ["surface epithelium", "Labile epithelial cells divide continuously from stem cell layers to restore intact mucosal and epidermal barriers."],
-    ["cardiac myocardium", "Cardiomyocytes are largely permanent cells with minimal regenerative turnover (~0.5% per year)."],
-    ["central nervous system neurons", "Mature central nervous system (CNS) neuron cell bodies are post-mitotic and cannot regenerate once destroyed."],
-    ["dense regular ligaments", "Ligaments are poorly vascularized and heal via fibrous scar rather than true regeneration."]
-  ]),
-  makeQ(6, 6, "Wk 6 Deck: Factors Influencing Healing Outcome", "medium", false, "Wallerian degeneration after peripheral nerve transection refers to breakdown of which structure?", [
-    ["distal axon segment separated from the neuronal cell body", "Deprived of axonal transport from the soma, the distal axon and its myelin sheath degenerate."],
-    ["proximal axon segment still attached to the soma", "The proximal stump survives and attempts to sprout regenerative growth cones."],
-    ["entire dorsal root ganglion neuronal cell body", "Wallerian degeneration affects the severed distal axon rather than destroying the parent soma."],
-    ["Schwann cell basal lamina tube", "Schwann cells proliferate within the preserved basal lamina tube to guide regenerating sprouts."]
-  ]),
-  makeQ(6, 6, "Wk 6 Deck: Factors Influencing Healing Outcome", "medium", false, "Which factor most directly impairs wound healing?", [
-    ["prolonged corticosteroid use", "Chronic steroid use is listed among factors that slow healing."],
-    ["adequate dietary protein", "Amino acids are the building blocks of collagen and support healing."],
-    ["sufficient vitamin C intake", "Vitamin C supports collagen synthesis and wound healing."],
-    ["controlled use and motion of the injured area", "Motion and loading remodel collagen and improve outcomes."]
   ]),
   makeQ(6, 6, "Wk 6 Deck: Pathological Healing", "medium", true, "Unremodeled type III collagen in chronically injured tissue carries a negative charge that attracts serum calcium ions. What results?", [
     ["dystrophic calcification", "Calcium salts precipitate locally into necrotic or degenerated tissue despite normal serum calcium levels."],
@@ -561,21 +325,9 @@ makeQ(6, 5, "Wk 6 Deck: Phases of Inflammation", "medium", true, "What primarily
     ["horses; keloid", "Equine wounds develop friable exuberant granulation tissue (proud flesh) rather than dense human keloids."],
     ["humans; proud flesh", "Exuberant granulation tissue is a classic veterinary complication in horses rather than humans."]
   ]),
-  makeQ(6, 6, "Wk 6 Deck: Granulomatous Inflammation", "hard", true, "Chest imaging of a patient with healed pulmonary tuberculosis shows a small calcified nodule. Which interpretation is correct?", [
-    ["dystrophic calcification that walls off bacilli but replaces tissue", "Calcium deposits in damaged tissue, which is protective yet costs normal parenchyma."],
-    ["metastatic calcification that reflects a high serum calcium level", "Metastatic calcification affects normal tissue during hypercalcemia."],
-    ["keloid scarring that extends past the original site of infection", "Keloid is an overgrowth of dermal repair tissue."],
-    ["proud flesh that restores fully functioning alveolar tissue", "Proud flesh is excess granulation tissue."]
-  ]),
-  makeQ(6, 6, "Wk 6 Deck: Granulomatous Inflammation", "medium", true, "Within a tuberculous granuloma, which cell is the fused syncytium and which is the activated macrophage resembling squamous cells?", [
-    ["Langhans multinucleated giant; epithelioid", "Activated macrophages transform into epithelioid cells and fuse into multinucleated giant cells to wall off persistent pathogens."],
-    ["epithelioid; Langhans multinucleated giant", "Epithelioid cells are individual activated macrophages, whereas giant cells are multinucleated fusions."],
-    ["plasma; epithelioid", "Plasma cells secrete antibodies and are not the primary structural cells of a granuloma."],
-    ["Langhans multinucleated giant; mast", "Mast cells mediate acute histamine release rather than granulomatous containment."]
-  ]),
 
-  // ================= SUBJECT 7: Cell Death & Necrotic Patterns (Wk 7) =================
-makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form of cell death is controlled and adenosine triphosphate-dependent, packages fragments into membrane-bound bodies, and causes no inflammation?", [
+  // ===== SUBJECT 7: Cell Death & Necrotic Patterns (Wk 7) =====
+  makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form of cell death is controlled and adenosine triphosphate-dependent, packages fragments into membrane-bound bodies, and causes no inflammation?", [
     ["apoptosis", "Apoptotic bodies display phosphatidylserine signals for silent phagocytic clearance without membrane rupture."],
     ["necrosis", "Necrosis is accidental cell death involving membrane lysis and vigorous acute inflammation."],
     ["pyroptosis", "Pyroptosis is programmed cell death in inflammatory cells that creates inflammation."],
@@ -599,37 +351,19 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["karyolysis; pyknosis; karyorrhexis", "Enzymatic fading of the nucleus (karyolysis) is the final nuclear event, not the first."],
     ["pyknosis; karyolysis; karyorrhexis", "Nuclear fragmentation occurs before complete enzymatic dissolution."]
   ]),
-  makeQ(7, 7, "Wk 7 Deck: Irreversible Cellular Injury", "medium", true, "Which nuclear alteration occurs exclusively during cell necrosis and is NOT observed in apoptosis?", [
-    ["karyolysis", "Complete enzymatic dissolution of nuclear chromatin by lysosomal deoxyribonucleases (DNases) occurs only in necrosis."],
-    ["pyknosis", "Chromatin condensation occurs in both early necrosis and apoptosis."],
-    ["karyorrhexis", "Nuclear fragmentation into discrete chromatin clumps occurs in both necrosis and apoptosis."],
-    ["hydropic swelling", "Hydropic swelling is a cytoplasmic reversible change rather than a nuclear necrosis marker."]
-  ]),
-  makeQ(7, 7, "Wk 7 Deck: Injury at the Cell Level", "medium", true, "Cellular injury with hydropic swelling remains reversible until damage reaches the _______, whereas intrinsic apoptosis is regulated by the _______.", [
-    ["nucleus; mitochondria", "Irreversible cell death begins with nuclear pyknosis, while mitochondrial cytochrome c release triggers apoptosis."],
-    ["mitochondria; nucleus", "Nuclear destruction defines irreversibility, and mitochondria govern intrinsic apoptotic signaling."],
-    ["nucleus; smooth endoplasmic reticulum", "The smooth endoplasmic reticulum (smooth ER) swells during reversible injury and does not regulate programmed apoptosis."],
-    ["plasma membrane; Golgi apparatus", "Membrane blebbing is reversible, and the Golgi apparatus does not control apoptotic execution."]
-  ]),
-  makeQ(7, 7, "Wk 7 Deck: Injury at the Cell Level", "easy", false, "Which microscopic appearance characterizes reversible injury from failed sodium-potassium pumps and intracellular water influx?", [
-    ["cloudy swelling", "Hydropic change distends the cytoplasm and endoplasmic reticulum, giving injured cells a pale, turbid appearance."],
-    ["steatotic change", "Steatosis is abnormal intracellular accumulation of triglyceride droplets rather than acute water influx."],
-    ["pyroptosis", "Pyroptosis is an irreversible, inflammatory form of programmed cell death."],
-    ["chemotaxis", "Chemotaxis is directed leukocyte migration toward chemical attractants."]
-  ]),
   makeQ(7, 7, "Wk 7 Deck: Injury at the Cell Level", "medium", true, "Necrotic patterns such as coagulative, liquefactive, and caseous describe tissue death by _______ and do not apply to death by _______.", [
     ["necrosis; apoptosis", "Patterns arise from accidental cell death, whereas apoptosis packages cell contents without these patterns."],
     ["apoptosis; necrosis", "Patterns describe necrosis, not apoptosis."],
     ["pyroptosis; necrosis", "Necrotic patterns are defined for necrosis."],
     ["necrosis; hydropic change", "Hydropic change is reversible injury, not a form of cell death."]
   ]),
-  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "hard", true, "Histological examination of myocardium 24 hours after coronary artery occlusion reveals eosinophilic, anucleate cardiomyocytes with preserved cellular outlines. Which necrosis pattern and cause explain this?", [
+  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "medium", true, "Histological examination of myocardium 24 hours after coronary artery occlusion reveals eosinophilic, anucleate cardiomyocytes with preserved cellular outlines. Which necrosis pattern and cause explain this?", [
     ["coagulative; acute ischemia", "Ischemic acidosis denatures structural and enzymatic proteins alike, preserving tissue architecture for days."],
     ["liquefactive; lysosomal enzyme digestion", "Liquefactive necrosis completely dissolves cell outlines into a liquid viscous mass."],
     ["caseous; type IV hypersensitivity", "Caseous necrosis produces amorphous cheese-like debris inside tuberculous granulomas."],
     ["fibrinoid; immune complex deposition", "Fibrinoid necrosis affects arterial walls in immune-complex vasculitis rather than ischemic myocardium."]
   ]),
-  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "hard", true, "Autopsy of a cerebral infarct at one week shows a fluid-filled cystic cavity. Which necrosis pattern and mechanism explain this?", [
+  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "medium", true, "Autopsy of a cerebral infarct at one week shows a fluid-filled cystic cavity. Which necrosis pattern and mechanism explain this?", [
     ["liquefactive; enzymatic dissolution", "High lipid content and abundant hydrolytic enzymes digest dead brain tissue into a fluid-filled cavity."],
     ["coagulative; structural protein preservation", "Unlike the heart or kidney, hypoxic brain tissue liquefies rather than maintaining firm cellular outlines."],
     ["caseous; granulomatous encapsulation", "Caseous necrosis is characteristic of mycobacterial infections rather than cerebral ischemia."],
@@ -641,38 +375,20 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["coagulative", "Pure coagulative necrosis maintains firm cellular architecture without cheesy amorphous breakdown."],
     ["fibrinoid", "Fibrinoid necrosis involves immune-complex and fibrin deposition within damaged blood vessel walls."]
   ]),
-  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "medium", true, "Dry gangrene represents predominantly _______ necrosis from arterial occlusion, whereas wet gangrene adds superimposed _______.", [
-    ["coagulative; bacterial liquefactive lysis", "Invasion by saprophytic bacteria liquefies ischemic tissue, turning dry mummified gangrene into wet gangrene."],
-    ["liquefactive; ischemic protein coagulation", "Dry gangrene begins with ischemic coagulative necrosis, and secondary bacterial infection adds liquefaction."],
-    ["fibrinoid; complement-mediated hemolysis", "Fibrinoid necrosis occurs in immune vasculitis rather than distal limb gangrene."],
-    ["caseous; granulomatous fibrosis", "Caseous necrosis is specific to tuberculosis rather than peripheral vascular gangrene."]
-  ]),
   makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "hard", true, "A patient with poorly controlled diabetes mellitus develops a foul-smelling, swollen, blackened foot ulcer. Which triad of pathological mechanisms best explains this wet gangrene?", [
     ["peripheral arterial ischemia, sensory neuropathy, and secondary bacterial infection", "Atherosclerosis impairs perfusion and leukocyte delivery, neuropathy masks minor trauma, and bacteria liquefy dead tissue."],
     ["metastatic calcification, hypercalcemia, and renal osteodystrophy", "Calcium imbalances do not produce foul-smelling, infected lower-extremity gangrene."],
     ["hypoalbuminemic transudate, portal hypertension, and ascites", "Low oncotic pressure causes pitting edema or ascites rather than necrotic limb putrefaction."],
     ["immune-complex fibrinoid vasculitis, complement activation, and lupus nephritis", "Diabetic foot gangrene stems from macro/microvascular ischemia and neuropathy rather than type III vasculitis."]
   ]),
-  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "hard", false, "A patient with acute alcohol-induced pancreatitis develops chalky white-yellow nodules on the omentum and mesentery. Which mechanism produces these lesions?", [
-    ["pancreatic lipases hydrolyze triglycerides into fatty acids that bind calcium", "Activated lipases leak into peritoneal fat, liberating free fatty acids that saponify with calcium ions."],
-    ["immune complexes and plasma fibrin deposit within mesenteric arterioles", "Immune-complex deposition in vessel walls produces fibrinoid necrosis rather than chalky fat saponification."],
-    ["acute ischemia preserves adipocyte cell membranes without enzyme release", "Ischemic preservation of outlines defines coagulative necrosis rather than enzymatic fat saponification."],
-    ["neutrophils liquefy pancreatic acini into purulent intra-ductal abscesses", "Purulent liquefaction produces liquid pus rather than chalky calcium soaps in adipose tissue."]
-  ]),
-  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "hard", true, "Renal biopsy of a patient with systemic lupus erythematosus reveals smudgy, bright pink arterial walls containing immune complexes, complement, and leaked fibrin. Which necrosis pattern is this?", [
+  makeQ(7, 7, "Wk 7 Deck: Necrosis: Cell Death and its Patterns", "medium", true, "Renal biopsy of a patient with systemic lupus erythematosus reveals smudgy, bright pink arterial walls containing immune complexes, complement, and leaked fibrin. Which necrosis pattern is this?", [
     ["fibrinoid", "Type III hypersensitivity reactions deposit antigen-antibody complexes and fibrin inside vessel walls."],
     ["coagulative", "Coagulative necrosis affects solid parenchymal organs following arterial occlusion."],
     ["liquefactive", "Liquefactive necrosis dissolves neural tissue or forms purulent bacterial abscesses."],
     ["caseous", "Caseous necrosis produces amorphous cheese-like granuloma centers in tuberculosis."]
   ]),
 
-  // ================= SUBJECT 8 (Wk 7 — 13 questions) =================
-  makeQ(7, 8, "Wk 7 Deck: Cellular Accumulations", "medium", false, "Interstitial accumulations are generally less severe or asymptomatic, whereas intracellular accumulations suggest the cell is failing to _______.", [
-    ["maintain internal constancy", "Intracellular buildup indicates a failing unit of life and is usually symptomatic."],
-    ["synthesize plasma albumin", "Albumin synthesis is a liver function and not the defining failure here."],
-    ["activate Factor XII", "Factor XII is an intrinsic coagulation factor."],
-    ["present antigens on major histocompatibility complex class II", "Antigen presentation on major histocompatibility complex class II (MHC II) is an immune function."]
-  ]),
+  // ===== SUBJECT 8: Starling's Forces & Edema (Wk 7) =====
   makeQ(7, 8, "Wk 7 Deck: Starling's Law of the Capillaries", "easy", false, "In normal systemic capillaries, outward _______ pressure slightly exceeds inward _______ pressure, leaving a small net filtrate cleared by the _______ system.", [
     ["hydrostatic; oncotic; lymphatic", "Net outward filtration nourishes interstitial cells and is returned via lymphatics to the subclavian veins."],
     ["oncotic; hydrostatic; venous", "Hydrostatic pressure pushes fluid out of capillaries, whereas oncotic pressure pulls fluid inward."],
@@ -685,23 +401,11 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["globulin; sodium", "Albumin accounts for ~80% of plasma oncotic pressure, and water volume drives hydrostatic force."],
     ["fibrinogen; calcium", "Fibrinogen functions in coagulation, and calcium does not generate colloid oncotic pressure."]
   ]),
-  makeQ(7, 8, "Wk 7 Deck: Starling's Law of the Capillaries", "medium", false, "What is the physiological source of the fluid entering initial lymphatic capillaries throughout peripheral tissues?", [
-    ["filtered fluid not reabsorbed by the capillary", "Lymphatics collect the excess interstitial fluid left because hydrostatic pressure exceeds oncotic pressure."],
-    ["contents released from ruptured lysosomes", "Lysosomal contents are digestive enzymes, not lymph."],
-    ["debris from liquefactive necrosis", "Lymph is present in healthy tissue without necrosis."],
-    ["water expelled from swollen cells", "Hydropic cells take in water."]
-  ]),
   makeQ(7, 8, "Wk 7 Deck: Types of Transudate", "medium", true, "Non-inflammatory transudative edema develops through elevated capillary hydrostatic pressure, reduced plasma _______ pressure, or _______ obstruction.", [
     ["oncotic; lymphatic", "The three non-inflammatory Starling mechanisms are high hydrostatic pressure, hypoalbuminemic low oncotic pressure, and lymphatic blockage."],
     ["hydrostatic; venous", "Venous obstruction increases hydrostatic pressure, which is already accounted for in the stem."],
     ["oncotic; arterial", "Arterial occlusion causes downstream ischemia rather than transudative edema."],
     ["osmotic; histamine-mediated", "Histamine increases endothelial permeability and produces an inflammatory exudate rather than a transudate."]
-  ]),
-  makeQ(7, 8, "Wk 7 Deck: Types of Transudate", "medium", false, "Decompensated left ventricular failure backs blood up through the left atrium. Into which vessels does it back up, and what results?", [
-    ["pulmonary veins; acute pulmonary edema with dyspnea", "Elevated pulmonary venous pressure forces transudate into alveolar spaces, impairing gas exchange."],
-    ["inferior vena cava; dependent pitting ankle edema", "Systemic venous backup and pitting ankle edema result from right ventricular failure rather than isolated left ventricular failure."],
-    ["ascending aorta; peritoneal ascites", "Left ventricular failure reduces forward aortic output rather than backing blood into the aorta."],
-    ["hepatic sinusoids; diffuse hepatic steatosis", "Congestive hepatomegaly occurs in right-sided heart failure, and steatosis is intracellular triglyceride accumulation."]
   ]),
   makeQ(7, 8, "Wk 7 Deck: Types of Transudate", "hard", true, "A patient with chronic cor pulmonale and right ventricular failure develops bilateral pitting ankle edema without erythema or warmth. Which fluid type is this, and which pressure is elevated?", [
     ["transudate; venous hydrostatic", "Systemic venous congestion raises capillary hydrostatic pressure, and gravity pools the protein-poor filtrate in the lower extremities."],
@@ -715,49 +419,13 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["thoracic duct lymph flow; oncotic", "Increased lymph drainage clears interstitial fluid rather than causing edema."],
     ["mast cell histamine release; osmotic", "Renal volume overload causes hydrostatic transudate rather than histamine-driven inflammatory exudate."]
   ]),
-  makeQ(7, 8, "Wk 7 Deck: Types of Transudate", "hard", false, "A toddler fed adequate carbohydrates but severely deficient in protein develops a protuberant, edematous abdomen. Which condition is this, and what is global caloric starvation called?", [
-    ["kwashiorkor; marasmus", "Severe protein deficiency depletes hepatic albumin synthesis (kwashiorkor), whereas total caloric starvation causes muscle wasting without edema (marasmus)."],
-    ["marasmus; kwashiorkor", "Kwashiorkor is isolated protein malnutrition with hypoalbuminemic edema; marasmus is overall energy-protein wasting."],
-    ["kwashiorkor; myxedema", "Myxedema is non-pitting mucopolysaccharide edema caused by severe hypothyroidism."],
-    ["marasmus; elephantiasis", "Elephantiasis is obstructive lymphedema caused by filarial parasites."]
-  ]),
-  makeQ(7, 8, "Wk 7 Deck: Types of Transudate", "hard", false, "A woman who underwent radical mastectomy with axillary node dissection develops chronic, firm swelling of the ipsilateral arm. Which condition shares this mechanism, and what is the mechanism?", [
-    ["filarial elephantiasis; lymphatic vessel obstruction", "Surgical removal of axillary lymphatics and parasitic filarial blockage both prevent normal interstitial lymph drainage."],
-    ["hepatic cirrhosis; decreased plasma oncotic pressure", "Cirrhosis lowers serum albumin, whereas post-mastectomy arm swelling results from mechanical lymphatic interruption."],
-    ["congestive heart failure; elevated venous hydrostatic pressure", "Heart failure raises systemic venous pressure, whereas axillary dissection disrupts lymphatic outflow."],
-    ["bacterial cellulitis; histamine-mediated capillary permeability", "Cellulitis produces acute warm inflammatory exudate rather than chronic obstructive lymphedema."]
-  ]),
-  makeQ(7, 8, "Wk 7 Deck: Types of Transudate", "medium", false, "Which organisms cause elephantiasis, and what do they obstruct?", [
-    ["filarial nematodes; regional lymphatic vessels", "Adult filarial worms trigger chronic inflammation and fibrosis that occlude lower-extremity lymphatics."],
-    ["pyogenic streptococci; deep femoral veins", "Streptococci cause acute cellulitis or erysipelas rather than chronic parasitic lymphedema."],
-    ["arboviruses; systemic muscular arteries", "Viruses do not physically obstruct lymphatic channels to produce elephantiasis."],
-    ["dimorphic fungi; intrahepatic bile ducts", "Fungal cholangitis is unrelated to parasitic lymphatic obstruction."]
-  ]),
-  makeQ(7, 8, "Wk 7 Deck: Edema Possibilities", "medium", false, "Severe, generalized subcutaneous fluid accumulation throughout the entire body is termed _______, whereas boggy, non-pitting skin thickening in severe hypothyroidism is _______.", [
-    ["anasarca; myxedema", "Anasarca represents extreme systemic edema, while myxedema reflects dermal glycosaminoglycan accumulation in hypothyroidism."],
-    ["ascites; elephantiasis", "Ascites is intraperitoneal fluid, and elephantiasis is chronic obstructive lymphedema."],
-    ["serous effusion; pitting edema", "Serous effusion occupies body cavities, whereas myxedema is classically non-pitting."],
-    ["lymphedema; hypoalbuminemia", "Hypoalbuminemia causes pitting transudate rather than hypothyroid mucopolysaccharide deposition."]
-  ]),
-  makeQ(7, 8, "Wk 7 Deck: Edema Possibilities", "easy", false, "What term defines abnormal accumulation of excess fluid within the interstitial space?", [
-    ["edema", "Edema denotes excess fluid in the interstitial compartment and is subdivided into inflammatory exudate and non-inflammatory transudate."],
-    ["ascites", "Ascites refers specifically to excess fluid collected inside the peritoneal cavity."],
-    ["purpura", "Purpura refers to extravasated red blood cells in the skin rather than interstitial fluid accumulation."],
-    ["hydropic change", "Hydropic change is intracellular water swelling inside the cytoplasm rather than the interstitial space."]
-  ]),
 
-  // ================= SUBJECT 9 (Wk 7 — 5 questions) =================
+  // ===== SUBJECT 9: Lipid Accumulations (Wk 7) =====
   makeQ(7, 9, "Wk 7 Deck: Accumulation of Lipids", "easy", false, "What is intracellular triglyceride accumulation outside adipocytes called, and where does it most often occur?", [
     ["steatosis; liver", "Hepatocytes are the central hub of lipid synthesis, oxidation, and lipoprotein export, making them vulnerable to fatty change."],
     ["lipofuscinosis; spleen", "Lipofuscin is an insoluble wear-and-tear pigment derived from lipid peroxidation rather than triglyceride droplets."],
     ["amyloidosis; kidney", "Amyloidosis involves extracellular deposition of misfolded beta-pleated sheet proteins."],
     ["hemosiderosis; bone marrow", "Hemosiderosis is intracellular storage of excess iron-derived hemosiderin granules."]
-  ]),
-  makeQ(7, 9, "Wk 7 Deck: Accumulation of Lipids", "medium", false, "Why is the liver the primary organ affected by steatosis?", [
-    ["synthesize, metabolize, and package lipids; alcohol, toxins, and viruses", "Hepatocellular injury impairs apolipoprotein synthesis and fatty acid oxidation, trapping triglycerides inside hepatocytes."],
-    ["store body fat as specialized adipocytes; metastatic tumor emboli", "Adipocytes store normal triglyceride reserves; hepatocytes only accumulate fat when lipid export is disrupted."],
-    ["synthesize plasma albumin exclusively; dietary iron overload", "Albumin synthesis does not explain triglyceride accumulation in hepatocytes."],
-    ["filter senescent red blood cells; inorganic mercury", "Splenic macrophages clear senescent erythrocytes, and heavy metals do not account for common fatty liver."]
   ]),
   makeQ(7, 9, "Wk 7 Deck: Accumulation of Lipids", "medium", false, "Which fatty liver disease is most prevalent in developed nations, and what can it progress to?", [
     ["non-alcoholic fatty liver disease; non-alcoholic steatohepatitis", "Non-alcoholic fatty liver disease (NAFLD) is linked to insulin resistance and obesity and can advance to inflammatory non-alcoholic steatohepatitis (NASH) and cirrhosis."],
@@ -778,24 +446,12 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["autoimmune destruction of gastric parietal intrinsic factor", "Loss of intrinsic factor causes vitamin B12-deficient pernicious anemia."]
   ]),
 
-  // ================= SUBJECT 10 (Wk 7 — 7 questions) =================
+  // ===== SUBJECT 10: Mineral & Heavy Metal Accumulations (Wk 7) =====
   makeQ(7, 10, "Wk 7 Deck: Accumulation of Minerals", "medium", true, "Precipitation of calcium salts within necrotic or degenerated tissue in the presence of normal serum calcium levels is _______ calcification, whereas calcium deposition in normal tissues due to hypercalcemia is _______ calcification.", [
     ["dystrophic; metastatic", "Dystrophic calcification is driven by local tissue injury, while metastatic calcification is driven by elevated systemic serum calcium."],
     ["metastatic; dystrophic", "Dystrophic occurs in damaged tissue with normocalcemia; metastatic occurs in healthy tissue with hypercalcemia."],
     ["dystrophic; iatrogenic", "Systemic hypercalcemic calcification is termed metastatic rather than iatrogenic."],
     ["metastatic; caseous", "Caseous describes tuberculous necrosis, whereas local calcification of damaged tissue is dystrophic."]
-  ]),
-  makeQ(7, 10, "Wk 7 Deck: Accumulation of Minerals", "medium", false, "How do heavy metals such as lead and mercury primarily disrupt cellular metabolism?", [
-    ["displacing essential divalent mineral cofactors and inhibiting critical enzymes", "Heavy metals bind sulfhydryl groups and substitute for zinc, calcium, or iron coenzymes, halting enzymatic function."],
-    ["stimulating excessive hepatic synthesis of plasma albumin", "Heavy metals impair protein and enzyme function rather than elevating serum albumin."],
-    ["promoting normal alpha-helical folding of extracellular proteins", "Misfolded beta-pleated sheets form amyloid, whereas heavy metals denature cellular enzymes."],
-    ["activating osteoclastic bone resorption via parathyroid hormone", "Osteoclast activation by tumor cytokines characterizes multiple myeloma rather than heavy metal enzyme inhibition."]
-  ]),
-  makeQ(7, 10, "Wk 7 Deck: Accumulation of Minerals", "medium", false, "Chronic environmental lead exposure results in sequestration of lead within _______, where it competes with calcium and can contribute to _______.", [
-    ["bones and teeth; osteopenia and lead lines", "Lead accumulates in bones and teeth and can contribute to osteoporosis."],
-    ["retinal ganglion cells; a cherry-red macular spot", "Retinal ganglioside storage occurs in Tay-Sachs disease rather than lead toxicity."],
-    ["Descemet corneal membrane; Kayser-Fleischer rings", "Kayser-Fleischer rings result from copper deposition in Wilson disease."],
-    ["proximal renal tubules; Bence Jones proteinuria", "Bence Jones light chains occur in multiple myeloma rather than lead poisoning."]
   ]),
   makeQ(7, 10, "Wk 7 Deck: Accumulation of Minerals", "hard", true, "A patient consuming large predatory marine fish develops paresthesias, ataxia, dysarthria, and constricted visual fields. Which toxin is responsible, and how does it differ from thimerosal?", [
     ["methylmercury; bioaccumulates and readily crosses the blood-brain barrier", "Organic methylmercury persists in tissues and penetrates the central nervous system (CNS), whereas thimerosal (ethylmercury) is rapidly cleared."],
@@ -803,38 +459,8 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["inorganic lead; remains restricted to skeletal hydroxyapatite", "Fish consumption transmits organic methylmercury rather than skeletal lead."],
     ["free copper; is excreted rapidly in the urine", "Copper overload is a genetic defect in Wilson disease rather than a fish-borne neurotoxin."]
   ]),
-  makeQ(7, 10, "Wk 7 Deck: Accumulation of Minerals", "medium", false, "Which condition is localized accumulation of golden-brown iron granules within macrophages of a resolving bruise or the spleen?", [
-    ["hemosiderosis", "Hemosiderosis is benign, localized iron deposition derived from phagocytosed hemoglobin without parenchymal organ damage."],
-    ["primary hemochromatosis", "Primary hemochromatosis is a systemic genetic iron-overload disorder causing cirrhosis, diabetes, and skin bronzing."],
-    ["hepatic steatosis", "Steatosis is intracellular accumulation of triglycerides rather than iron-containing hemosiderin."],
-    ["myxedema", "Myxedema is dermal mucopolysaccharide accumulation in severe hypothyroidism."]
-  ]),
-  makeQ(7, 10, "Wk 7 Deck: Accumulation of Minerals", "hard", true, "A 48-year-old man presents with micronodular cirrhosis, new-onset diabetes mellitus, and slate-gray bronze skin hyperpigmentation due to hereditary hemochromatosis. What is the primary definitive treatment to deplete his excess iron stores?", [
-    ["therapeutic phlebotomy", "Removing blood uses stored iron to make new red cells."],
-    ["oral iron with vitamin C", "This would worsen iron overload."],
-    ["high-dose vitamin D", "It does not remove iron."],
-    ["albumin infusion", "It raises oncotic pressure and does not remove iron."]
-  ]),
-  makeQ(7, 10, "Wk 7 Deck: Accumulation of Minerals", "hard", false, "A 22-year-old patient presents with acute hepatitis, resting tremors, behavioral changes, and golden-brown rings encircling the corneal limbus. Impaired biliary excretion of which substance causes this disorder?", [
-    ["copper", "Wilson disease impairs the body's ability to clear copper, which accumulates in the liver and nerves and forms Kayser-Fleischer rings."],
-    ["iron", "Iron overload causes hemochromatosis (bronze diabetes) without corneal Kayser-Fleischer rings."],
-    ["lead", "Lead poisoning damages the brain, nerves, and bones and does not form corneal rings."],
-    ["GM2 gangliosides", "Ganglioside accumulation causes infantile Tay-Sachs neurodegeneration."]
-  ]),
 
-  // ================= SUBJECT 11 (Wk 7 — 6 questions) =================
-  makeQ(7, 11, "Wk 7 Deck: Accumulations of Amyloid", "medium", false, "Amyloidosis develops when soluble proteins misfold into insoluble _______ sheets instead of normal _______ coils, stacking into fibrillar deposits that resist proteolysis.", [
-    ["beta-pleated; alpha-helical", "Misfolded proteins form beta-pleated sheets instead of alpha helices and stack into fibrils that cannot be eliminated."],
-    ["alpha-helical; beta-pleated", "Normal proteins often fold into soluble alpha-helices, whereas pathological amyloid adopts beta-pleated sheets."],
-    ["quaternary globulin; monomeric light-chain", "Immunoglobulin light chains misfold into beta-pleated sheets to form amyloid light-chain (AL) amyloid."],
-    ["triple-helical collagen I; reticular collagen III", "Amyloid consists of misfolded non-collagenous beta-sheet proteins rather than fibrillar collagens."]
-  ]),
-  makeQ(7, 11, "Wk 7 Deck: Accumulations of Amyloid", "medium", false, "Which disease is driven by cortical beta-amyloid plaques, neuroinflammation, and progressive dementia?", [
-    ["Alzheimer disease", "Cleavage of amyloid precursor protein generates neurotoxic beta-amyloid fibrils in Alzheimer dementia."],
-    ["Tay-Sachs disease", "Tay-Sachs is an infantile lysosomal storage disorder caused by GM2 ganglioside accumulation."],
-    ["Wilson disease", "Wilson disease results from toxic copper accumulation in the liver and basal ganglia."],
-    ["kwashiorkor", "Kwashiorkor is severe pediatric protein malnutrition causing hypoalbuminemic edema."]
-  ]),
+  // ===== SUBJECT 11: Amyloidosis & Multiple Myeloma (Wk 7) =====
   makeQ(7, 11, "Wk 7 Deck: Multiple Myeloma & Amyloid Deposits", "hard", false, "A 66-year-old man presents with worsening thoracic back pain, hypercalcemia, monoclonal immunoglobulin light chains in the urine, and punched-out lytic skull lesions. Which cell type is undergoing clonal malignant proliferation?", [
     ["plasma cells", "Malignant bone marrow plasma cells secrete monoclonal immunoglobulins and osteoclast-activating factors."],
     ["osteoblasts", "Myeloma suppresses osteoblasts and stimulates osteoclasts, creating purely lytic bone lesions."],
@@ -847,12 +473,6 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["Reed-Sternberg cells; monoclonal M spike", "Reed-Sternberg cells are binucleate giant cells diagnostic of Hodgkin lymphoma."],
     ["Bence Jones proteins; cherry-red macula", "A cherry-red macular spot is characteristic of Tay-Sachs sphingolipidosis."]
   ]),
-  makeQ(7, 11, "Wk 7 Deck: Multiple Myeloma & Amyloid Deposits", "medium", true, "Peripheral blood smears in multiple myeloma display erythrocytes stacked like coins (rouleaux formation) because high levels of monoclonal paraprotein _______ their negative surface charge.", [
-    ["neutralize", "Monoclonal proteins neutralize the negative charge on red blood cells, allowing them to stack like coins."],
-    ["amplify", "Increasing negative surface charge would increase electrostatic repulsion and prevent rouleaux stacking."],
-    ["oxidize", "Rouleaux formation is an electrostatic charge-shielding phenomenon rather than membrane lipid oxidation."],
-    ["calcify", "Erythrocytes do not undergo calcification to form rouleaux stacks."]
-  ]),
   makeQ(7, 11, "Wk 7 Deck: Multiple Myeloma & Amyloid Deposits", "medium", true, "Cytokines from malignant plasma cells stimulate which cells to produce punched-out radiolucent bone defects in multiple myeloma?", [
     ["osteoclasts to resorb trabecular and cortical bone", "Malignant plasma cells stimulate osteoclast bone resorption without new bone formation, producing punched-out lytic lesions."],
     ["osteoblasts to deposit dense sclerotic woven bone", "Osteoblastic activity produces radiopaque white lesions rather than punched-out lytic defects."],
@@ -860,18 +480,12 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["platelets to form occlusive arteriolar thrombi", "Osteolytic defects result from cytokine-driven osteoclast activation rather than platelet thrombosis."]
   ]),
 
-  // ================= SUBJECT 12 (Wk 7 — 14 questions) =================
+  // ===== SUBJECT 12: Vitamin & Mineral Deficiencies (Wk 7) =====
   makeQ(7, 12, "Wk 7 Deck: Nutritional Deficiencies", "medium", false, "Why do fat-soluble vitamins carry a substantially higher risk of toxicity than water-soluble vitamins?", [
     ["they are stored in liver and fat", "Stored vitamins accumulate, while water-soluble excess is largely lost in urine."],
     ["they misfold into amyloid fibrils", "Vitamins do not form amyloid."],
     ["they displace iron from hemoglobin", "This is not a vitamin property."],
     ["they cannot be absorbed with dietary fat", "They are absorbed with dietary lipids."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Water-Soluble Vitamin Deficiencies", "hard", false, "A patient with severe chronic alcoholism presents with ophthalmoplegia, ataxia, and confabulation, whereas another malnourished patient presents with symmetric peripheral neuropathy without edema. Which syndromes are these, respectively?", [
-    ["Wernicke-Korsakoff syndrome; dry beriberi", "Severe thiamine (vitamin B1) deficiency causes Wernicke-Korsakoff psychosis, and dry beriberi causes neuropathy without edema."],
-    ["wet beriberi; pellagra", "Wet beriberi causes high-output heart failure with pitting edema, and pellagra is niacin (vitamin B3) deficiency."],
-    ["dry beriberi; pernicious anemia", "Pernicious anemia results from vitamin B12 malabsorption rather than thiamine (vitamin B1) deficiency."],
-    ["pellagra; Wernicke-Korsakoff syndrome", "Niacin (vitamin B3) deficiency causes pellagra, whereas thiamine (vitamin B1) deficiency causes Wernicke-Korsakoff syndrome."]
   ]),
   makeQ(7, 12, "Wk 7 Deck: Water-Soluble Vitamin Deficiencies", "medium", false, "Which finding and which failing system distinguish wet beriberi from dry beriberi?", [
     ["peripheral pitting edema; cardiovascular", "Wet beriberi affects the cardiovascular system and produces edema, whereas dry beriberi affects the nervous system."],
@@ -879,80 +493,14 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["hemolytic anemia; hematologic", "Oxidative hemolytic anemia results from vitamin E deficiency."],
     ["keratomalacia; ocular", "Corneal softening (keratomalacia) results from severe vitamin A deficiency."]
   ]),
-  makeQ(7, 12, "Wk 7 Deck: Water-Soluble Vitamin Deficiencies", "medium", false, "Angular cheilosis, magenta glossitis, corneal vascularization, and seborrheic dermatitis result from deficiency of which vitamin?", [
-    ["B2", "Riboflavin (vitamin B2) is required for flavin mononucleotide (FMN) and flavin adenine dinucleotide (FAD) coenzymes; deficiency affects mucocutaneous surfaces."],
-    ["B1", "Thiamine (vitamin B1) deficiency produces dry/wet beriberi and Wernicke-Korsakoff syndrome."],
-    ["B9", "Folate (vitamin B9) deficiency causes megaloblastic anemia and fetal neural tube defects."],
-    ["K", "Vitamin K deficiency impairs clotting factor synthesis, causing hemorrhage."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Water-Soluble Vitamin Deficiencies", "easy", false, "Severe niacin (vitamin B3) deficiency produces pellagra, which is characterized by the classic clinical tetrad of _______, _______, _______, and _______.", [
-    ["diarrhea; dermatitis; dementia; death", "Loss of nicotinamide adenine dinucleotide (NAD+ and NADP+) coenzymes impairs high-turnover gastrointestinal, epidermal, and neural tissues."],
-    ["dysphagia; diplopia; dysarthria; death", "Bulbar cranial nerve palsies do not constitute the four Ds of pellagra."],
-    ["dehydration; delirium; diabetes; death", "Diabetes is not part of the niacin (vitamin B3) deficiency tetrad."],
-    ["dystrophy; dysuria; dyspnea; death", "Muscular dystrophy and dysuria are unrelated to pellagra."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Water-Soluble Vitamin Deficiencies", "hard", false, "A pregnant woman with a poor intake of leafy green vegetables has low folate levels. Which fetal defect is most strongly associated?", [
-    ["neural tube defect", "Folate is needed for neural tube closure."],
-    ["hemorrhagic disease", "This follows vitamin K deficiency."],
-    ["cretinism", "This follows iodine deficiency in infants."],
-    ["rickets", "This follows vitamin D deficiency."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Water-Soluble Vitamin Deficiencies", "hard", false, "A strict vegan patient presents with symmetric stocking-glove paresthesias and loss of vibration sense mimicking peripheral radiculopathy despite normal lumbar spine magnetic resonance imaging. Deficiency of which vitamin should be suspected?", [
-    ["vitamin B12", "Vitamin B12 (cobalamin) deficiency causes numbness and tingling in the hands and feet that is easily mistaken for spinal or peripheral nerve disease on magnetic resonance imaging (MRI)."],
-    ["vitamin C", "Ascorbic acid (vitamin C) deficiency causes scurvy with perifollicular hemorrhage and bleeding gums rather than dorsal column neuropathy."],
-    ["vitamin A", "Retinol (vitamin A) deficiency causes night blindness and xerophthalmia rather than stocking-glove paresthesias."],
-    ["dietary iodine", "Iodine deficiency produces hypothyroidism and goiter rather than subacute combined degeneration."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Water-Soluble Vitamin Deficiencies", "hard", false, "A man with a diet lacking fresh produce presents with bleeding gums, loose teeth, and poor wound healing. Which vitamin deficiency is responsible, and which process is impaired?", [
-    ["vitamin C; collagen synthesis and wound healing", "Vitamin C (ascorbic acid) is required for collagen synthesis and wound healing, and deficiency causes scurvy with bleeding gums and loose teeth."],
-    ["vitamin D; intestinal calcium and phosphate absorption", "Impaired calcium absorption from vitamin D deficiency causes rickets or osteomalacia."],
-    ["vitamin B3; hepatic synthesis of plasma albumin", "Vitamin B3 (niacin) forms nicotinamide adenine dinucleotide (NAD+/NADP+) coenzymes and causes pellagra when deficient."],
-    ["elemental iron; hemoglobin oxygen transport", "Iron deficiency causes microcytic hypochromic anemia rather than defective collagen hydroxylation."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Fat-Soluble Vitamin Deficiencies", "medium", false, "Progressive ocular manifestations of vitamin A deficiency advance sequentially from night blindness (_______) to conjunctival dryness (_______) to corneal ulceration and softening (_______).", [
-    ["nyctalopia; xerophthalmia; keratomalacia", "Depletion of retinal rhodopsin causes nyctalopia, followed by squamous metaplasia of lacrimal ducts and corneal liquefaction."],
-    ["xerophthalmia; keratomalacia; nyctalopia", "Night blindness (nyctalopia) is the earliest symptom, preceding xerophthalmia and keratomalacia."],
-    ["keratomalacia; nyctalopia; xerophthalmia", "Keratomalacia represents end-stage corneal destruction rather than the initial presentation."],
-    ["cheilosis; glossitis; myxedema", "Cheilosis and glossitis indicate B-vitamin deficiency, and myxedema indicates hypothyroidism."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Fat-Soluble Vitamin Deficiencies", "hard", false, "A patient with fat malabsorption develops fragile red cells from free radical damage to their membranes. Which anemia results?", [
-    ["hemolytic anemia", "Vitamin E (alpha-tocopherol) is an antioxidant that protects the red blood cell membrane from oxidation, and deficiency causes hemolytic anemia."],
-    ["microcytic hypochromic anemia", "Microcytic anemia results from iron deficiency or thalassemia rather than membrane peroxidation."],
-    ["megaloblastic anemia", "Megaloblastic anemia is caused by impaired deoxyribonucleic acid (DNA) synthesis in folate or vitamin B12 deficiency."],
-    ["neonatal hemorrhagic disease", "Hemorrhagic disease of the newborn results from vitamin K deficiency."]
-  ]),
   makeQ(7, 12, "Wk 7 Deck: Fat-Soluble Vitamin Deficiencies", "hard", true, "A newborn who received no prophylaxis at birth bleeds from the umbilical stump. Deficiency of which vitamin is responsible?", [
     ["vitamin K", "Factors II, VII, IX, and X require vitamin K, and newborns may lack it."],
     ["vitamin E", "Deficiency causes hemolytic anemia."],
     ["vitamin C", "Deficiency causes scurvy and poor wound healing."],
     ["vitamin A", "Deficiency causes night blindness and xerophthalmia."]
   ]),
-  makeQ(7, 12, "Wk 7 Deck: Fat-Soluble Vitamin Deficiencies", "easy", false, "Which vitamin deficiency is most prevalent in the United States, and what is its primary natural source?", [
-    ["vitamin D; sunlight exposure", "It is the most prevalent deficiency, and skin makes it under ultraviolet B light."],
-    ["vitamin C; citrus fruit", "Deficiency is less prevalent."],
-    ["vitamin K; leafy greens", "Deficiency is uncommon in healthy adults."],
-    ["vitamin A; orange vegetables", "Deficiency is less prevalent in the United States."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Mineral Deficiencies", "hard", false, "An adult with low dietary iodine develops a diffuse neck mass. Why does the thyroid enlarge?", [
-    ["low hormone output raises TSH secretion", "Loss of negative feedback raises thyroid-stimulating hormone, which drives gland growth."],
-    ["excess hormone output suppresses TSH", "Iodine deficiency lowers hormone output."],
-    ["mast cell histamine causes follicular edema", "Goiter is not an allergic process."],
-    ["parathyroid hormone deposits calcium in follicles", "This pathway does not produce goiter."]
-  ]),
-  makeQ(7, 12, "Wk 7 Deck: Mineral Deficiencies", "hard", false, "A woman with heavy menses takes iron with coffee and milk without improvement. Which explanation is correct?", [
-    ["caffeine and calcium inhibit iron absorption", "Take iron apart from both; vitamin C aids absorption."],
-    ["vitamin C and protein block iron absorption", "Vitamin C improves non-heme iron absorption."],
-    ["milk converts iron into insoluble amyloid", "Iron does not form amyloid."],
-    ["coffee destroys intrinsic factor in the stomach", "Intrinsic factor relates to vitamin B12."]
-  ]),
 
-  // ================= SUBJECT 13 (Wk 8 — 27 questions) =================
-  makeQ(8, 13, "Wk 8 Deck: Growth Abnormalities: Revisited", "hard", false, "An open-mouth radiograph shows a C2 vertebra that never formed an odontoid process. Which term and cervical technique choice apply?", [
-    ["aplasia; low-force instrument adjusting", "The dens failed to form, so instability makes manual thrusting risky."],
-    ["atrophy; manual rotational thrusting", "Atrophy is shrinkage of formed tissue, and thrusting is unsafe."],
-    ["hypertrophy; high-velocity thrusting", "Hypertrophy is enlargement of cells."],
-    ["metaplasia; manual long-axis thrusting", "Metaplasia is a change of cell type."]
-  ]),
+  // ===== SUBJECT 13: Neoplasia: Growth Abnormalities, Benign vs Malignant & Staging (Wk 8) =====
   makeQ(8, 13, "Wk 8 Deck: Anaplasia to Cancer", "easy", false, "Which classification and stage describe severely dysplastic epithelial cells confined above an intact basement membrane?", [
     ["carcinoma in situ; stage 0", "Grade 4 dysplasia that has not broken the basement membrane is pre-invasive and therefore stage 0."],
     ["invasive carcinoma; stage I", "Stage I begins only once cells break through the basement membrane, which has not occurred here."],
@@ -964,60 +512,6 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["interleukin-10; invasion", "Interleukin-10 (IL-10) is an anti-inflammatory cytokine from regulatory T cells (Treg cells) and does not drive macrophage-mediated tissue killing."],
     ["tumor necrosis factor; encapsulation", "Malignant tumors are nonencapsulated; encapsulation is a benign feature."],
     ["interleukin-4; encapsulation", "Interleukin-4 (IL-4) is a T helper 2 (Th2) cytokine that promotes immunoglobulin E (IgE) class switching and has no role here."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Anaplasia to Cancer", "medium", false, "Cellular proliferation that fails to differentiate, resulting in disorganized cells resembling those of an embryo, is termed _______.", [
-    ["anaplasia", "Anaplasia represents complete loss of cellular differentiation and is an irreversible hallmark of malignancy."],
-    ["aplasia", "Aplasia is developmental failure of an organ or structure to form."],
-    ["agenesis", "Agenesis is complete absence of an organ and its primordium during embryonic development."],
-    ["metastasis", "Metastasis is the spread of malignant cells to discontinuous distant sites."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Neoplastic Transformation", "medium", false, "How does hyperplasia differ from a benign neoplasm?", [
-    ["a response to a stressor; an error in growth regulation", "Hyperplasia is an adaptive increase in cell number to maintain homeostasis, whereas neoplasia grows without being told to stop."],
-    ["an error in growth regulation; a response to a stressor", "These definitions are inverted; hyperplasia is the adaptive response."],
-    ["an irreversible malignant change; a reversible adaptation", "Hyperplasia is not malignant, and benign tumors are not adaptive responses."],
-    ["a loss of cell differentiation; an increase in cell size", "Hyperplasia increases cell number, and benign tumors retain mature, well-differentiated cells."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Neoplastic Transformation", "medium", false, "Which set of features describes a benign neoplasm?", [
-    ["encapsulated, slow growing, well differentiated", "Benign tumors are contained by a capsule, grow slowly, and retain mature recognizable cells."],
-    ["nonencapsulated, rapid growing, poorly differentiated", "This describes a malignant neoplasm."],
-    ["encapsulated, rapid growing, anaplastic", "Anaplastic cells and rapid growth are malignant features."],
-    ["nonencapsulated, slow growing, invasive", "Invasion through surrounding tissue is characteristic of malignancy."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Neoplastic Transformation", "hard", false, "A slow-growing, encapsulated mass of mature, well-differentiated cells is found compressing the meninges and produces progressive headaches. Which statement best explains why this benign tumor is clinically dangerous?", [
-    ["its health threat depends on size and location, not cell type", "Benign cells are not inherently harmful, but limited space in the meninges means any mass compresses vital structures."],
-    ["it secretes tumor necrosis factor that destroys the surrounding normal tissue", "Tumor necrosis factor (TNF)-mediated destruction of nearby tissue is a feature of malignant anaplastic tumors."],
-    ["it is nonencapsulated and invades the brain parenchyma", "Benign tumors are encapsulated and noninvasive."],
-    ["it lacks adhesion molecules and will metastasize early", "Loss of adhesion molecules is a malignant characteristic."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Neoplastic Transformation", "medium", false, "Malignant cells detach from the primary tumor and enter blood or lymph because they lack which molecules?", [
-    ["adhesion molecules", "Without adhesion molecules cells do not stay stuck together and can spread by blood, lymph, or body cavity seeding."],
-    ["growth signals", "Cancer cells are self-sufficient in growth signals rather than lacking them."],
-    ["angiogenic factors", "Cancer cells have sustained angiogenesis, which feeds growth but does not explain detachment."],
-    ["resistance to apoptosis", "Cancer cells gain resistance to apoptosis rather than lacking it."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Cells Characteristics", "medium", false, "How do malignant cells obtain the blood supply that diverts nutrients and explains unexplained weight loss?", [
-    ["sustained angiogenesis", "Tumors form their own vessels to divert nutrients and oxygen from the host."],
-    ["dystrophic calcification", "Calcification is mineral deposition in damaged tissue and does not supply nutrients."],
-    ["hydropic change", "Hydropic change is reversible intracellular swelling from water influx."],
-    ["pyroptosis", "Pyroptosis is inflammatory programmed cell death and does not create blood supply."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Cells Characteristics", "medium", false, "Cancer cells that proliferate without external growth factors and ignore stop signals have acquired self-sufficiency of growth signals and _______.", [
-    ["insensitivity to antigrowth signals", "Cancer cells grow on their own stimuli and cannot be told to stop, giving limitless replicative potential."],
-    ["sensitivity to antigrowth signals", "Sensitivity would restrain growth, the opposite of the cancer phenotype."],
-    ["dependence on adhesion molecules", "Malignant cells lack adhesion molecules."],
-    ["susceptibility to apoptosis", "Cancer cells resist apoptosis."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Cells Characteristics", "hard", false, "Why does chemotherapy commonly cause hair loss?", [
-    ["halts growth in all rapidly dividing cells, not just cancer cells", "Chemotherapy kills or stops growth throughout the body, including hair follicles."],
-    ["selectively activates natural killer cells in the scalp", "Chemotherapy is not selective for tumor cells and does not target the scalp."],
-    ["induces p53 mutations in follicular cells", "Chemotherapy is not designed to mutate the p53 gene."],
-    ["triggers immunoglobulin E-mediated mast cell degranulation", "Hair loss is not an immunoglobulin E (IgE)-mediated allergic reaction."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Definitions", "medium", false, "Which pair names a mutated gene that drives uncontrolled division and the agents (radiation, viruses, chemicals) that cause such mutations?", [
-    ["oncogene; carcinogens", "Oncogenes are mutated cancer-associated genes, and carcinogens are the agents that pull the trigger."],
-    ["carcinogen; oncogenes", "These terms are transposed."],
-    ["oncogene; antigens", "Antigens are immune-recognized molecules and not mutagenic agents."],
-    ["proto-oncogene; teratogens", "Teratogens cause birth defects rather than driving oncogene mutation."]
   ]),
   makeQ(8, 13, "Wk 8 Deck: Cancer Definitions", "medium", true, "The p53 tumor suppressor gene protects against cancer primarily by _______.", [
     ["regulating cell growth and repairing damaged deoxyribonucleic acid", "The p53 gene acts like the cell's police department, surveilling growth and repairing damaged deoxyribonucleic acid (DNA)."],
@@ -1037,12 +531,6 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["tumor size only; lymph node count only", "Stage encompasses tumor size, node involvement, and metastasis, and grade concerns cell appearance."],
     ["age at diagnosis; tissue of origin", "Neither grade nor stage describes patient age or tissue of origin."]
   ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Definitions", "easy", false, "What does the letter N designate in the tumor, node, and metastasis cancer staging system?", [
-    ["lymph node involvement", "In the TNM (tumor, node, metastasis) staging system, T is tumor size, N is nodes, and M is metastasis."],
-    ["tumor necrosis", "Necrosis is not part of the tumor, node, metastasis (TNM) system."],
-    ["distant metastasis", "Distant metastasis is the M component of the tumor, node, metastasis (TNM) system."],
-    ["nuclear grade", "Nuclear appearance relates to grade, not tumor, node, metastasis (TNM) stage."]
-  ]),
   makeQ(8, 13, "Wk 8 Deck: Cancer Definitions", "medium", true, "What defines stage IV cancer?", [
     ["metastasis to a distant location", "Stage IV indicates the cancer has traveled through blood or lymph to a distant site."],
     ["cells confined above the basement membrane", "This describes carcinoma in situ, or stage 0."],
@@ -1061,222 +549,94 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["small; single", "Metastatic disease typically presents as multiple lesions."],
     ["large; multiple", "Secondary tumors are characteristically small."]
   ]),
-  makeQ(8, 13, "Wk 8 Deck: Metastases", "medium", true, "Which organ is NOT among the five most common sites of metastasis?", [
-    ["spleen", "The common sites are lung, liver, bone, brain, and adrenal glands."],
-    ["liver", "The liver is one of the five most common metastatic sites."],
-    ["brain", "The brain is one of the five most common metastatic sites."],
-    ["adrenal glands", "The adrenal glands are one of the five most common metastatic sites."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Prevalence", "medium", false, "Which cancer causes the most cancer deaths in both men and women, and roughly what percentage of cases is attributable to smoking?", [
-    ["lung; 90", "Lung cancer causes the most cancer deaths in both sexes and is among the most preventable."],
-    ["breast; 90", "Breast cancer is the most commonly diagnosed in women but is not the leading cause of cancer death."],
-    ["prostate; 50", "Prostate cancer is the most commonly diagnosed in men but is not the leading cause of cancer death."],
-    ["colorectal; 10", "Colorectal cancer is common but is not the leading cause of cancer death."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Prevalence", "medium", false, "Which cancers are most commonly diagnosed in males and females, respectively?", [
-    ["prostate; breast", "Prevalence is not the same as mortality; prostate and breast lead diagnoses, followed by lung and colorectal."],
-    ["lung; breast", "Lung cancer is the leading cause of cancer death, not the most commonly diagnosed in males."],
-    ["prostate; lung", "Breast, not lung, is the most commonly diagnosed in females."],
-    ["colorectal; colorectal", "Colorectal cancer ranks third in both sexes."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Cancer Prevalence", "medium", true, "Of all diagnosed cancers, carcinomas of epithelial origin account for approximately _______ percent, far exceeding sarcomas of connective tissue.", [
-    ["90", "Carcinomas make up about 90% of diagnoses; sarcomas are comparatively rare."],
-    ["50", "Carcinomas are far more common than an even split with sarcomas would suggest."],
-    ["25", "This understates carcinoma prevalence by a wide margin."],
-    ["10", "About 10% is closer to the share of non-carcinoma cancers than to carcinomas."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Nomenclature of Neoplasms", "medium", false, "Which pair names a benign tumor of bone and a benign tumor of fat cells?", [
-    ["osteoma; lipoma", "Benign tumors take the tissue prefix plus the suffix -oma."],
-    ["osteosarcoma; liposarcoma", "-sarcoma denotes malignant connective tissue tumors."],
-    ["adenoma; lipoma", "Adenoma is a benign glandular tumor, not a bone tumor."],
-    ["osteoma; carcinoma", "Carcinoma denotes malignancy of epithelial tissue."]
-  ]),
   makeQ(8, 13, "Wk 8 Deck: Nomenclature of Neoplasms", "medium", true, "Which pair names cancer of epithelial tissue and cancer of connective tissue such as bone, cartilage, or muscle?", [
     ["carcinoma; sarcoma", "Carcinomas arise from epithelium and sarcomas from connective tissue."],
     ["sarcoma; carcinoma", "These terms are transposed."],
     ["carcinoma; lymphoma", "Lymphoma is a malignancy of lymphocytes, not connective tissue."],
     ["adenoma; sarcoma", "Adenoma is a benign glandular tumor."]
   ]),
-  makeQ(8, 13, "Wk 8 Deck: Nomenclature of Neoplasms", "medium", true, "Which pair names a malignant tumor of glandular epithelium and a malignant tumor of cartilage?", [
-    ["adenocarcinoma; chondrosarcoma", "Glands are epithelial (carcinoma) and cartilage is connective tissue (sarcoma)."],
-    ["adenoma; chondroma", "These are the benign names."],
-    ["adenosarcoma; chondrocarcinoma", "The carcinoma and sarcoma suffixes are swapped for the tissue types."],
-    ["adenocarcinoma; chondroma", "Chondroma is the benign cartilage tumor."]
-  ]),
-  makeQ(8, 13, "Wk 8 Deck: Nomenclature of Neoplasms", "hard", false, "Despite ending in -oma, which neoplasm is malignant?", [
-    ["myeloma", "Myeloma is a malignant plasma cell neoplasm despite its suffix."],
-    ["osteoma", "This is a benign bone tumor."],
-    ["adenoma", "This is a benign glandular tumor."],
-    ["lipoma", "This is a benign fat tumor."]
-  ]),
 
-  // ================= SUBJECT 14: BLOOD, LYMPH & BONE CANCERS (Wk 8) =================
-  makeQ(8, 14, S, "medium", true, "A 3-year-old child with an aggressive acute leukemia most likely has _______, whereas an asymptomatic 70-year-old found incidentally has _______.", [
-    ["acute lymphocytic leukemia; chronic lymphocytic leukemia", "Acute lymphocytic leukemia (ALL) peaks in children under 5, and chronic lymphocytic leukemia (CLL) occurs in the elderly and is often asymptomatic."],
-    ["chronic myelogenous leukemia; acute myelogenous leukemia", "Chronic myelogenous leukemia (CML) is seen in older adults and acute myelogenous leukemia (AML) in young adults."],
-    ["acute myelogenous leukemia; chronic myelogenous leukemia", "Acute myelogenous leukemia (AML) occurs in young adults, not toddlers."],
-    ["chronic lymphocytic leukemia; acute lymphocytic leukemia", "These pairings are inverted by age."]
-  ]),
-  makeQ(8, 14, S, "easy", false, "Compared with chronic leukemias, acute leukemias are generally _______ and require _______ treatment.", [
-    ["faster growing; more immediate", "Acute leukemias progress rapidly and need prompt treatment."],
-    ["slower growing; more immediate", "Slow growth defines chronic leukemias."],
-    ["faster growing; delayed", "Rapid growth demands prompt treatment."],
-    ["slower growing; delayed", "This describes chronic leukemia."]
-  ]),
-  makeQ(8, 14, S, "hard", true, "A lymph node biopsy reveals large, abnormal, cancerous B lymphocytes with a distinctive appearance. This neoplasm is _______ because of the presence of _______ cells.", [
-    ["Hodgkin lymphoma; Reed-Sternberg", "Reed-Sternberg cells are large abnormal B cells diagnostic of Hodgkin lymphoma."],
-    ["non-Hodgkin lymphoma; Reed-Sternberg", "Non-Hodgkin lymphoma lacks Reed-Sternberg cells."],
-    ["Burkitt lymphoma; Reed-Sternberg", "Burkitt lymphoma is a non-Hodgkin type with a starry sky pattern and no Reed-Sternberg cells."],
-    ["multiple myeloma; Reed-Sternberg", "Myeloma arises from plasma cells, not Reed-Sternberg cells."]
-  ]),
-  makeQ(8, 14, S, "medium", false, "Non-Hodgkin lymphoma tends to be more aggressive and less treatable than Hodgkin lymphoma because it _______.", [
-    ["lacks Reed-Sternberg cells and is harder to identify and predict", "Absence of the recognizable cell makes the disease less predictable."],
-    ["contains Reed-Sternberg cells that resist apoptosis", "Reed-Sternberg cells define Hodgkin lymphoma."],
-    ["arises exclusively from plasma cells", "Plasma cell cancer is multiple myeloma."],
-    ["is always caused by Epstein-Barr virus", "Only Burkitt lymphoma is linked to Epstein-Barr virus (EBV)."]
-  ]),
-  makeQ(8, 14, S, "medium", true, "A non-Hodgkin lymphoma linked to Epstein-Barr virus that shows macrophages interspersed among malignant cells in a starry sky pattern is _______.", [
-    ["Burkitt lymphoma", "The starry sky appearance and Epstein-Barr virus (EBV) association are the hallmarks of Burkitt lymphoma."],
-    ["Hodgkin lymphoma", "Hodgkin lymphoma is defined by Reed-Sternberg cells."],
-    ["acute lymphocytic leukemia", "Acute lymphocytic leukemia (ALL) is a leukemia of children under 5 without the starry sky pattern."],
-    ["Ewing sarcoma", "Ewing sarcoma is a primary bone tumor of the diaphysis."]
-  ]),
-  makeQ(8, 14, S, "medium", true, "The four most common primary bone cancers, in descending order of prevalence, are _______.", [
-    ["multiple myeloma, osteosarcoma, chondrosarcoma, Ewing sarcoma", "The acronym MOCE (Multiple myeloma, Osteosarcoma, Chondrosarcoma, Ewing sarcoma) lists them in order of prevalence."],
-    ["osteosarcoma, multiple myeloma, Ewing sarcoma, chondrosarcoma", "Multiple myeloma is the most common primary bone cancer."],
-    ["chondrosarcoma, osteosarcoma, multiple myeloma, Ewing sarcoma", "Chondrosarcoma is third in prevalence."],
-    ["Ewing sarcoma, chondrosarcoma, osteosarcoma, multiple myeloma", "This reverses the order of prevalence."]
-  ]),
-  makeQ(8, 14, S, "medium", true, "Which pair of primary bone cancers typically affects older adults?", [
-    ["multiple myeloma and chondrosarcoma", "The pattern runs older, younger, older, younger across the MOCE (Multiple myeloma, Osteosarcoma, Chondrosarcoma, Ewing sarcoma) list."],
-    ["osteosarcoma and Ewing sarcoma", "These two typically affect younger patients."],
-    ["multiple myeloma and Ewing sarcoma", "Ewing sarcoma affects ages 10 to 20."],
-    ["osteosarcoma and chondrosarcoma", "Osteosarcoma affects ages 10 to 30."]
-  ]),
-  makeQ(8, 14, S, "hard", true, "A 16-year-old athlete presents with knee pain and a bone lesion at the metaphysis of the distal femur, arising from mesenchymal cells. This is most consistent with _______.", [
-    ["osteosarcoma", "Osteosarcoma favors the metaphysis of long bones in ages 10 to 30."],
-    ["chondrosarcoma", "Chondrosarcoma arises from cartilage in the pelvis and femur of ages 30 to 60."],
-    ["Ewing sarcoma", "Ewing sarcoma favors the diaphysis rather than the metaphysis."],
-    ["multiple myeloma", "Multiple myeloma affects older adults and the flat bones and spine."]
-  ]),
-  makeQ(8, 14, S, "hard", true, "A 50-year-old patient has a large cartilage-derived mass in the pelvis extending into the proximal femur. The most likely diagnosis is _______.", [
-    ["chondrosarcoma", "Chondrosarcoma arises from cartilage, favors the pelvis and femur, and affects ages 30 to 60."],
-    ["osteosarcoma", "Osteosarcoma arises from mesenchymal cells in younger patients, typically at the metaphysis."],
-    ["Ewing sarcoma", "Ewing sarcoma occurs in ages 10 to 20 in the diaphysis."],
-    ["lipoma", "A lipoma is a benign tumor of fat cells."]
-  ]),
-  makeQ(8, 14, S, "hard", true, "A 14-year-old presents with fever, localized redness, swelling, and a diaphyseal femur lesion with onion-skin periosteal reaction; antibiotics fail. The diagnosis is _______.", [
-    ["Ewing sarcoma", "Ewing sarcoma is aggressive, affects the diaphysis of ages 10 to 20, and mimics infection."],
-    ["osteomyelitis", "Osteomyelitis is the infection that Ewing sarcoma mimics; antibiotic failure argues against it."],
-    ["osteosarcoma", "Osteosarcoma favors the metaphysis rather than the diaphysis."],
-    ["multiple myeloma", "Multiple myeloma affects older adults."]
-  ]),
-  makeQ(8, 14, S, "medium", true, "Lytic bone metastases most commonly originate from _______ and _______ cancers, which activate _______.", [
-    ["lung; breast; osteoclasts", "Lytic metastasis breaks down bone, appearing dark on radiographs."],
-    ["prostate; lung; osteoblasts", "Prostate cancer causes blastic rather than lytic metastasis."],
-    ["breast; prostate; osteoclasts", "Prostate cancer causes blastic metastasis."],
-    ["lung; breast; osteoblasts", "Osteoblast activation produces blastic, not lytic, lesions."]
-  ]),
-  makeQ(8, 14, S, "hard", true, "A 68-year-old man with prostate cancer has a single, strikingly white lumbar vertebra on radiograph. Which mechanism best explains this finding?", [
-    ["cancer cells activate osteoblasts, adding bone and producing an ivory white vertebra", "Blastic metastasis builds bone, which appears whiter on radiograph."],
-    ["cancer cells activate osteoclasts, removing bone and producing lytic lesions", "Osteoclast activation produces dark lytic lesions, characteristic of lung and breast metastases."],
-    ["plasma cells secrete light chains that deposit as amyloid in the vertebra", "Light chain amyloid is a feature of multiple myeloma."],
-    ["Reed-Sternberg cells replace marrow with caseous necrosis", "Reed-Sternberg cells cause ivory vertebra through osteoblast activation, not caseous necrosis."]
-  ]),
-  makeQ(8, 14, S, "medium", false, "In Hodgkin disease involving the spine, Reed-Sternberg cells activate _______, producing the same radiographic sign seen with _______.", [
-    ["osteoblasts; blastic prostate metastasis", "Both produce an ivory white vertebra through bone deposition."],
-    ["osteoclasts; lytic lung metastasis", "Osteoclast activation causes lytic lesions rather than an ivory vertebra."],
-    ["osteoblasts; multiple myeloma", "Multiple myeloma activates osteoclasts and produces punched-out lesions."],
-    ["osteoclasts; blastic prostate metastasis", "Blastic metastasis activates osteoblasts."]
-  ]),
-  makeQ(8, 14, T, "medium", false, "Cancer found in bone is most often _______ rather than _______.", [
-    ["metastatic from another site; a primary bone tumor", "Primary bone cancers are less common than metastases to bone."],
-    ["a primary bone tumor; metastatic from another site", "Metastasis to bone is more common than a tumor originating in bone."],
-    ["a benign osteoma; a malignant sarcoma", "Benign osteomas are not the typical cancer finding in bone."],
-    ["a leukemia; a lymphoma", "Hematologic malignancies are not the usual explanation for a bone tumor."]
-  ]),
-  makeQ(8, 14, S, "medium", false, "In addition to Bence Jones proteinuria, rouleaux formation, and lytic lesions, multiple myeloma is associated with which anemia classification?", [
+  // ===== SUBJECT 14: Blood, Lymph & Bone Cancers (Wk 7) =====
+  makeQ(7, 14, "Wk 7 Deck: Multiple Myeloma & Amyloid Deposits", "medium", true, "In addition to Bence Jones proteinuria, rouleaux formation, and lytic lesions, multiple myeloma is associated with which anemia classification?", [
     ["normocytic anemia", "Healthy marrow cells are crowded out, producing normocytic anemia."],
     ["microcytic hypochromic anemia", "This pattern is typical of iron deficiency."],
     ["macrocytic megaloblastic anemia", "This pattern is typical of folate or vitamin B12 deficiency."],
     ["hemolytic anemia", "Hemolytic anemia is characteristic of vitamin E deficiency."]
   ]),
-
-  // ===================== GAP-FILL FOR WEEKS 6 & 7 =====================
-  makeQ(6, 0, S, "medium", false, "In the spinal reflex that constricts blood vessels after skin injury, the signal travels from the skin receptor to an afferent neuron, then to a _______, then to an efferent neuron and arterial smooth muscle.", [
-    ["synapse in the spinal cord", "Reflex pathways relay in the spinal cord, which is why neurogenic signaling is so fast."],
-    ["synapse in the cerebral cortex", "Conscious cortical processing is too slow for a protective reflex."],
-    ["hormonal cascade from the adrenal gland", "Hormonal signaling is chemical and slower than a neural reflex."],
-    ["platelet granule release", "Platelet release is a chemical step of hemostasis and not part of the reflex arc."]
+  makeQ(8, 14, "Wk 8 Deck: Blood & Lymph Pathologies", "hard", true, "A 3-year-old child has an aggressive acute leukemia, and an asymptomatic 70-year-old has an incidental leukemia. Which diagnoses are most likely, respectively?", [
+    ["acute lymphocytic leukemia; chronic lymphocytic leukemia", "Acute lymphocytic leukemia (ALL) peaks in children under 5, and chronic lymphocytic leukemia (CLL) occurs in the elderly and is often asymptomatic."],
+    ["chronic myelogenous leukemia; acute myelogenous leukemia", "Chronic myelogenous leukemia (CML) is seen in older adults and acute myelogenous leukemia (AML) in young adults."],
+    ["acute myelogenous leukemia; chronic myelogenous leukemia", "Acute myelogenous leukemia (AML) occurs in young adults, not toddlers."],
+    ["chronic lymphocytic leukemia; acute lymphocytic leukemia", "These pairings are inverted by age."]
   ]),
-  makeQ(6, 3, S, "easy", false, "The Latin terms calor and rubor correspond to _______ and _______, respectively.", [
-    ["heat; redness", "Calor means heat and rubor means redness (erythema)."],
-    ["redness; heat", "These terms are transposed."],
-    ["swelling; pain", "Swelling is tumor and pain is dolor."],
-    ["pain; altered function", "Pain is dolor and altered function is functio laesa."]
+  makeQ(8, 14, "Wk 8 Deck: Blood & Lymph Pathologies", "easy", false, "Compared with chronic leukemias, acute leukemias are generally _______ and require _______ treatment.", [
+    ["faster growing; more immediate", "Acute leukemias progress rapidly and need prompt treatment."],
+    ["slower growing; more immediate", "Slow growth defines chronic leukemias."],
+    ["faster growing; delayed", "Rapid growth demands prompt treatment."],
+    ["slower growing; delayed", "This describes chronic leukemia."]
   ]),
-  makeQ(6, 6, S, "medium", false, "Which factor most directly impairs wound healing?", [
-    ["prolonged corticosteroid use", "Chronic steroid use is listed among factors that slow healing."],
-    ["adequate dietary protein", "Amino acids are the building blocks of collagen and support healing."],
-    ["sufficient vitamin C intake", "Vitamin C supports collagen synthesis and wound healing."],
-    ["controlled use and motion of the injured area", "Motion and loading remodel collagen and improve outcomes."]
+  makeQ(8, 14, "Wk 8 Deck: Blood & Lymph Pathologies", "hard", true, "A lymph node biopsy reveals large, abnormal, cancerous B lymphocytes with a distinctive appearance. Which neoplasm is this, and which cell is responsible?", [
+    ["Hodgkin lymphoma; Reed-Sternberg", "Reed-Sternberg cells are large abnormal B cells diagnostic of Hodgkin lymphoma."],
+    ["non-Hodgkin lymphoma; Reed-Sternberg", "Non-Hodgkin lymphoma lacks Reed-Sternberg cells."],
+    ["Burkitt lymphoma; Reed-Sternberg", "Burkitt lymphoma is a non-Hodgkin type with a starry sky pattern and no Reed-Sternberg cells."],
+    ["multiple myeloma; Reed-Sternberg", "Myeloma arises from plasma cells, not Reed-Sternberg cells."]
   ]),
-  makeQ(6, 6, T, "medium", false, "In healing by secondary intention, granulation tissue fills the wound from the base upward and _______ then contract the wound to draw the edges together.", [
-    ["myofibroblasts", "Myofibroblasts contract the wound, though a deep wound often leaves a divot and scar."],
-    ["neutrophils", "Neutrophils form pus and clear bacteria and do not contract wounds."],
-    ["plasma cells", "Plasma cells secrete antibodies."],
-    ["mast cells", "Mast cells release histamine and do not contract wounds."]
+  makeQ(8, 14, "Wk 8 Deck: Blood & Lymph Pathologies", "medium", true, "Why does non-Hodgkin lymphoma tend to be more aggressive and less treatable than Hodgkin lymphoma?", [
+    ["no Reed-Sternberg cells to identify it", "Without the marker cell it is harder to identify and predict."],
+    ["many Reed-Sternberg cells resisting therapy", "Reed-Sternberg cells define Hodgkin lymphoma."],
+    ["origin in plasma cells of the bone marrow", "That describes multiple myeloma."],
+    ["constant link to Epstein-Barr infection", "Only some types, such as Burkitt lymphoma, carry this link."]
   ]),
-  makeQ(7, 7, S, "medium", false, "Necrotic patterns such as coagulative, liquefactive, and caseous describe tissue death by _______ and do not apply to death by _______.", [
-    ["necrosis; apoptosis", "Patterns arise from accidental cell death, whereas apoptosis packages cell contents without these patterns."],
-    ["apoptosis; necrosis", "Patterns describe necrosis, not apoptosis."],
-    ["pyroptosis; necrosis", "Necrotic patterns are defined for necrosis."],
-    ["necrosis; hydropic change", "Hydropic change is reversible injury, not a form of cell death."]
+  makeQ(8, 14, "Wk 8 Deck: Blood & Lymph Pathologies", "medium", true, "Which non-Hodgkin lymphoma is linked to Epstein-Barr virus and shows macrophages interspersed among malignant cells in a starry sky pattern?", [
+    ["Burkitt lymphoma", "The starry sky appearance and Epstein-Barr virus (EBV) association are the hallmarks of Burkitt lymphoma."],
+    ["Hodgkin lymphoma", "Hodgkin lymphoma is defined by Reed-Sternberg cells."],
+    ["acute lymphocytic leukemia", "Acute lymphocytic leukemia (ALL) is a leukemia of children under 5 without the starry sky pattern."],
+    ["Ewing sarcoma", "Ewing sarcoma is a primary bone tumor of the diaphysis."]
   ]),
-  makeQ(7, 8, S, "medium", false, "Interstitial accumulations are generally less severe or asymptomatic, whereas intracellular accumulations suggest the cell is failing to _______.", [
-    ["maintain internal constancy", "Intracellular buildup indicates a failing unit of life and is usually symptomatic."],
-    ["synthesize plasma albumin", "Albumin synthesis is a liver function and not the defining failure here."],
-    ["activate Factor XII", "Factor XII is an intrinsic coagulation factor."],
-    ["present antigens on major histocompatibility complex class II", "Antigen presentation on major histocompatibility complex class II (MHC II) is an immune function."]
+  makeQ(8, 14, "Wk 8 Deck: MC Primary Bone Cancers", "medium", true, "What is the descending order of prevalence for the four most common primary bone cancers?", [
+    ["multiple myeloma, osteosarcoma, chondrosarcoma, Ewing sarcoma", "The acronym MOCE (Multiple myeloma, Osteosarcoma, Chondrosarcoma, Ewing sarcoma) lists them in order of prevalence."],
+    ["osteosarcoma, multiple myeloma, Ewing sarcoma, chondrosarcoma", "Multiple myeloma is the most common primary bone cancer."],
+    ["chondrosarcoma, osteosarcoma, multiple myeloma, Ewing sarcoma", "Chondrosarcoma is third in prevalence."],
+    ["Ewing sarcoma, chondrosarcoma, osteosarcoma, multiple myeloma", "This reverses the order of prevalence."]
   ]),
-  makeQ(7, 8, T, "medium", false, "A patient with left ventricular failure and pulmonary edema is most likely to report _______.", [
-    ["exertional dyspnea and difficulty lying flat", "Fluid backs into the lungs, so breathlessness worsens with activity and with lying down."],
-    ["pitting edema of the ankles only", "Ankle edema reflects right ventricular failure."],
-    ["ascites with a normal respiratory rate", "Ascites reflects liver disease or protein deficiency."],
-    ["bronze skin and diabetes", "These findings suggest hemochromatosis."]
+  makeQ(8, 14, "Wk 8 Deck: MC Primary Bone Cancers", "medium", true, "Which pair of primary bone cancers typically affects older adults?", [
+    ["multiple myeloma and chondrosarcoma", "The pattern runs older, younger, older, younger across the MOCE (Multiple myeloma, Osteosarcoma, Chondrosarcoma, Ewing sarcoma) list."],
+    ["osteosarcoma and Ewing sarcoma", "These two typically affect younger patients."],
+    ["multiple myeloma and Ewing sarcoma", "Ewing sarcoma affects ages 10 to 20."],
+    ["osteosarcoma and chondrosarcoma", "Osteosarcoma affects ages 10 to 30."]
   ]),
-  makeQ(7, 12, T, "medium", false, "Which patient is at greatest risk for thiamine deficiency?", [
-    ["a person with chronic alcohol use disorder", "Alcoholism, dietary deficiency, and eating disorders or malabsorption are the main causes of thiamine (vitamin B1) deficiency."],
-    ["a person who eats citrus daily", "Citrus supplies vitamin C, not thiamine (vitamin B1)."],
-    ["an outdoor worker with abundant sun exposure", "Sun exposure supports vitamin D, not thiamine (vitamin B1)."],
-    ["a person with high dairy intake", "Dairy intake does not predispose to thiamine (vitamin B1) deficiency."]
+  makeQ(8, 14, "Wk 8 Deck: MC Primary Bone Cancers", "hard", true, "A 16-year-old athlete presents with knee pain and a bone lesion at the metaphysis of the distal femur, arising from mesenchymal cells. What is the most likely diagnosis?", [
+    ["osteosarcoma", "Osteosarcoma favors the metaphysis of long bones in ages 10 to 30."],
+    ["chondrosarcoma", "Chondrosarcoma arises from cartilage in the pelvis and femur of ages 30 to 60."],
+    ["Ewing sarcoma", "Ewing sarcoma favors the diaphysis rather than the metaphysis."],
+    ["multiple myeloma", "Multiple myeloma affects older adults and the flat bones and spine."]
   ]),
-  makeQ(6, 3, T, "easy", true, "Histamine-mediated vasodilation increases local blood flow, termed _______, producing redness termed _______ and heat termed _______.", [
-    ["hyperemia; erythema; calor", "Hyperemia (increased blood flow) causes erythema (rubor) and heat (calor) in acute inflammation."],
-    ["ischemia; erythema; calor", "Ischemia is decreased blood supply, the opposite of inflammatory hyperemia."],
-    ["hyperemia; pallor; calor", "Pallor is pale skin from vasoconstriction and occurs in the early neurogenic response, not with hyperemia."],
-    ["hyperemia; erythema; dolor", "Dolor is the Latin term for pain, not heat."]
+  makeQ(8, 14, "Wk 8 Deck: MC Primary Bone Cancers", "hard", true, "A 50-year-old patient has a large cartilage-derived mass in the pelvis extending into the proximal femur. What is the most likely diagnosis?", [
+    ["chondrosarcoma", "Chondrosarcoma arises from cartilage, favors the pelvis and femur, and affects ages 30 to 60."],
+    ["osteosarcoma", "Osteosarcoma arises from mesenchymal cells in younger patients, typically at the metaphysis."],
+    ["Ewing sarcoma", "Ewing sarcoma occurs in ages 10 to 20 in the diaphysis."],
+    ["lipoma", "A lipoma is a benign tumor of fat cells."]
   ]),
-  makeQ(8, 13, T, "medium", false, "Of all diagnosed cancers, carcinomas of epithelial origin account for approximately _______ percent, far exceeding sarcomas of connective tissue.", [
-    ["90", "Carcinomas make up about 90% of diagnoses; sarcomas are comparatively rare."],
-    ["50", "Carcinomas are far more common than an even split with sarcomas would suggest."],
-    ["25", "This understates carcinoma prevalence by a wide margin."],
-    ["10", "About 10% is closer to the share of non-carcinoma cancers than to carcinomas."]
+  makeQ(8, 14, "Wk 8 Deck: MC Primary Bone Cancers", "hard", true, "A 14-year-old presents with fever, localized redness, swelling, and a diaphyseal femur lesion with onion-skin periosteal reaction; antibiotics fail. What is the diagnosis?", [
+    ["Ewing sarcoma", "Ewing sarcoma is aggressive, affects the diaphysis of ages 10 to 20, and mimics infection."],
+    ["osteomyelitis", "Osteomyelitis is the infection that Ewing sarcoma mimics; antibiotic failure argues against it."],
+    ["osteosarcoma", "Osteosarcoma favors the metaphysis rather than the diaphysis."],
+    ["multiple myeloma", "Multiple myeloma affects older adults."]
   ]),
-  makeQ(6, 2, T, "easy", true, "Deficiencies of which three clotting factors cause hemophilia A, hemophilia B, and hemophilia C, respectively?", [
-    ["Antihemophilic factor (Factor VIII), Christmas factor (Factor IX), plasma thromboplastin antecedent (Factor XI)", "The hemophilias run in order: A is Factor VIII, B is Factor IX, and C is Factor XI (8, 9, 11)."],
-    ["Christmas factor (Factor IX), antihemophilic factor (Factor VIII), plasma thromboplastin antecedent (Factor XI)", "The A and B factors are transposed."],
-    ["Antihemophilic factor (Factor VIII), Stuart-Prower factor (Factor X), Hageman factor (Factor XII)", "Factors X and XII are not the hemophilia B and C factors."],
-    ["Proconvertin (Factor VII), antihemophilic factor (Factor VIII), Christmas factor (Factor IX)", "Factor VII deficiency is not hemophilia A, and the sequence is shifted."]
+  makeQ(8, 14, "Wk 8 Deck: Other Malignant Bone Neoplasms", "medium", true, "Lytic bone metastases most commonly originate from _______ and _______ cancers, which activate _______.", [
+    ["lung; breast; osteoclasts", "Lytic metastasis breaks down bone, appearing dark on radiographs."],
+    ["prostate; lung; osteoblasts", "Prostate cancer causes blastic rather than lytic metastasis."],
+    ["breast; prostate; osteoclasts", "Prostate cancer causes blastic metastasis."],
+    ["lung; breast; osteoblasts", "Osteoblast activation produces blastic, not lytic, lesions."]
   ]),
-  makeQ(6, 1, T, "easy", true, "Which factors initiate the intrinsic and extrinsic pathways, respectively, and which factor begins the common pathway?", [
-    ["Hageman factor (Factor XII); proconvertin (Factor VII); Stuart-Prower factor (Factor X)", "Intrinsic starts at Factor XII (12), extrinsic at Factor VII (7), and both converge at Factor X (10)."],
-    ["Proconvertin (Factor VII); Hageman factor (Factor XII); Stuart-Prower factor (Factor X)", "The intrinsic and extrinsic initiators are swapped."],
-    ["Hageman factor (Factor XII); proconvertin (Factor VII); antihemophilic factor (Factor VIII)", "Factor VIII is needed to make Factor X but is not where the common pathway begins."],
-    ["Christmas factor (Factor IX); Hageman factor (Factor XII); prothrombin (Factor II)", "Factor IX is not the intrinsic initiator, and prothrombin is converted to thrombin only after Factor X."]
+  makeQ(8, 14, "Wk 8 Deck: Other Malignant Bone Neoplasms", "medium", true, "A radiograph of an adult shows a destructive bone lesion. Statistically, which origin is most likely?", [
+    ["metastasis from another organ", "Metastases to bone are far more common than primary bone tumors."],
+    ["primary tumor of the bone itself", "Primary bone cancers are comparatively uncommon."],
+    ["benign osteoma with bone lysis", "Osteomas are benign and not typically destructive."],
+    ["direct spread from a leukemia", "Leukemia is not the usual source of a focal bone lesion."]
   ]),
 
-// ===== SUBJECT 15: Cell Adaptations & Injury (Wk 1) =====
+  // ===== SUBJECT 15: Cell Adaptations & Injury (Wk 1) =====
   makeQ(1, 15, "Wk 1 Deck: Intro to Pathology: Definitions", "easy", false, "The study of the causes of disease is termed _______.", [
     ["etiology", "Etiology names the cause."],
     ["pathogenesis", "The mechanism by which disease develops."],
@@ -1307,43 +667,19 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["dysplasia", "Disordered size, shape, or function."],
     ["anaplasia", "Complete disorganization of cancer cells."]
   ]),
-  makeQ(1, 15, "Wk 1 Deck: Cellular Adaptations", "hard", false, "Two smokers have bronchial metaplasia. One quits now; the other smokes for 15 more years. Which outcome is expected?", [
+  makeQ(1, 15, "Wk 1 Deck: Cellular Adaptations", "medium", false, "Two smokers have bronchial metaplasia. One quits now; the other smokes for 15 more years. Which outcome is expected?", [
     ["reversal in the first; possible dysplasia in the second", "Removing the stressor allows reversal, while persistence can lead to dysplasia and anaplasia."],
     ["anaplasia in the first; reversal in the second", "Stopping the stressor lowers risk."],
     ["reversal in both because metaplasia is harmless", "Persistent stress can drive progression."],
     ["cancer in both because metaplasia is irreversible", "Metaplasia is reversible."]
   ]),
-  makeQ(1, 15, "Wk 1 Deck: Cellular Adaptations", "medium", true, "To keep its internal environment constant, a living cell must be able to do what?", [
-    ["Adapt to change", "This is the paradox of homeostasis."],
-    ["Resist all change", "A rigid cell cannot respond to stress."],
-    ["Divide without limit", "Uncontrolled division is abnormal."],
-    ["Stop all metabolism", "A living cell stays active."]
-  ]),
-  makeQ(1, 15, "Wk 1 Deck: Cellular Adaptations", "hard", true, "A man's forearm looks smaller after three months in a cast. What happened to his muscle cells?", [
-    ["They decreased in size", "Disuse causes atrophy."],
-    ["They failed to form", "That is aplasia."],
-    ["They changed cell type", "That is metaplasia."],
-    ["They became disorganized", "That is dysplasia."]
-  ]),
 
   // ===== SUBJECT 16: Genetic, Congenital & Epigenetics (Wk 1) =====
-  makeQ(1, 16, "Wk 1 Deck: Quick DNA Review", "easy", false, "Which pair of nucleotides are the purines?", [
-    ["adenine and guanine", "These are purines."],
-    ["thymine and cytosine", "These are pyrimidines."],
-    ["adenine and thymine", "This is a base pair of one purine and one pyrimidine."],
-    ["cytosine and guanine", "This is a base pair."]
-  ]),
   makeQ(1, 16, "Wk 1 Deck: Quick DNA Review", "medium", false, "A germ cell mutation leads to _______, whereas a somatic cell mutation can lead to cancer.", [
     ["inherited disease", "Gametes pass mutations to offspring."],
     ["acquired infection", "Mutations do not create infections."],
     ["epigenetic silencing", "Epigenetics does not change the DNA sequence."],
     ["passive immunity", "This concerns transferred antibodies."]
-  ]),
-  makeQ(1, 16, "Wk 1 Deck: Quick DNA Review", "hard", true, "Radiation mutates a skin cell in an adult. Why will his future children not inherit this mutation?", [
-    ["It is in a somatic cell, not a gamete", "Only gamete mutations are passed on."],
-    ["It is in a gamete, not a somatic cell", "Skin cells are not gametes."],
-    ["It is epigenetic, not a DNA change", "A mutation changes DNA."],
-    ["It is recessive, so it is never passed", "Recessive gamete alleles can pass."]
   ]),
   makeQ(1, 16, "Wk 1 Deck: Genetic & Congenital Disorders", "medium", false, "How do autosomal dominant and autosomal recessive disorders differ in the alleles required?", [
     ["one copy versus two copies", "Dominant needs one affected allele; recessive needs two."],
@@ -1356,12 +692,6 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["it is always inherited from one parent", "Many congenital disorders are not inherited."],
     ["it appears only after the age of twenty-five", "Congenital conditions are present at birth."],
     ["it results only from a single point mutation", "Causes are broader than point mutations."]
-  ]),
-  makeQ(1, 16, "Wk 1 Deck: Genetic & Congenital Disorders", "medium", true, "What makes a disorder congenital?", [
-    ["It is present at birth", "The cause may or may not be genetic."],
-    ["It is passed from a parent", "That describes inheritance."],
-    ["It appears after age 25", "That suggests predisposition."],
-    ["It reverses with time", "This is not part of the definition."]
   ]),
   makeQ(1, 16, "Wk 1 Deck: Autosomal Dominant Disorders", "hard", false, "A 40-year-old develops uncontrollable dance-like movements, and a parent had the same illness. Which structure atrophies?", [
     ["caudate nucleus", "Huntington disease causes caudate atrophy and chorea."],
@@ -1387,23 +717,11 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["osteogenesis imperfecta", "Features fractures and blue sclera."],
     ["Turner syndrome", "Features short stature and webbed neck."]
   ]),
-  makeQ(1, 16, "Wk 1 Deck: Autosomal Recessive Disorders", "medium", false, "An infant has salty-tasting skin and recurrent lung infections. Which defect is responsible?", [
-    ["impaired chloride transport", "Cystic fibrosis produces thick mucus and salty sweat."],
-    ["impaired copper excretion", "This is Wilson disease."],
-    ["abnormal hemoglobin structure", "This is sickle cell disease."],
-    ["ganglioside enzyme deficiency", "This is Tay-Sachs disease."]
-  ]),
   makeQ(1, 16, "Wk 1 Deck: X-linked Disorders", "hard", false, "A young boy has a waddling gait, enlarged calves, and uses his hands to push up from the floor. Which protein is absent?", [
     ["dystrophin", "Duchenne muscular dystrophy causes pseudohypertrophy and Gowers sign."],
     ["fibrillin-1", "Defective in Marfan syndrome."],
     ["type I collagen", "Defective in osteogenesis imperfecta."],
     ["acetylcholine receptor", "Attacked by antibodies in myasthenia gravis."]
-  ]),
-  makeQ(1, 16, "Wk 1 Deck: X-linked Disorders", "medium", false, "Why do X-linked recessive disorders appear mainly in males?", [
-    ["males have only one X chromosome", "No second X exists to mask the affected allele."],
-    ["males have two Y chromosomes", "Typical males are XY."],
-    ["females cannot inherit the allele", "Females can be carriers."],
-    ["males have weaker DNA repair", "Repair capacity does not set this pattern."]
   ]),
   makeQ(1, 16, "Wk 1 Deck: Chromosomal Disorders", "medium", false, "A short female with a webbed neck and infertility most likely has which karyotype?", [
     ["45,XO", "Turner syndrome."],
@@ -1417,35 +735,11 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["an extra X in a male", "Klinefelter syndrome."],
     ["deletion on chromosome 22", "DiGeorge syndrome."]
   ]),
-  makeQ(1, 16, "Wk 1 Deck: Chromosomal Disorders", "medium", true, "Which chromosomal change causes Down syndrome?", [
-    ["An extra chromosome 21", "Also called trisomy 21."],
-    ["A missing X chromosome", "This is Turner syndrome."],
-    ["An extra X chromosome", "This is Klinefelter syndrome."],
-    ["A deletion on chromosome 22", "This is DiGeorge syndrome."]
-  ]),
-  makeQ(1, 16, "Wk 1 Deck: Congenital Disorders", "medium", true, "A newborn has clubfoot linked to both inherited risk and position in the womb. How is this cause classified?", [
-    ["Multifactorial", "Genes and environment both contribute."],
-    ["Autosomal dominant", "This is a single gene pattern."],
-    ["Chromosomal", "This involves chromosome number or structure."],
-    ["X-linked recessive", "This is a single gene pattern."]
-  ]),
   makeQ(1, 16, "Wk 1 Deck: Epigenetics & Stressors", "medium", false, "How do epigenetic changes differ from genetic mutations?", [
     ["they alter gene expression without changing the sequence", "Environment can modify how DNA is read."],
     ["they alter the base sequence in gametes only", "That would be a germ cell mutation."],
     ["they add or delete whole chromosomes", "That is a chromosomal disorder."],
     ["they are fixed at birth and cannot be modified", "Environmental factors can change them."]
-  ]),
-  makeQ(1, 16, "Wk 1 Deck: Congenital Disorders", "medium", false, "Which congenital disorder is chromosomal rather than primarily multifactorial?", [
-    ["Down syndrome", "It results from an extra chromosome 21."],
-    ["spina bifida", "Environmental and multifactorial."],
-    ["club foot", "Multifactorial."],
-    ["congenital heart defect", "Usually multifactorial."]
-  ]),
-    makeQ(1, 16, "Wk 1 Deck: Autosomal Recessive Disorders", "hard", true, "In sickle cell disease, what follows from the change in red cell shape?", [
-    ["Cells clump and obstruct small vessels", "Flow to tissues falls."],
-    ["Cells swell and dissolve clots", "Sickle cells do not lyse clots."],
-    ["Cells grow and carry extra oxygen", "Oxygen delivery is not improved."],
-    ["Cells divide and crowd the marrow", "Mature red cells do not divide."]
   ]),
 
   // ===== SUBJECT 17: Defense Layers & Hematology (Wk 1) =====
@@ -1455,23 +749,11 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["fever during infection", "Fever is innate."],
     ["barrier function of skin", "Surface barriers are innate."]
   ]),
-  makeQ(1, 17, "Wk 1 Deck: Physical Barrier", "medium", false, "The epidermis is best described as which tissue?", [
-    ["stratified keratinized squamous", "It forms the mechanical barrier."],
-    ["simple ciliated columnar cells", "This lines parts of the respiratory tract."],
-    ["stratified cuboidal", "This is found in some ducts."],
-    ["simple squamous endothelium", "This lines capillaries and alveoli."]
-  ]),
   makeQ(1, 17, "Wk 1 Deck: Physical Barrier", "hard", false, "A patient has full-thickness burns over much of the body. Which combination of threats follows from skin loss?", [
     ["infection, fluid loss, and poor temperature control", "Skin prevents germ entry and dehydration and regulates temperature."],
     ["polycythemia, clotting failure, and goiter", "These are not direct effects of lost skin."],
     ["amyloidosis, steatosis, and jaundice", "These are accumulation and liver findings."],
     ["allergy, autoimmunity, and lymphoma", "Burns do not directly cause these."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Chemical Barrier", "medium", false, "Which secretion protects the tympanic membrane?", [
-    ["cerumen", "Earwax guards the eardrum."],
-    ["sebum", "Oil from sebaceous glands."],
-    ["mucus", "Secreted by goblet cells."],
-    ["tears", "Secreted by lacrimal glands."]
   ]),
   makeQ(1, 17, "Wk 1 Deck: Chemical Barrier", "medium", false, "Which immunoglobulin is found in sweat, mucus, and tears?", [
     ["IgA", "The secretory antibody."],
@@ -1479,67 +761,12 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["IgE", "Binds mast cells in allergy."],
     ["IgM", "First antibody made in a new response."]
   ]),
-  makeQ(1, 17, "Wk 1 Deck: Formed Elements of Blood", "easy", false, "Erythrocytes circulate for about _______ before macrophages in the spleen process them.", [
-    ["120 days", "Red cell lifespan."],
-    ["7 days", "Near the lifespan of leukocytes."],
-    ["30 days", "Shorter than the red cell lifespan."],
-    ["365 days", "Longer than the red cell lifespan."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Formed Elements of Blood", "medium", false, "Whole blood minus formed elements is _______, and removing clotting factors from it leaves serum.", [
-    ["plasma", "Plasma is the liquid portion with clotting factors."],
-    ["serum", "Serum is what remains after clotting factors are removed."],
-    ["lymph", "Lymph is collected interstitial fluid."],
-    ["fibrin", "Fibrin is the protein mesh of a clot."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Hematology Definitions", "medium", false, "Which skeletal site retains red marrow in adults?", [
-    ["sternum", "Flat bones, ribs, and vertebral bodies keep red marrow."],
-    ["tibial shaft", "Adult long bone shafts hold mostly yellow marrow."],
-    ["radial shaft", "Holds yellow marrow."],
-    ["distal phalanx", "Not a significant site."]
-  ]),
   makeQ(1, 17, "Wk 1 Deck: Hematology Definitions", "hard", true, "A patient has a very high white cell count made mostly of abnormal cells. Which term applies?", [
     ["leukemia", "Marked overproduction of abnormal white cells."],
     ["leukocytosis", "Increased production of normal white cells."],
     ["leukopenia", "A deficiency of white cells."],
     ["polycythemia", "An excess of red cells."]
   ]),
-  makeQ(1, 17, "Wk 1 Deck: Hematology Definitions", "hard", true, "An athlete trains at high altitude for two months. Which blood change is expected?", [
-    ["More red cells from physiological polycythemia", "Low oxygen drives production."],
-    ["Fewer red cells from physiological anemia", "The body compensates upward."],
-    ["More abnormal white cells from leukemia", "This is cancer."],
-    ["Fewer white cells from physiological leukopenia", "Altitude does not cause this."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Hematology Definitions", "medium", true, "Why is polycythemia vera dangerous?", [
-    ["Thicker blood flows poorly", "Excess red cells raise viscosity."],
-    ["Thinner blood clots poorly", "Viscosity rises."],
-    ["Small cells carry less iron", "This is iron deficiency."],
-    ["Red cells rupture in vessels", "This is hemolysis."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Hematology Definitions", "medium", true, "A patient has just lost a large volume of blood. What size are the remaining red cells?", [
-    ["Normal", "This is a normocytic anemia."],
-    ["Small", "Microcytosis suggests low iron."],
-    ["Large", "Macrocytosis suggests vitamin lack or alcohol."],
-    ["Sickled", "This is sickle cell disease."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Hematology Definitions", "medium", true, "Long-term alcohol use is most associated with which red cell change?", [
-    ["Larger cells", "This is macrocytic anemia."],
-    ["Smaller cells", "This is typical of iron lack."],
-    ["Sickled cells", "This is genetic."],
-    ["Stacked cells", "Rouleaux suggests myeloma."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Hematology Definitions", "easy", false, "Which is a site of red bone marrow in adults?", [
-    ["Sternum", "Flat bones contain red marrow."],
-    ["Thymus", "This matures T cells."],
-    ["Spleen", "This is a lymphoid organ."],
-    ["Liver", "This makes plasma proteins."]
-  ]),
-  makeQ(1, 17, "Wk 1 Deck: Physical Barrier", "medium", true, "A shallow pin prick does not bleed. What explains this?", [
-    ["The epidermis has no blood vessels", "Vessels are in the dermis."],
-    ["The dermis has no blood vessels", "The dermis is vascular."],
-    ["The epidermis clots instantly", "No vessel is reached."],
-    ["The dermis contains only dead cells", "The dermis is living tissue."]
-  ]),
-
 
   // ===== SUBJECT 18: Granulocytes & Chemotaxis (Wk 2) =====
   makeQ(2, 18, "Wk 2 Deck: Leukocytes", "easy", true, "In the mnemonic for leukocyte abundance, which two cell types come first and second?", [
@@ -1566,53 +793,17 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["opsonization", "Coating that enhances phagocytosis."],
     ["phagocytosis", "Engulfment of germs or debris."]
   ]),
-  makeQ(2, 18, "Wk 2 Deck: Neutrophils", "medium", false, "A collection of pus within a body cavity is called which of the following?", [
-    ["empyema", "Pus in a cavity."],
-    ["abscess", "Pus buried and confined within tissue."],
-    ["boil", "Pus within a hair follicle."],
-    ["granuloma", "A chronic collection of immunocytes."]
-  ]),
   makeQ(2, 18, "Wk 2 Deck: Eosinophils", "hard", false, "A traveler with a helminth infection has a raised granulocyte count. Which cell and product are mainly responsible for killing the worm?", [
     ["eosinophil; major basic protein", "Eosinophils target parasites with this protein."],
     ["neutrophil; myeloperoxidase", "Primarily antibacterial."],
     ["basophil; heparin", "An anticoagulant mediator."],
     ["lymphocyte; perforin", "Targets defective host cells."]
   ]),
-  makeQ(2, 18, "Wk 2 Deck: Eosinophils", "medium", false, "Which signals recruit eosinophils to a site of allergy?", [
-    ["IL-5 and mast cell chemotactic factor", "Both draw eosinophils."],
-    ["interleukin-10 and plasma albumin", "IL-10 suppresses inflammation."],
-    ["IL-1 and thromboxane", "These relate to fever and platelets."],
-    ["IL-2 and plasmin", "These relate to T cell growth and clot lysis."]
-  ]),
   makeQ(2, 18, "Wk 2 Deck: Basophils & Mast Cells", "medium", true, "Which set of mediators is stored in basophil granules?", [
     ["histamine, heparin, serotonin", "The granule contents listed for basophils."],
     ["lysozyme, protease, peroxidase", "Neutrophil contents."],
     ["perforin, granzyme, caspase", "Associated with cytotoxic killing."],
     ["albumin, fibrin, thrombin", "Plasma and clotting proteins."]
-  ]),
-  makeQ(2, 18, "Wk 2 Deck: Basophils & Mast Cells", "medium", false, "A circulating basophil corresponds functionally to which tissue cell?", [
-    ["mast cell", "Both bind IgE and release histamine."],
-    ["macrophage", "The tissue form of the monocyte."],
-    ["plasma cell", "Derived from the B cell."],
-    ["dendritic cell", "An antigen presenting cell."]
-  ]),
-  makeQ(2, 18, "Wk 2 Deck: Eosinophils", "easy", false, "Which eosinophil substance acts against parasites?", [
-    ["Major basic protein", "It is the antiparasitic product."],
-    ["Myeloperoxidase", "This is a neutrophil enzyme."],
-    ["Lysozyme", "This attacks bacterial walls."],
-    ["Heparin", "This is in mast cell granules."]
-  ]),
-  makeQ(2, 18, "Wk 2 Deck: Eosinophils", "medium", true, "Which signal calls eosinophils to an area?", [
-    ["Interleukin-5", "It is their chemotactic factor."],
-    ["Interleukin-1", "This causes fever."],
-    ["Interleukin-6", "This is broadly inflammatory."],
-    ["Interleukin-10", "This is suppressive."]
-  ]),
-  makeQ(2, 18, "Wk 2 Deck: Neutrophils", "medium", true, "After leaving a vessel, how does a neutrophil travel to bacteria?", [
-    ["Amoeboid motion", "It moves on its own through tissue."],
-    ["Margination", "This happens inside the vessel."],
-    ["Pavementing", "This is docking on the vessel wall."],
-    ["Blood flow", "It has left the bloodstream."]
   ]),
 
   // ===== SUBJECT 19: Macrophages, Cytokines & PAMPs (Wk 2) =====
@@ -1622,7 +813,7 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["an acute bacterial phase", "Neutrophils lead this phase."],
     ["a parasitic infestation", "Eosinophils fit parasites."]
   ]),
-  makeQ(2, 19, "Wk 2 Deck: Monocytes & Macrophages", "hard", false, "Biopsies show resident macrophages in the liver and in the skin. What are their respective names?", [
+  makeQ(2, 19, "Wk 2 Deck: Monocytes & Macrophages", "medium", false, "Biopsies show resident macrophages in the liver and in the skin. What are their respective names?", [
     ["Kupffer cells; Langerhans cells", "Liver and skin forms."],
     ["Langerhans cells; Kupffer cells", "Reversed."],
     ["dust cells; microglia", "Lung and central nervous system forms."],
@@ -1634,71 +825,17 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["major histocompatibility protein", "A host self-marker."],
     ["membrane attack complex", "A complement product."]
   ]),
-  makeQ(2, 19, "Wk 2 Deck: PAMPs & DAMPs", "medium", false, "Which receptors on white cells recognize common microbial patterns?", [
-    ["toll-like receptors", "They bind PAMPs."],
-    ["T cell receptors", "They recognize antigen with MHC."],
-    ["Fc receptors", "They bind antibody."],
-    ["hormone receptors", "They bind circulating hormones."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: PAMPs & DAMPs", "medium", false, "Which example describes recognition of a DAMP?", [
-    ["clearing a cell that shows injury signals", "DAMPs mark damaged or old host cells."],
-    ["binding a bacterial wall lipopolysaccharide", "This is a PAMP."],
-    ["presenting a viral peptide to a T cell", "This is antigen presentation."],
-    ["coating a toxin with antibody", "This is neutralization."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: Monocytes & Macrophages", "medium", false, "Which macrophage secretion is the endogenous pyrogen?", [
+  makeQ(2, 19, "Wk 2 Deck: Monocytes & Macrophages", "easy", false, "Which macrophage secretion is the endogenous pyrogen?", [
     ["IL-1", "It raises body temperature."],
     ["IL-6", "Pro-inflammatory and stimulates C-reactive protein."],
     ["IL-10", "Anti-inflammatory."],
     ["IL-5", "Recruits eosinophils."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: Hallmarks of Inflammation", "hard", false, "An inflamed joint is warm and swollen. Which additional local change is expected?", [
-    ["reduced tissue oxygenation", "Local hypoxia is a hallmark of inflammation."],
-    ["reduced white cell entry", "White cells flood the area."],
-    ["reduced capillary permeability", "Permeability increases."],
-    ["reduced local temperature", "Temperature rises."]
   ]),
   makeQ(2, 19, "Wk 2 Deck: Summary of Innate Immunity", "medium", true, "Which feature characterizes innate immunity?", [
     ["immediate and without memory", "It responds the same way every time."],
     ["delayed and highly specific", "This describes adaptive immunity."],
     ["dependent on prior exposure", "No prior exposure is needed."],
     ["mediated by antibody classes", "Antibodies are adaptive."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: Summary of Innate Immunity", "medium", true, "Which feature belongs to innate rather than adaptive immunity?", [
-    ["The same response on every exposure", "It has no memory."],
-    ["A stronger response on re-exposure", "This is adaptive memory."],
-    ["One receptor for one antigen shape", "This is adaptive specificity."],
-    ["A delay while matching cells expand", "This is adaptive."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: Summary of Innate Immunity", "hard", true, "A tumor cell stops displaying MHC I. Which cell can still destroy it?", [
-    ["Natural killer cell", "It does not need MHC recognition."],
-    ["Cytotoxic T cell", "It requires MHC I."],
-    ["Helper T cell", "It recognizes MHC II."],
-    ["Plasma cell", "It secretes antibody."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: PAMPs & DAMPs", "hard", true, "A patient has defective pattern recognition receptors. What is the most likely result?", [
-    ["Frequent infections", "Inflammation is not switched on."],
-    ["Constant allergies", "This is not the expected effect."],
-    ["Excess clot formation", "This is unrelated."],
-    ["Excess red cell production", "This is unrelated."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: Hallmarks of Inflammation", "medium", true, "What happens when the body cannot switch inflammation off?", [
-    ["Chronic inflammatory disease", "Ongoing inflammation damages tissue."],
-    ["Immune deficiency", "This follows a failure to respond."],
-    ["Faster tissue repair", "Repair is impaired."],
-    ["Loss of white cells", "This is not the direct result."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: Hallmarks of Inflammation", "medium", true, "Why is early inflammation helpful after a sprain?", [
-    ["Swelling splints the area", "Pain and swelling limit movement."],
-    ["Swelling raises local oxygen", "Oxygen falls in the area."],
-    ["Swelling blocks white cells", "White cells are brought in."],
-    ["Swelling replaces collagen", "Fibroblasts make collagen."]
-  ]),
-  makeQ(2, 19, "Wk 2 Deck: Hallmarks of Inflammation", "medium", true, "Which plasma protein causes vasodilation and increased permeability, much like histamine?", [
-    ["Bradykinin", "It is the best known kinin."],
-    ["Albumin", "This holds fluid in vessels."],
-    ["Fibrinogen", "This forms fibrin."],
-    ["Prothrombin", "This becomes thrombin."]
   ]),
 
   // ===== SUBJECT 20: MHC, APCs & HLA (Wk 2) =====
@@ -1738,24 +875,6 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["HLA-A2", "Not the taught disease marker."],
     ["HLA-DR2", "Not the taught disease marker."]
   ]),
-  makeQ(2, 20, "Wk 2 Deck: APC Presentation", "medium", false, "The part of an antigen that is recognized by T cells, B cells, or antibodies is the _______.", [
-    ["epitope", "Also called the antigenic determinant."],
-    ["hapten", "A small partial antigen."],
-    ["allergen", "A harmless antigen that triggers allergy."],
-    ["opsonin", "A coating that aids phagocytosis."]
-  ]),
-  makeQ(2, 20, "Wk 2 Deck: APC Presentation", "medium", true, "From a large antigen, which piece is chosen for display on MHC?", [
-    ["The one most likely to provoke a response", "This is the immunodominant epitope."],
-    ["The one most similar to self proteins", "Self pieces should be ignored."],
-    ["The one with the largest total size", "Size is not the criterion."],
-    ["The one that was digested first", "Order is not the criterion."]
-  ]),
-  makeQ(2, 20, "Wk 2 Deck: APC Presentation", "hard", true, "A dendritic cell takes up bacteria from a cut. Which cell responds to the displayed peptide?", [
-    ["CD4 helper T cell", "Outside antigen goes on MHC II."],
-    ["CD8 cytotoxic T cell", "This reads MHC I."],
-    ["Natural killer cell", "It does not read peptides on MHC."],
-    ["Neutrophil", "It has no T cell receptor."]
-  ]),
 
   // ===== SUBJECT 21: T Cells, Granuloma & HIV (Wk 3) =====
   makeQ(3, 21, "Wk 3 Deck: Key Lymph Organs", "medium", false, "Which pair are primary lymphoid organs?", [
@@ -1788,7 +907,7 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["complement coats the cell and causes coagulation", "CD8 killing does not require complement."],
     ["interleukin-10 blocks energy use and causes necrosis", "IL-10 is suppressive."]
   ]),
-  makeQ(3, 21, "Wk 3 Deck: Granuloma", "hard", false, "In tuberculosis, which signals help the macrophage fuse its phagosome with a lysosome?", [
+  makeQ(3, 21, "Wk 3 Deck: Granuloma", "medium", false, "In tuberculosis, which signals help the macrophage fuse its phagosome with a lysosome?", [
     ["IL-2 and interferon gamma", "Secreted through helper T cells to force fusion."],
     ["IL-4 and IL-5", "Drive allergy and eosinophils."],
     ["IL-10 and albumin", "Suppressive and oncotic factors."],
@@ -1825,12 +944,6 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["Fc region", "Constant within a class."],
     ["J chain", "Not an antigen binding site."],
     ["CD marker", "A T cell surface marker."]
-  ]),
-  makeQ(3, 22, "Wk 3 Deck: Antibody Mediated Immunity", "medium", false, "Which immunoglobulin serves as the antigen receptor on a naive B cell?", [
-    ["IgD", "Permanently bound to the B cell."],
-    ["IgA", "Found in secretions."],
-    ["IgE", "Binds mast cells."],
-    ["IgG", "The main secondary response antibody."]
   ]),
   makeQ(3, 22, "Wk 3 Deck: Antibody Mediated Immunity", "hard", true, "An activated B cell switches from IgM to IgE. Which statement is correct?", [
     ["the class changes but antigen specificity stays", "Isotype switching changes the Fc portion only."],
@@ -1874,23 +987,11 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["natural passive", "Maternal antibody transfer."],
     ["natural active", "Response to natural infection."]
   ]),
-  makeQ(3, 22, "Wk 3 Deck: Active vs Passive", "medium", false, "A nursing infant receives antibodies in breast milk. Which immunity is this?", [
-    ["natural passive", "Maternal IgA is transferred."],
-    ["natural active", "Requires the infant's own response."],
-    ["artificial passive", "Requires injection."],
-    ["artificial active", "Requires vaccination."]
-  ]),
   makeQ(3, 22, "Wk 3 Deck: Congenital Immune Deficiencies", "hard", false, "An infant has thymic aplasia with heart defects. Which disorder and chromosome apply?", [
     ["DiGeorge syndrome; chromosome 22", "A deletion affecting thymus and heart."],
     ["Bruton disease; X chromosome", "Affects B cell maturation."],
     ["Down syndrome; chromosome 21", "Not a primary thymic aplasia."],
     ["Turner syndrome; X chromosome", "A sex chromosome disorder."]
-  ]),
-  makeQ(3, 22, "Wk 3 Deck: Congenital Immune Deficiencies", "medium", false, "Which immunodeficiency primarily impairs B cell development and is X-linked?", [
-    ["Bruton agammaglobulinemia", "B cells fail to mature."],
-    ["DiGeorge syndrome", "Primarily thymic."],
-    ["severe combined immunodeficiency", "Involves T and B cells."],
-    ["acquired immunodeficiency syndrome", "Acquired loss of CD4 cells."]
   ]),
 
   // ===== SUBJECT 23: Hypersensitivities (Wk 4) =====
@@ -1911,12 +1012,6 @@ makeQ(7, 7, "Wk 7 Deck: Three Methods of Cell Death", "easy", false, "Which form
     ["type I; T cell mediated", "That is type IV."],
     ["type II; IgE and mast cells", "That is type I."],
     ["type IV; antibody to receptors", "That is type II."]
-  ]),
-  makeQ(4, 23, "Wk 4 Deck: Type I Hypersensitivity", "hard", false, "A child with hay fever is first sensitized to pollen. Which event occurs during sensitization?", [
-    ["IgE coats mast cells", "T helper 2 IL-4 switches B cells to IgE."],
-    ["IgG forms complexes in vessels", "This is type III."],
-    ["CD8 cells lyse nasal cells", "Not the allergic mechanism."],
-    ["mast cells release granules at once", "Degranulation follows later exposure."]
   ]),
   makeQ(4, 23, "Wk 4 Deck: Type II Hypersensitivity", "medium", true, "Which disorder involves antibodies against kidney and lung basement membrane?", [
     ["Goodpasture disease", "A cytotoxic type II reaction."],
