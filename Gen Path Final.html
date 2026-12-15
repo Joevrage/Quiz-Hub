@@ -47,9 +47,11 @@ main { max-width:900px; margin:0 auto; padding:20px 14px 80px; }
 .expl { margin-top:14px; border-top:1px solid #282828; padding-top:12px; font-size:.9rem; }
 .banner { font-weight:700; font-size:1rem; margin-bottom:6px; }
 .banner.good { color:#22c55e; } .banner.bad { color:#ef4444; }
-.expl ul { list-style:none; margin-top:8px; }
-.expl li { margin-bottom:6px; color:#d0d0d0; }
+.expl ul { list-style:none; margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+.expl li { padding:9px 12px; border-radius:7px; background:#121212; border:1px solid #282828; color:#d0d0d0; }
 .expl li b { color:#fff; }
+.expl li.correct { background:#14532d; border-color:#22c55e; color:#fff; }
+.expl li.incorrect { background:#7f1d1d; border-color:#ef4444; color:#fff; }
 .nav { display:flex; justify-content:space-between; gap:10px; margin-top:14px; }
 .summary h2 { font-size:1.6rem; margin-bottom:6px; }
 .big { font-size:2.4rem; color:#ff9900; font-weight:800; }
@@ -1412,10 +1414,13 @@ function cardHTML(qi, allMode){
     if (done) { if (o.correct) c += ' correct'; else if (oi === a) c += ' incorrect'; else c += ' dim'; }
     h += '<button class="' + c + '"' + (done?' disabled':'') + ' onclick="answer(' + qi + ',' + oi + ')"><b>' + L[oi] + ')</b> ' + esc(o.text) + '</button>';
   });
-  if (done) {
-    const ok = x.options[a].correct, right = x.options.find(o=>o.correct);
-    h += '<div class="expl"><div class="banner ' + (ok?'good':'bad') + '">' + (ok?'Correct!':'Incorrect.') + '</div><div>' + esc(right.why) + '</div><ul>';
-    x.options.forEach((o,oi) => { h += '<li><b>' + L[oi] + ')</b> ' + esc(o.why) + '</li>'; });
+if (done) {
+    const ok = x.options[a].correct;
+    h += '<div class="expl"><div class="banner ' + (ok?'good':'bad') + '">' + (ok?'Correct!':'Incorrect.') + '</div><ul>';
+    x.options.forEach((o,oi) => {
+      const liClass = o.correct ? ' class="correct"' : (oi === a ? ' class="incorrect"' : '');
+      h += '<li' + liClass + '><b>' + L[oi] + ')</b> ' + esc(o.why) + '</li>';
+    });
     h += '</ul></div>';
   }
   return h + '</div>';
