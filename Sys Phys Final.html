@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sys Phys Cumulative Final Practice Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f0f0f;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:50;background:#1a1a1a;border-bottom:1px solid #333;padding:10px 16px 12px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.title{font-weight:700}.sub{color:#a0a0a0;font-size:12px}
+.pill{background:#0f0f0f;border:1px solid #333;border-radius:999px;padding:4px 12px;font-size:13px}
+.btn,.chip,.launcher-btn{background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;text-decoration:none;display:inline-block;font-family:inherit}
+.btn:hover,.chip:hover,.launcher-btn:hover{border-color:#ff9900}
+.chip.active,.btn.active{background:#ff9900;color:#000;border-color:#ff9900;font-weight:600}
+#progressBar{position:absolute;left:0;bottom:0;height:3px;width:0;background:#ff9900;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:20px 14px 60px}
+.card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:12px;padding:18px;margin-bottom:18px}
+.card.un{border-color:rgba(255,153,0,.45)}
+h3{font-size:13px;color:#a0a0a0;text-transform:uppercase;letter-spacing:.05em;margin:16px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.muted{color:#a0a0a0;font-size:14px}
+.launcher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.launcher-btn{padding:14px;font-size:15px;font-weight:600}
+.launcher-btn.acc{border-color:#ff9900;color:#ff9900}
+.phase{background:#ff9900;color:#000;font-weight:700;font-size:12px;padding:4px 10px;border-radius:6px;display:inline-block;margin-bottom:10px}
+.meta-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:11px;border:1px solid #333;border-radius:6px;padding:2px 8px;color:#a0a0a0}
+.tag.q{background:#ff9900;color:#000;border-color:#ff9900;font-weight:700}
+.tag.hy{color:#ff9900;border-color:#ff9900}
+.tag.un{background:rgba(255,153,0,.15);color:#ff9900;border-color:#ff9900;font-weight:700}
+.stem{font-size:17px;margin-bottom:14px;font-weight:500}
+.opt{display:block;width:100%;text-align:left;background:#0f0f0f;color:#fff;border:1px solid #333;border-radius:8px;padding:11px 14px;margin-bottom:8px;font-size:15px;cursor:pointer;font-family:inherit}
+.opt:hover:not(.locked){border-color:#ff9900}
+.opt.locked{cursor:default}
+.opt.ok{background:#14532d;border-color:#22c55e}
+.opt.bad{background:#7f1d1d;border-color:#ef4444}
+.opt.dim{opacity:.45}
+.banner{font-weight:700;font-size:17px;margin:14px 0 8px}
+.banner.g{color:#22c55e}.banner.r{color:#ef4444}
+.why{font-size:14px;padding:8px 10px;margin-bottom:6px;border-left:3px solid #333;background:#0f0f0f;border-radius:4px}
+.why.g{border-left-color:#22c55e}.why.r{border-left-color:#ef4444}
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sum{text-align:center}.big{font-size:44px;font-weight:800;color:#ff9900}.msg{margin:12px 0;font-size:18px}.sum .nav{justify-content:center}
+.pop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);pointer-events:none}
+.pop img{max-width:70vw;max-height:70vh}
+</style></head><body>
+<header><div class="hrow">
+<a href="index.html" class="btn" id="hubBtn">&larr; Hub</a>
+<div><div class="title">Sys Phys Cumulative Lecture Final</div><div class="sub">Test 1 (Wk 1-3) · Test 2 (Wk 4-7) · New: Heart, ECG &amp; Lungs (Wk 8-10)</div></div>
+<span style="flex:1"></span>
+<span class="pill" id="score"></span><span class="pill" id="prog"></span>
+<button class="btn" id="unansweredBtn" onclick="toggleUn()"></button>
+<button class="btn" id="modeBtn" onclick="toggleMode()"></button>
+<button class="btn" id="stfuBtn" onclick="toggleStfu()"></button>
+<button class="btn" id="menuBtn" onclick="renderHome()">Menu</button>
+</div><div id="progressBar"></div></header>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+/* Sys Phys cumulative final: merged and filtered bank. Replaces SUBJECTS and questionBank. */
+const SUBJECTS = [
+  { title: "Fluid Compartments, Osmolality & Microcirculation", week: "Wk 1" },
+  { title: "Cellular Respiration, Hexokinases & Diabetes", week: "Wk 2" },
+  { title: "Spinal Nerves, Rami, Reflexes & Pain", week: "Wk 3-5" },
+  { title: "Renal Filtration, Potato Picker & RAAS", week: "Wk 5-6" },
+  { title: "Endocrine, Positive Feedback & Cardiac Cycle", week: "Wk 5-10" }
+];
+
+const questionBank = [];
+let _id = 9000;
+
+function Q(s, ref, d, stem, c, o) {
+  questionBank.push({
+    id: _id++,
+    subjectIndex: s,
+    week: SUBJECTS[s].week,
+    slideRef: ref,
+    difficulty: { e: "easy", m: "medium", h: "hard" }[d.toLowerCase()],
+    priority: d === d.toUpperCase(),
+    stem: stem,
+    options: o.map((x, i) => ({
+      text: x[0],
+      correct: i === c,
+      why: x[1] + " [" + ref + "]"
+    }))
+  });
+}
+
+Q(0, "Wk1 Transcript", "e", "Using the 60-40-20 body fluid rule, what percentage of body weight is intracellular fluid versus extracellular fluid?", 1, [
+  ["20% ICF and 40% ECF", "This reverses the intracellular and extracellular fluid shares."],
+  ["40% ICF and 20% ECF", "Total body water is ~60%, split into ~40% intracellular fluid and ~20% extracellular fluid (15% interstitium and 5% plasma)."],
+  ["15% ICF and 5% ECF", "15% and 5% represent the interstitial and plasma subdivisions of extracellular fluid."],
+  ["60% ICF and 40% ECF", "60% reflects total body water rather than intracellular fluid alone."]
+]);
+
+Q(0, "Wk1 Transcript", "m", "Which solute fails to act as an effective osmolyte because it readily crosses cell and capillary membranes?", 2, [
+  ["Albumin", "Albumin is a large plasma protein retained in the vascular compartment that drives oncotic pressure."],
+  ["Sodium across the cell membrane", "Sodium is actively restricted across the cell membrane and serves as a major extracellular osmolyte."],
+  ["Urea", "Urea diffuses easily across membranes rather than staying confined to pull water osmotically."],
+  ["Potassium across the cell membrane", "Potassium is concentrated inside cells and acts as a key intracellular osmolyte."]
+]);
+
+Q(0, "Wk1 Transcript", "m", "Which three broad categories account for hyperosmolar states emphasized in lecture?", 0, [
+  ["Low water intake, water loss, and added solute", "Not drinking enough water, losing water (such as through sweat or urine), and adding solutes/salt all increase osmolality."],
+  ["Excess ADH, high albumin, and low urea", "Excess ADH retains water and dilutes plasma rather than causing hyperosmolality."],
+  ["Low sodium intake, high potassium, and low blood pressure", "These do not define the three hyperosmolar categories emphasized in lecture."],
+  ["Excessive insulin, low glucose, and high oxygen", "Lowering glucose does not create a hyperosmolar state."]
+]);
+
+Q(0, "Wk1 Transcript", "m", "What are the three alternative names for antidiuretic hormone emphasized for exams?", 3, [
+  ["Oxytocin, cortisol, and aldosterone", "Oxytocin, cortisol, and aldosterone are distinct hormones rather than names for ADH."],
+  ["Renin, angiotensin, and bradykinin", "These belong to the renin-angiotensin system and kinin pathway rather than ADH aliases."],
+  ["Epinephrine, norepinephrine, and dopamine", "These are catecholamines rather than names for ADH."],
+  ["Vasopressin, arginine vasopressin, and AVP", "Lecture stresses knowing ADH, vasopressin, arginine vasopressin, and AVP."]
+]);
+
+Q(0, "Wk1 Transcript", "m", "Which circumventricular organs and hypothalamic nuclei are linked to sensing osmolality, thirst, and ADH release?", 1, [
+  ["Arcuate and suprachiasmatic nuclei", "These nuclei are not the primary osmosensing circumventricular organs and magnocellular nuclei for ADH."],
+  ["SFO/OVLT, MnPO, and SON/PVN", "SFO and OVLT sense osmolality, project to the MnPO thirst center, and signal magnocellular neurons in the supraoptic (SON) and paraventricular (PVN) nuclei."],
+  ["Macula densa and juxtaglomerular cells", "These are renal juxtaglomerular structures rather than hypothalamic osmoreceptors."],
+  ["Cerebellar cortex and red nucleus", "These are motor structures rather than hypothalamic osmoreceptors and ADH nuclei."]
+]);
+
+Q(0, "Wk1 Transcript", "H", "What happens when brain cells lose 10% or more of their volume rapidly in a hyperosmolar state?", 0, [
+  ["Hypertonic encephalopathy and vessel stretch", "A ~10% or greater cell volume shift causes hypertonic encephalopathy and can pull brain tissue away from the skull, tearing blood vessels."],
+  ["Immediate cell swelling and herniation", "Cell swelling/edema corresponds to hypotonic shifts rather than shrinkage from hyperosmolality."],
+  ["Complete cessation of all heartbeats", "A 10% brain volume shift does not directly stop cardiac pacemaker activity."],
+  ["Conversion of all albumin into glucose", "Albumin is a plasma protein and is not converted into glucose."]
+]);
+
+Q(0, "Wk1 & Wk2 Transcripts", "m", "At the distal (venous) end of a systemic capillary, which force pulls fluid and waste back in, and which three waste products are highlighted?", 2, [
+  ["Hydrostatic pressure; glucose, amino acids, and oxygen", "Hydrostatic pressure dominates at the arterial end, and glucose, amino acids, and oxygen are nutrients delivered rather than waste products."],
+  ["Lymphatic pressure; insulin, glucagon, and renin", "These are hormones rather than the three cellular waste products pulled into distal capillaries."],
+  ["Oncotic pressure (albumin); H+, CO2, and free radicals", "Higher oncotic pressure from albumin at the venous end draws fluid and waste products—including H+, CO2, and free radicals—back into circulation."],
+  ["Osmotic pressure; urea, albumin, and hemoglobin", "Albumin is retained inside plasma and hemoglobin stays inside red blood cells."]
+]);
+
+Q(0, "Wk2 Transcript", "m", "According to the 'beaver dam' analogy for arteriole constriction, what occurs upstream and downstream?", 1, [
+  ["Pressure rises downstream and drops upstream", "Narrowing restricts flow downstream and backs pressure up upstream."],
+  ["Pressure backs up upstream and drops downstream", "Like a dam, arteriolar constriction increases upstream pressure/afterload and reduces downstream pressure and flow."],
+  ["Both upstream and downstream pressures fall to zero", "Upstream pressure increases rather than dropping to zero."],
+  ["Downstream blood flow doubles immediately", "Constriction decreases rather than doubles downstream flow."]
+]);
+
+Q(1, "Wk2 & Wk6 Transcripts", "e", "How many net ATP molecules come from glycolysis, and how many total ATP molecules come from oxidative phosphorylation per glucose?", 0, [
+  ["2 net ATP and 28 ATP", "Glycolysis yields 2 net ATP (4 gross), and oxidative phosphorylation produces 28 ATP out of the 32 total ATP."],
+  ["4 net ATP and 32 ATP", "Glycolysis nets 2 ATP, and 32 is the combined total rather than oxidative phosphorylation alone."],
+  ["2 net ATP and 6 ATP", "6 is not the ATP yield from oxidative phosphorylation per glucose molecule."],
+  ["0 net ATP and 28 ATP", "Glycolysis yields 2 net ATP even without oxygen."]
+]);
+
+Q(1, "Wk2 Transcript", "m", "Why do mature red blood cells rely exclusively on anaerobic glycolysis and lactate dehydrogenase?", 2, [
+  ["They lack glycolytic enzymes", "Red blood cells have intact glycolytic enzymes to generate 2 net ATP."],
+  ["They store oxygen in mitochondria", "Mature red blood cells lack mitochondria rather than storing oxygen in them."],
+  ["They lack mitochondria", "Without mitochondria, mature red blood cells cannot perform the Krebs cycle or oxidative phosphorylation and rely on anaerobic glycolysis with lactate dehydrogenase."],
+  ["They cannot regenerate NAD+", "Lactate dehydrogenase helps regenerate NAD+ so glycolysis can continue."]
+]);
+
+Q(1, "Wk2 Transcript", "m", "Which hexokinase isoform is paired with GLUT2 in the liver and pancreatic beta cells, and why can only the liver release free glucose into blood?", 1, [
+  ["Hexokinase II; muscle has glucose-6-phosphatase", "Hexokinase II is paired with GLUT4 in muscle/fat, and skeletal muscle lacks glucose-6-phosphatase."],
+  ["Hexokinase IV (glucokinase); liver has glucose-6-phosphatase", "Glucokinase works with GLUT2 in liver and beta cells, and hepatocytes have glucose-6-phosphatase to release free glucose into the bloodstream."],
+  ["Hexokinase I; fat has glucose-6-phosphatase", "Hexokinase I is constitutive in tissues like the brain/RBCs, and adipose tissue does not export free glucose."],
+  ["Hexokinase III; heart has glucose-6-phosphatase", "This does not match the hepatic free-glucose export mechanism."]
+]);
+
+Q(1, "Wk2 Transcript", "H", "Which three diabetic microvascular complications were explicitly flagged as definitely on the exam?", 0, [
+  ["Retinopathy, neuropathy, and nephropathy", "Dr. Gillard specifically highlighted retinopathy, neuropathy, and nephropathy as high-priority test items."],
+  ["Retinopathy, cardiomyopathy, and hepatopathy", "Cardiomyopathy and hepatopathy are not the three diabetic microvascular complications emphasized."],
+  ["Neuropathy, arthropathy, and myopathy", "Arthropathy and myopathy are not this triad."],
+  ["Nephropathy, encephalopathy, and gastritis", "These do not form the classic diabetic microvascular triad."]
+]);
+
+Q(2, "Wk2 Transcript", "m", "Which three layers make up the basement membrane, often tested in 'which of the following is NOT' questions?", 3, [
+  ["Lamina lucida, lamina propria, and submucosa", "Lamina propria and submucosa are gastrointestinal layers rather than basement membrane layers."],
+  ["Epidermis, dermis, and hypodermis", "These are skin/subcutaneous layers rather than the three basement membrane layers."],
+  ["Tunica intima, tunica media, and tunica externa", "These are blood vessel wall layers rather than basement membrane layers."],
+  ["Lamina lucida, lamina densa, and reticular lamina", "These are the three basement membrane layers emphasized as prime 'NOT/EXCEPT' exam material."]
+]);
+
+Q(2, "Wk2 Transcript", "e", "In Dr. Gillard's lectures, which layers constitute the skin itself?", 1, [
+  ["Epidermis, dermis, and hypodermis", "The hypodermis lies deep to the skin rather than being part of the skin itself."],
+  ["Epidermis and dermis only", "The skin consists of the epidermis and dermis, with the hypodermis underneath."],
+  ["Dermis and hypodermis only", "The epidermis is the outer layer of the skin."],
+  ["Stratum corneum and lamina propria", "Lamina propria is a connective tissue layer of mucous membranes, not skin."]
+]);
+
+Q(2, "Wk3 & Wk5 Transcripts", "e", "What are the three components used clinically to test the functional integrity of a spinal nerve?", 2, [
+  ["Heart rate, blood pressure, and respiratory rate", "These are vital signs rather than the three spinal nerve testing components."],
+  ["CT scan, X-ray, and blood glucose", "These are diagnostic tests rather than the three bedside spinal nerve exam components."],
+  ["Muscle testing, sensation testing, and reflexes", "Evaluating motor/muscle function, sensory dermatomes, and reflexes tests individual spinal nerves."],
+  ["Vision, hearing, and smell", "These assess special senses/cranial nerves rather than spinal nerves."]
+]);
+
+Q(2, "Wk3 Transcript", "m", "Inside the spinal cord, axon bundles are called _______, whereas outside the cord they are called _______.", 0, [
+  ["tracts; nerves", "Within the CNS/spinal cord, axon bundles are tracts; outside the cord in the PNS, they are nerves."],
+  ["nerves; tracts", "This reverses the CNS tract and PNS nerve terminology."],
+  ["ganglia; nuclei", "Ganglia and nuclei are collections of cell bodies rather than axonal tracts."],
+  ["rami; roots", "Dorsal and ventral roots unite to form a spinal nerve, which branches into rami."]
+]);
+
+Q(2, "Wk3 Transcript", "m", "Which nerve carries pain from an annular tear of an intervertebral disc, and which branch supplies facet (zygapophyseal) joints?", 2, [
+  ["Medial branch; sinuvertebral nerve", "This reverses the two nerves: the sinuvertebral nerve innervates the disc/annulus and the medial branch innervates facet joints."],
+  ["Gray ramus; ventral ramus", "Gray rami carry postganglionic sympathetic fibers rather than being the primary disc nociceptive nerve."],
+  ["Sinuvertebral nerve; medial branch", "The sinuvertebral nerve supplies discogenic/annular pain, while the medial branch of the dorsal ramus innervates facet joints and multifidus."],
+  ["Ventral root; dorsal root", "These do not match the disc versus facet joint innervation distinction."]
+]);
+
+Q(2, "Wk3 Transcript", "m", "How do postganglionic sympathetic fibers distribute after exiting via the gray ramus communicans, and how does radiculopathy differ from radicular pain?", 1, [
+  ["Only to the skin; no difference between terms", "Postganglionic fibers supply both ventral and dorsal rami targets, and radiculopathy differs from radicular pain."],
+  ["Across ventral and dorsal rami; objective neurological signs", "Postganglionic fibers split to targets along both rami, and radiculopathy involves objective neurological findings (such as reflex, motor, or sensory deficits) beyond radiating pain alone."],
+  ["Only through dorsal roots; always causes paralysis", "Radiculopathy does not always cause complete paralysis."],
+  ["Exclusively to the heart; never involves nerve roots", "Radiculopathy involves nerve root dysfunction."]
+]);
+
+Q(2, "Wk3 & Wk5 Transcripts", "H", "Why is cauda equina syndrome with saddle anesthesia and urinary retention a medical emergency?", 3, [
+  ["It resolves spontaneously within two weeks", "Waiting risks permanent neurological damage rather than spontaneous resolution."],
+  ["It only affects the patellar reflex", "Saddle anesthesia and urinary retention point to sacral/cauda equina root compression rather than an isolated patellar reflex."],
+  ["It is caused by normal sympathetic tone", "It is caused by nerve root compression in the cauda equina, not normal sympathetic tone."],
+  ["Sacral root compression can cause permanent loss", "Compression of cauda equina/sacral roots (such as S2–S4) risks permanent bowel, bladder, or sensory loss if not decompressed promptly (within ~48 hours)."]
+]);
+
+Q(3, "Wk5 & Wk6 Transcripts", "m", "Which three substances/hormones are highlighted in connection with the kidney?", 0, [
+  ["Renin, erythropoietin, and calcitriol", "The lecture highlights renin, erythropoietin (EPO), and calcitriol (active vitamin D) with the kidney."],
+  ["Insulin, glucagon, and thyroxine", "These are pancreatic and thyroid hormones rather than the renal triad."],
+  ["Melatonin, prolactin, and oxytocin", "These are pineal and pituitary hormones rather than the renal triad."],
+  ["Cortisol, epinephrine, and gastrin", "These are adrenal and GI hormones rather than the renal triad."]
+]);
+
+Q(3, "Wk6 Transcript", "H", "In the 'potato picker' conveyor-belt analogy for filtrate salt reabsorption, what happens when low afferent pressure reduces GFR?", 1, [
+  ["Faster flow leaves extra salt in the tubule", "Low afferent pressure slows tubular flow rather than speeding it up."],
+  ["Slower flow gives more time to reabsorb salt", "Slowing the 'conveyor belt' gives the thick ascending limb more time to reabsorb salt ('pick more potatoes'), lowering salt delivery downstream."],
+  ["Salt reabsorption stops completely", "Salt reabsorption does not stop completely when flow slows."],
+  ["GFR increases above normal", "Low afferent pressure decreases rather than increases GFR."]
+]);
+
+Q(3, "Wk5 & Wk6 Transcripts", "m", "Why is the renin-angiotensin-aldosterone system (RAAS) vital for survival?", 2, [
+  ["It permanently stops all urine formation", "RAAS regulates blood pressure and salt/water balance rather than permanently stopping urine formation."],
+  ["It converts glycogen into fatty acids", "RAAS does not convert glycogen into fatty acids."],
+  ["Loss of aldosterone causes severe salt wasting", "Without aldosterone, excessive sodium and water are lost in urine ('salt wasting'), risking severe dehydration and circulatory collapse within days."],
+  ["It eliminates the need for kidneys", "RAAS works alongside renal and vascular mechanisms to maintain blood pressure and volume."]
+]);
+
+Q(4, "Wk5 Transcript", "e", "Which classic positive feedback loop was specifically highlighted for the exam?", 0, [
+  ["Ferguson's reflex during childbirth", "Ferguson's reflex—cervical stretch triggering oxytocin and stronger uterine contractions—was explicitly flagged as a positive feedback loop for the test."],
+  ["Baroreceptor blood pressure control", "The baroreceptor reflex acts as a negative feedback mechanism stabilizing blood pressure."],
+  ["Sweating in response to heat", "Sweating is part of a negative feedback cooling response."],
+  ["Insulin lowering blood glucose", "Insulin lowering elevated blood glucose is a negative feedback loop."]
+]);
+
+Q(4, "Wk6 & Wk10 Transcripts", "m", "Which ECG and cardiac cycle points were highlighted around ventricular depolarization, ejection, and relaxation?", 2, [
+  ["P wave = ventricular contraction; T wave = start of systole", "The P wave reflects atrial depolarization, and the T wave reflects ventricular repolarization."],
+  ["QRS = atrial relaxation; S1 = end of diastole", "The QRS complex reflects ventricular depolarization, and S1 occurs at the start of ventricular systole."],
+  ["R peak = S1; end of S wave = ejection start; S2 = relaxation start", "S1 aligns with the R-wave peak, ejection starts at the end of the S wave, and S2 marks the start of isovolumetric relaxation."],
+  ["TP segment = ventricular ejection; PR segment = S2", "Ejection occurs during systole after the QRS, and S2 occurs around the end of the T wave."]
+]);
+ 
+function renderQuestionImage(q) {
+  if (!q || !q.image) return "";
+  return '<img src="' + q.image + '" alt="Wiggers diagram reference" loading="lazy" style="display:block;max-width:100%;max-height:420px;margin:14px auto 18px;border-radius:8px;border:1px solid #2a2a2a;background:#141414;">';
+}
+
+const DIFF_RANK={easy:0,medium:1,hard:2},PHASE_LABEL=["Phase 1: Basics","Phase 2: Core Concepts","Phase 3: Application / Hard"];
+let selected=new Set(SUBJECTS.map((_,i)=>i)),highYield=false,prioMissed=false,
+viewMode=localStorage.getItem("quizViewMode")||"single",
+orderMode=localStorage.getItem("quizOrderMode")||"random",
+stfu=localStorage.getItem("stfuErijah")==="1",
+hist=JSON.parse(localStorage.getItem("quiz_missed_history")||"{}"),
+quiz=[],ans={},cur=0,inQuiz=false,unOnly=false;
+const WEEKS=[...new Set(SUBJECTS.map(s=>s.week))];
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const pool=()=>questionBank.filter(q=>selected.has(q.subjectIndex)&&(!highYield||q.priority));
+const cnt=i=>questionBank.filter(q=>q.subjectIndex===i&&(!highYield||q.priority)).length;
+
+function hdr(){
+ const n=quiz.length,d=Object.keys(ans).length,s=quiz.filter((q,i)=>ans[i]!==undefined&&q.options[ans[i]].correct).length;
+ $("#score").style.display=$("#prog").style.display=$("#menuBtn").style.display=inQuiz?"":"none";
+ $("#unansweredBtn").style.display=inQuiz&&viewMode==="all"?"":"none";
+ $("#score").textContent="Score: "+s+" / "+d+" ("+(d?Math.round(s/d*100):0)+"%)";
+ $("#prog").textContent=viewMode==="single"?"Q "+(cur+1)+" of "+n:"Answered "+d+" of "+n;
+ $("#unansweredBtn").textContent="Unanswered Only ("+(n-d)+")";
+ $("#unansweredBtn").classList.toggle("active",unOnly);
+ $("#modeBtn").textContent=viewMode==="single"?"View: One by One":"View: All at Once";
+ $("#stfuBtn").textContent=stfu?"Bring Back Erijah":"STFU Erijah";
+ $("#progressBar").style.width=(inQuiz&&n?d/n*100:0)+"%";
+}
+
+const SAVE_KEY = "quiz_saved_session_" + document.title.replace(/\s+/g, "_");
+
+function saveSessionState() {
+  if (!inQuiz || !quiz.length) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      savedAt: Date.now(),
+      quiz: quiz,
+      ans: ans,
+      cur: cur,
+      viewMode: viewMode,
+      orderMode: orderMode
+    }));
+  } catch (e) {}
+}
+
+function getSavedSession() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.quiz) || !parsed.quiz.length) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearSavedSession() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+}
+
+function resumeSavedSession() {
+  const saved = getSavedSession();
+  if (!saved) return;
+  quiz = saved.quiz;
+  ans = saved.ans || {};
+  cur = saved.cur || 0;
+  viewMode = saved.viewMode || "single";
+  orderMode = saved.orderMode || "random";
+  unOnly = false;
+  inQuiz = true;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderHome(){
+ inQuiz=false;unOnly=false;hdr();
+ const tot=pool().length,mc=Object.keys(hist).length;
+ let h='';
+ const saved = getSavedSession();
+ if (saved) {
+   const keys = Object.keys(saved.ans || {});
+   const done = keys.length;
+   const totalSaved = saved.quiz.length;
+   const right = keys.filter(i => saved.quiz[i] && saved.quiz[i].options[saved.ans[i]].correct).length;
+   const pct = done ? Math.round(right / done * 100) : 0;
+   h += '<div class="card" style="border:2px solid #ff9900;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">';
+   h += '<div><b style="color:#ff9900;">Saved Session Found:</b> ' + done + ' / ' + totalSaved + ' answered (' + pct + '% score)</div>';
+   h += '<div class="row"><button class="btn active" onclick="resumeSavedSession()">Resume Session &rarr;</button><button class="btn" onclick="clearSavedSession();renderHome();">Discard</button></div>';
+   h += '</div>';
+ }
+ h+='<div class="card"><h3 style="margin-top:0">Quick Week Filter</h3><div class="row">';
+ WEEKS.forEach(w=>{const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0),n=questionBank.filter(q=>q.week===w&&(!highYield||q.priority)).length,on=idx.every(i=>selected.has(i));
+  h+='<button class="chip'+(on?" active":"")+'" onclick="toggleWeekFilter(\''+w+'\')">'+w+' Only ('+n+')</button>';});
+ h+='</div><h3>Modules</h3><div class="row"><button class="chip'+(selected.size===SUBJECTS.length?" active":"")+'" onclick="selAll()">All Topics ('+questionBank.filter(q=>!highYield||q.priority).length+')</button>';
+ SUBJECTS.forEach((s,i)=>h+='<button class="chip'+(selected.has(i)?" active":"")+'" onclick="toggleSub('+i+')">['+s.week+'] '+s.title+' ('+cnt(i)+')</button>');
+ h+='<button class="chip" onclick="selAll()">Select All</button><button class="chip" onclick="clearSel()">Clear</button></div>';
+ h+='<h3>Display Mode</h3><div class="row"><button class="chip'+(viewMode==="single"?" active":"")+'" onclick="setMode(\'single\')">One by One (Card View)</button><button class="chip'+(viewMode==="all"?" active":"")+'" onclick="setMode(\'all\')">All at Once (Continuous List)</button></div>';
+ h+='<p class="muted" style="margin-top:14px">Active Pool: '+tot+' '+(highYield?"high-yield ":"")+'questions across '+selected.size+' modules selected.</p>';
+ h+='<div class="row" style="margin-top:10px"><button class="chip" onclick="toggleOrder()">'+(orderMode==="tiered"?"Order: Basics → Hard":"Order: Random")+'</button><button class="chip'+(highYield?" active":"")+'" onclick="toggleHY()">★ High Yield Only</button><button class="chip'+(prioMissed?" active":"")+'" onclick="togglePM()">Prioritize Missed ('+mc+')</button><button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
+ h+='<div class="launcher-grid">'+[["Quickie",15],["Foreplay",25],["Play",35],["Marathon",50],["Sweat",100]].map(x=>'<button class="launcher-btn" onclick="launchQuiz('+x[1]+')">'+x[0]+' ('+x[1]+')</button>').join("")+'<button class="launcher-btn acc" onclick="launchQuiz('+tot+')">Chafing (All '+tot+')</button></div></div>';
+ $("#main").innerHTML=h;window.scrollTo(0,0);
+}
+
+function toggleWeekFilter(w){const idx=SUBJECTS.map((s,i)=>s.week===w?i:-1).filter(i=>i>=0);if(idx.every(i=>selected.has(i)))idx.forEach(i=>selected.delete(i));else idx.forEach(i=>selected.add(i));renderHome();}
+function toggleSub(i){selected.has(i)?selected.delete(i):selected.add(i);renderHome();}
+function selAll(){selected=new Set(SUBJECTS.map((_,i)=>i));renderHome();}
+function clearSel(){selected=new Set();renderHome();}
+function setMode(m){viewMode=m;localStorage.setItem("quizViewMode",m);renderHome();}
+function toggleOrder(){orderMode=orderMode==="tiered"?"random":"tiered";localStorage.setItem("quizOrderMode",orderMode);renderHome();}
+function toggleHY(){highYield=!highYield;renderHome();}
+function togglePM(){prioMissed=!prioMissed;renderHome();}
+function clearMissedHistory(){hist={};localStorage.removeItem("quiz_missed_history");renderHome();}
+function toggleMode(){viewMode=viewMode==="single"?"all":"single";localStorage.setItem("quizViewMode",viewMode);inQuiz?render():renderHome();}
+function toggleStfu(){stfu=!stfu;localStorage.setItem("stfuErijah",stfu?"1":"0");hdr();}
+function toggleUn(){unOnly=!unOnly;render();}
+
+function launchQuiz(x){
+ let p;
+ if(Array.isArray(x))p=shuffle(x.slice());
+ else{p=shuffle(pool());if(prioMissed)p.sort((a,b)=>(hist[b.id]||0)-(hist[a.id]||0));p=p.slice(0,Math.min(x,p.length));}
+ if(!p.length){alert("No questions in the active pool.");return;}
+ quiz=p.map(q=>Object.assign({},q,{options:shuffle(q.options.slice())}));
+ if(orderMode==="tiered")quiz.sort((a,b)=>DIFF_RANK[a.difficulty]-DIFF_RANK[b.difficulty]||a.subjectIndex-b.subjectIndex);
+ ans={};cur=0;unOnly=false;inQuiz=true;render();
+ saveSessionState();
+}
+function render(){hdr();viewMode==="single"?renderSingle():renderAll();}
+function cardHTML(i,all){
+ const q=quiz[i],a=ans[i],done=a!==undefined;
+ let h='<div class="card'+(all&&!done?" un":"")+'" id="c'+i+'">';
+ if(orderMode==="tiered")h+='<div class="phase">'+PHASE_LABEL[DIFF_RANK[q.difficulty]]+'</div>';
+ h+='<div class="meta-tags">'+(all?'<span class="tag q">Q'+(i+1)+'</span>':'')+'<span class="tag">'+q.week+'</span><span class="tag">'+SUBJECTS[q.subjectIndex].title+'</span><span class="tag">'+q.difficulty+'</span>'+(q.priority?'<span class="tag hy">★ High Yield</span>':'')+(all&&!done?'<span class="tag un">UNANSWERED</span>':'')+'</div>';
+ h+='<div class="stem">'+q.stem+'</div>'+renderQuestionImage(q);
+ q.options.forEach((o,k)=>{let c="opt";if(done){c+=" locked";if(o.correct)c+=" ok";else if(k===a)c+=" bad";else c+=" dim";}
+  h+='<button class="'+c+'" onclick="answer('+i+','+k+')"><b>'+"ABCD"[k]+'.</b> '+o.text+'</button>';});
+ if(done){const r=q.options[a].correct;h+='<div class="banner '+(r?"g":"r")+'">'+(r?"Correct!":"Incorrect.")+'</div>';
+  q.options.forEach((o,k)=>h+='<div class="why '+(o.correct?"g":"r")+'"><b>'+"ABCD"[k]+') ['+(o.correct?"CORRECT":"INCORRECT")+']</b> '+o.why+'</div>');}
+ return h+'</div>';
+}
+function renderSingle(){
+ const done=ans[cur]!==undefined;
+ $("#main").innerHTML=cardHTML(cur,false)+'<div class="nav">'+(cur>0?'<button class="btn" onclick="go(-1)">Previous</button>':'')+(done&&cur<quiz.length-1?'<button class="btn active" onclick="go(1)">Next Question →</button>':'')+(done&&cur===quiz.length-1?'<button class="btn active" onclick="showSummary()">View Complete Performance Analysis →</button>':'')+'</div>';
+}
+function renderAll(){
+ let h="";quiz.forEach((_,i)=>{if(unOnly&&ans[i]!==undefined)return;h+=cardHTML(i,true);});
+ $("#main").innerHTML=h+'<div class="nav" id="navAll"></div>';navAll();
+}
+function navAll(){const el=$("#navAll");if(el)el.innerHTML=Object.keys(ans).length===quiz.length?'<button class="btn active" onclick="showSummary()">View Complete Performance Analysis →</button>':"";}
+function go(d){cur+=d;saveSessionState();hdr();renderSingle();window.scrollTo(0,0);}
+function answer(i,k){
+ if(ans[i]!==undefined)return;ans[i]=k;const q=quiz[i];
+ if(q.options[k].correct){if(hist[q.id]>0){hist[q.id]--;if(hist[q.id]===0)delete hist[q.id];}}
+ else{hist[q.id]=(hist[q.id]||0)+1;wrong();}
+ localStorage.setItem("quiz_missed_history",JSON.stringify(hist));
+ saveSessionState();
+ hdr();
+ if(viewMode==="single")renderSingle();else{$("#c"+i).outerHTML=cardHTML(i,true);navAll();}
+}
+function wrong(){
+ if(stfu)return;
+ try{const a=new Audio("Wrong-answer.m4a");a.onerror=()=>{new Audio("Wrong-answer.mp3").play().catch(()=>{});};a.play().catch(()=>{});}catch(e){}
+ const d=document.createElement("div");d.className="pop";
+ d.innerHTML='<img src="Erijah.png" onerror="this.onerror=null;this.src=\'wrong-answer.png\'">';
+ document.body.appendChild(d);setTimeout(()=>d.remove(),2000);
+}
+function reviewMissed(){
+ const m=quiz.filter((q,i)=>ans[i]!==undefined&&!q.options[ans[i]].correct);
+ if(!m.length){alert("No missed questions in this set.");return;}
+ launchQuiz(m);
+}
+function showSummary(){
+ clearSavedSession();
+ inQuiz=false;unOnly=false;hdr();
+ const n=quiz.length,s=quiz.filter((q,i)=>ans[i]!==undefined&&q.options[ans[i]].correct).length,p=Math.round(s/n*100);
+ const m=p>=90?"Absolute Gigachad. You drained that test dry.":p>=70?"You lasted less than 30 seconds. Time for a rematch.":"You really didn’t fucking know that.";
+ $("#main").innerHTML='<div class="card sum"><h2>Final Score</h2><div class="big">'+s+' / '+n+'</div><div>'+p+'% accuracy</div><p class="msg">'+m+'</p><div class="nav"><button class="btn active" onclick="launchQuiz(quiz)">Retake Current Set</button><button class="btn" onclick="reviewMissed()">Review Missed</button><button class="btn" onclick="renderHome()">Back to Menu</button><a href="index.html" class="btn hub-btn">Back to Hub</a></div></div>';
+ window.scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="F5"||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="r")){if(!confirm("Are you sure you want to refresh the page? Current progress will be lost."))e.preventDefault();}
+});
+window.addEventListener("beforeunload",e=>{e.preventDefault();e.returnValue="";});
+renderHome();
+</script></body></html>
