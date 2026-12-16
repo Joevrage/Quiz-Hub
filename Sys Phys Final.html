@@ -65,10 +65,28 @@ const SUBJECTS = [
   { title: "Cardiac Cycle, Wiggers, ECG & Airways", week: "Test 3 (Wk 9-10)" }
 ];
 
+const SUBJECTS = [
+  { title: "Fluids, Osmolality, Compartments & ADH", week: "Test 1 (Wk 1)" },
+  { title: "Cellular Respiration, Glucose Handling & Vascular", week: "Test 1 (Wk 2-3)" },
+  { title: "Spinal Nerves, Reflexes, Feedback & Thermoregulation", week: "Test 1-2 (Wk 3-5)" },
+  { title: "Renal Physiology, RAAS, Pharmacology & B12", week: "Test 2 (Wk 5-7)" },
+  { title: "Heart Anatomy, Conduction & Action Potentials", week: "Test 3 (Wk 8-9)" },
+  { title: "Cardiac Cycle, Wiggers, ECG & Airways", week: "Test 3 (Wk 9-10)" }
+];
+
 const questionBank = [];
 let _id = 10000;
+// Deterministic key placement so correct answers are evenly spread across A-D
+const POS = [2, 0, 3, 1];
 
 function Q(s, ref, d, stem, c, o) {
+  const opts = o.map((x, i) => ({
+    text: x[0],
+    correct: i === c,
+    why: x[1] + " [" + ref + "]"
+  }));
+  const correctOpt = opts.splice(c, 1)[0];
+  opts.splice(POS[questionBank.length % 4], 0, correctOpt);
   questionBank.push({
     id: _id++,
     subjectIndex: s,
@@ -77,772 +95,836 @@ function Q(s, ref, d, stem, c, o) {
     difficulty: { e: "easy", m: "medium", h: "hard" }[d.toLowerCase()],
     priority: d === d.toUpperCase(),
     stem: stem,
-    options: o.map((x, i) => ({
-      text: x[0],
-      correct: i === c,
-      why: x[1] + " [" + ref + "]"
-    }))
+    options: opts
   });
 }
 
-/* ==========================================================================
-   SUBJECT 0: Fluids, Osmolality, Compartments & ADH (17 Questions)
-   ========================================================================== */
-Q(0, "Test 1 Slides / Wk1", "E", "Under the 60-40-20 body fluid distribution model, what percentage of total body weight corresponds to intracellular fluid?", 1, [
-  ["20 percent", "Twenty percent represents total extracellular fluid rather than intracellular fluid."],
-  ["40 percent", "Total body water (~60% of body weight) divides into 40% intracellular fluid (holding twice as much water as ECF) and 20% extracellular fluid."],
-  ["15 percent", "Fifteen percent represents interstitial fluid alone."],
-  ["5 percent", "Five percent represents intravascular plasma volume alone."]
+/* ===================== SUBJECT 0: Fluids, Osmolality, Compartments & ADH ===================== */
+Q(0, "Test 1 Slide #33", "E", "Water makes up about 60% of adult body weight. What percentage of total body weight is intracellular fluid?", 0, [
+  ["40 percent", "Intracellular fluid is 40% of body weight, holding twice the water of the extracellular compartment."],
+  ["20 percent", "Twenty percent is total extracellular fluid (15% interstitial plus 5% blood)."],
+  ["15 percent", "Fifteen percent is interstitial fluid alone."],
+  ["5 percent", "Five percent is blood fluid (intravascular) alone."]
+]);
+Q(0, "Test 1 Slide #35", "E", "Which extracellular fluid compartment, about 15% of body weight, directly surrounds tissue cells?", 0, [
+  ["Interstitial fluid", "The interstitium is the water-rich medium cells sit in; it supports exchange and acts as a water reservoir."],
+  ["Intravascular fluid", "Intravascular fluid is the blood fluid confined inside vessels (~5% of body weight)."],
+  ["Lymph fluid", "Lymph is the fluid carried within lymphatic vessels."],
+  ["Transcellular fluid", "Transcellular fluid occupies specialized cavities such as pleural, pericardial, and joint spaces."]
+]);
+Q(0, "Test 1 Slide #21", "E", "The _______ is the fluid between the plasma membrane and nuclear membrane, whereas the _______ is that fluid plus the organelles.", 2, [
+  ["cytoplasm; cytosol", "This reverses the definitions."],
+  ["interstitium; plasma", "Both are extracellular fluid compartments."],
+  ["cytosol; cytoplasm", "Cytosol is the intracellular fluid phase; cytoplasm is cytosol plus organelles."],
+  ["solute; solvent", "These describe dissolved particles and the dissolving medium."]
+]);
+Q(0, "Test 1 Slide #35", "e", "Synovial fluid, cerebrospinal fluid, aqueous humor, and pleural fluid belong to which fluid compartment?", 0, [
+  ["Transcellular compartment", "Fluid pooling pathologically in these cavities is called an effusion."],
+  ["Intravascular compartment", "This compartment is the fluid inside blood vessels."],
+  ["Lymph compartment", "This compartment is fluid inside lymphatic vessels."],
+  ["Intracellular compartment", "This compartment lies inside cell membranes, not in body cavities."]
+]);
+Q(0, "Test 1 Slide #36", "e", "In a solution, the dissolved particles are the _______, the dissolving fluid is the _______, and undissolved material is the _______.", 3, [
+  ["solvent; solute; osmolyte", "Solvent is the dissolving fluid; solute is the dissolved particle."],
+  ["precipitate; solvent; solute", "Precipitate is undissolved material, not the dissolved particles."],
+  ["solute; precipitate; solvent", "Water acts as the solvent, not the precipitate."],
+  ["solute; solvent; precipitate", "Solutes dissolve in a solvent to form a solution; what does not dissolve is precipitate."]
+]);
+Q(0, "Test 1 Slide #42", "m", "Under normal conditions, how does osmolality compare among the intravascular, interstitial, and intracellular compartments?", 1, [
+  ["Intracellular osmolality is double that of plasma", "ICF holds twice the water volume, not twice the solute-to-water ratio."],
+  ["All three are in osmotic equilibrium", "Water shifts to keep the solute-to-water ratio about equal in all three compartments."],
+  ["Interstitial osmolality is far lower than plasma", "Small solutes cross the capillary wall freely, equalizing blood and interstitium."],
+  ["Plasma osmolality is far lower than intracellular", "Water movement keeps these compartments equal."]
+]);
+Q(0, "Test 1 Slide #39", "M", "Why is urea a poor osmolyte at both the capillary wall and the cell membrane?", 0, [
+  ["It passes freely through both barriers", "A solute that crosses the membrane cannot hold water on one side, so it generates no sustained osmotic force."],
+  ["It is pumped out by Na+/K+ ATPase", "The Na+/K+ ATPase moves sodium and potassium, not urea."],
+  ["It is a large negatively charged protein", "Albumin, not urea, is the large negatively charged protein."],
+  ["It is trapped inside red blood cells", "Urea is not confined inside red blood cells."]
+]);
+Q(0, "Test 1 Slide #41", "M", "Sodium and potassium are effective osmolytes at the cell membrane but not at the capillary wall because the capillary wall:", 0, [
+  ["Lets these ions pass freely", "Free passage prevents them from creating an osmotic or oncotic force there."],
+  ["Pumps these ions with ATPases", "Sodium-potassium ATPases sit in cell membranes and create the cellular gradients."],
+  ["Is impermeable to these ions", "Capillary walls are permeable to small ions."],
+  ["Contains aquaporins that remove them", "Aquaporins move water, not ions."]
+]);
+Q(0, "Test 1 Slide #58", "M", "Which set lists the three flavors of hyperosmolar state?", 2, [
+  ["Excess water intake, SIADH, and heart failure", "These cause hypo-osmolar states."],
+  ["Inadequate water intake, extrarenal water loss, and excess ADH secretion", "Excess ADH retains free water and does not raise osmolality."],
+  ["Inadequate water intake, extrarenal water loss, and renal water loss", "Too little water in, or too much water lost through sweat, fever, diarrhea, or the kidney, leaves ECF solute-rich."],
+  ["Inadequate water intake, renal water loss, and excess aldosterone", "Aldosterone reabsorbs salt and water together and is not a hyperosmolar mechanism."]
+]);
+Q(0, "Test 1 Slide #65", "H", "Hyperosmolar ECF pulls water out of cells. Loss of more than _______ of brain cell water volume produces _______, presenting as lethargy, confusion, seizure, and coma.", 0, [
+  ["10 percent; hypertonic encephalopathy", "Cells buffer up to about 10%; beyond that organelles fail and brain cells are most vulnerable."],
+  ["10 percent; hypotonic encephalopathy", "Hypotonic encephalopathy results from excess water gain, not loss."],
+  ["1 percent; hypertonic encephalopathy", "A 1% change is easily buffered, as with a salty lunch."],
+  ["1 percent; hypotonic encephalopathy", "Neither the threshold nor the condition matches water loss."]
+]);
+Q(0, "Test 1 Slide #70", "M", "Which two circumventricular organs sense blood osmolality and signal the median preoptic nucleus?", 0, [
+  ["Subfornical organ and organum vasculosum", "SFO and OVLT sense osmolality and drive thirst via the MnPO and ADH release."],
+  ["Supraoptic and paraventricular nuclei", "These nuclei contain magnocellular neurons that release ADH."],
+  ["Macula densa and juxtaglomerular cells", "These are renal cells sensing tubular salt and afferent pressure."],
+  ["Carotid sinus and aortic arch receptors", "These baroreceptors sense arterial pressure."]
+]);
+Q(0, "Test 1 Slide #74", "M", "Which names are synonyms for antidiuretic hormone, and what rise in blood saltiness triggers its release?", 0, [
+  ["Vasopressin, arginine vasopressin, AVP; about 1 percent", "ADH is also vasopressin, arginine vasopressin, and AVP; a ~1% rise in saltiness triggers release."],
+  ["Aldosterone, cortisol, renin; about 10 percent", "These are not ADH synonyms."],
+  ["Oxytocin, bradykinin, kallikrein; about 25 percent", "Oxytocin is a distinct posterior pituitary hormone."],
+  ["Angiotensin I, angiotensin II, ACE; about 5 percent", "These belong to the angiotensin cascade."]
+]);
+Q(0, "Test 1 Slide #74", "m", "ADH is made by _______ neurons located in the hypothalamic _______ and paraventricular nuclei.", 0, [
+  ["magnocellular; supraoptic", "Magnocellular neurons in the supraoptic and paraventricular nuclei make ADH."],
+  ["parvocellular; supraoptic", "Parvocellular neurons release hypophysiotropic releasing hormones."],
+  ["magnocellular; arcuate", "ADH neurons are in the supraoptic and paraventricular nuclei."],
+  ["parvocellular; arcuate", "Neither the neuron type nor the nucleus is correct."]
+]);
+Q(0, "Test 1 Slide #75", "H", "Rising osmolality triggers release of _______, which binds V2 receptors on principal cells and causes insertion of apical _______ channels.", 0, [
+  ["vasopressin; aquaporin-2", "V2 signaling inserts aquaporin-2, reabsorbing free water and diluting ECF saltiness."],
+  ["aldosterone; ENaC", "Aldosterone acts on intracellular mineralocorticoid receptors to raise ENaC."],
+  ["aldosterone; aquaporin-2", "Aquaporin-2 insertion is driven by vasopressin, not aldosterone."],
+  ["vasopressin; ENaC", "ENaC is upregulated by aldosterone, not vasopressin."]
+]);
+Q(0, "Test 1 Slide #85", "m", "At the proximal end of a systemic capillary, which force pushes fluid out into the interstitium?", 0, [
+  ["Capillary hydrostatic pressure", "Heart-generated hydrostatic pressure exceeds oncotic pressure proximally."],
+  ["Plasma oncotic pressure", "Oncotic pressure pulls fluid in and dominates distally."],
+  ["Gibbs-Donnan effect", "It slightly raises blood osmolality and aids oncotic pull, not outward push."],
+  ["Lymphatic drainage", "Lymph removes excess interstitial fluid, not capillary filtration."]
+]);
+Q(0, "Test 1 Slide #85", "M", "At the distal end of a systemic capillary, which force pulls interstitial fluid back in, and which protein generates it?", 0, [
+  ["Oncotic pressure; albumin", "Albumin cannot leave the capillary and draws water inward once hydrostatic pressure has fallen."],
+  ["Hydrostatic pressure; albumin", "Hydrostatic pressure pushes fluid out."],
+  ["Oncotic pressure; urea", "Urea crosses the capillary wall freely and generates no oncotic force."],
+  ["Hydrostatic pressure; sodium", "Sodium moves freely across the capillary wall."]
+]);
+Q(0, "Test 1 Slide #159", "M", "Which three wastes are pulled from the interstitium into the distal capillary?", 0, [
+  ["Hydrogen ion, carbon dioxide, and free radicals", "Distal oncotic pull and diffusion clear these cellular wastes."],
+  ["Albumin, glucose, and oxygen", "These are retained or delivered nutrients."],
+  ["Glucose, oxygen, and potassium", "Glucose and oxygen are delivered proximally."],
+  ["Albumin, sodium, and chloride", "Albumin cannot leave the capillary; these are not the named wastes."]
 ]);
 
-Q(0, "Test 1 Slides / Wk1", "E", "Which extracellular fluid compartment (~15% of body weight) directly surrounds tissue cells and serves as the medium in which cells sit?", 2, [
-  ["Intravascular fluid", "Intravascular fluid (~5% of body weight) is confined within arteries, capillaries, and veins."],
-  ["Intracellular fluid", "Intracellular fluid (~40% of body weight) resides inside the cell membrane rather than surrounding cells."],
-  ["Interstitial fluid", "Interstitial fluid (the interstitium) is the extracellular fluid compartment that cells sit in, supporting nutrient/waste exchange and acting as a water reserve."],
-  ["Transcellular fluid", "Transcellular fluid occupies specialized epithelial-lined cavities such as joints, pleura, and meninges."]
+/* ===================== SUBJECT 1: Cellular Respiration, Glucose Handling & Vascular ===================== */
+Q(1, "Test 1 Slide #103", "E", "Per glucose, glycolysis nets _______ ATP and oxidative phosphorylation makes _______ ATP.", 1, [
+  ["4; 32", "Four is the gross glycolysis yield and 32 is the grand total."],
+  ["2; 28", "Net glycolysis is 2, the Krebs cycle adds 2, and oxidative phosphorylation adds 28 (32 total)."],
+  ["2; 6", "Six is not the oxidative phosphorylation yield."],
+  ["0; 28", "Glycolysis nets 2 ATP."]
+]);
+Q(1, "Test 1 Slide #121", "M", "Why do mature red blood cells depend only on anaerobic glycolysis?", 2, [
+  ["They lack glucose transporters", "Red cells import glucose to run glycolysis."],
+  ["They lack glycolytic enzymes", "Glycolysis occurs in the cytosol and is intact in red cells."],
+  ["They lack mitochondria", "Without mitochondria they cannot run the Krebs cycle or oxidative phosphorylation, so net ATP is 2 per glucose."],
+  ["They lack hemoglobin", "Hemoglobin carries oxygen but is unrelated to their ATP pathway."]
+]);
+Q(1, "Test 1 Slide #102", "m", "Pyruvate enters the mitochondrial matrix through the _______ and is converted to acetyl-CoA by the _______.", 0, [
+  ["mitochondrial pyruvate carrier; pyruvate dehydrogenase complex", "MPC imports pyruvate and PDC makes acetyl-CoA."],
+  ["GLUT2 transporter; glucokinase", "These handle cytosolic glucose uptake and trapping."],
+  ["Na+/K+ ATPase; lactate dehydrogenase", "LDH converts pyruvate to lactate in the cytosol."],
+  ["ATP synthase; citrate synthase", "ATP synthase makes ATP; citrate synthase acts later in the cycle."]
+]);
+Q(1, "Test 1 Slide #103", "m", "Per glucose, the Krebs cycle directly produces which carriers and ATP?", 3, [
+  ["2 NADH, 2 FADH2, and 28 ATP", "The 28 ATP come from oxidative phosphorylation."],
+  ["10 NADH, 4 FADH2, and 4 ATP", "These numbers are too high."],
+  ["4 NADH, 0 FADH2, and 2 ATP", "The cycle also produces FADH2."],
+  ["6 NADH, 2 FADH2, and 2 ATP", "These electron carriers then drive oxidative phosphorylation."]
+]);
+Q(1, "Test 1 Slide #110", "m", "Glucose-6-phosphate can be routed into which three pathways?", 1, [
+  ["Beta oxidation, ketogenesis, and urea cycle", "These do not use G6P."],
+  ["Glycolysis, glycogenesis, and pentose phosphate pathway", "These make ATP, store glycogen, and make ribose for nucleotides."],
+  ["Gluconeogenesis, proteolysis, and lipolysis", "These are not the G6P fates listed."],
+  ["Oxidative phosphorylation, transcription, and translation", "These are not G6P pathways."]
+]);
+Q(1, "Test 1 Slide #105", "m", "Why must glucose be phosphorylated to glucose-6-phosphate once inside the cell?", 0, [
+  ["It keeps free glucose low and preserves the inward gradient", "Trapping lets glucose keep entering rather than leaking out."],
+  ["It allows glucose to be pumped uphill by ATPase", "GLUT transport is passive down a gradient."],
+  ["It converts glucose into albumin", "G6P is a metabolic intermediate, not a protein."],
+  ["It opens aquaporin channels", "Aquaporins move water."]
+]);
+Q(1, "Test 1 Slide #106", "M", "Which transporter and hexokinase pair acts as the insulin-independent glucose sensor in hepatocytes and beta cells?", 1, [
+  ["GLUT4 and hexokinase II", "This pair is insulin-dependent in muscle and fat."],
+  ["GLUT2 and hexokinase IV", "Hexokinase IV (glucokinase) has a high Km (low affinity) so it scales with blood glucose; GLUT2 is insulin-independent."],
+  ["GLUT2 and hexokinase I", "Hexokinase I-III are found in other tissues, not the liver and beta cells."],
+  ["GLUT4 and hexokinase IV", "GLUT4 is insulin-dependent and is not used in hepatocytes and beta cells."]
+]);
+Q(1, "Lecture Transcript", "H", "Hepatocytes can release free glucose into blood during fasting while skeletal muscle cannot because:", 1, [
+  ["Skeletal muscle lacks hexokinase II; hepatocytes have it", "Muscle expresses hexokinase II."],
+  ["Hepatocytes express glucose-6-phosphatase; muscle does not", "Removing the phosphate frees glucose for export; muscle keeps G6P trapped for its own glycolysis."],
+  ["Hepatocytes express GLUT4; muscle expresses GLUT2", "Hepatocytes use GLUT2; muscle uses insulin-dependent GLUT4."],
+  ["Hepatocytes lack glycogen phosphorylase; muscle has it", "Hepatic glycogenolysis depends on glycogen phosphorylase."]
+]);
+Q(1, "Test 1 Slide #109", "H", "A gain-of-function glucokinase mutation in the beta cell causes:", 2, [
+  ["Reduced insulin release and hyperglycemia", "Higher glucose affinity makes the beta cell act as if glucose is high."],
+  ["Reduced hepatic glucose uptake and hyperglycemia", "In the liver, glucose is trapped even when blood glucose is low."],
+  ["Insulin over-secretion and severe hypoglycemia", "The beta cell senses constant hyperglycemia, over-secretes insulin, and the liver steals glucose from blood."],
+  ["Loss of GLUT2 expression and glycosuria", "The mutation alters enzyme affinity, not transporter expression."]
+]);
+Q(1, "Test 1 Slide #166", "M", "Which three complications make up the classic triopathy of AGE-induced diabetic damage?", 0, [
+  ["Retinopathy, neuropathy, and nephropathy", "AGEs thicken capillary basement membranes in retina, nerves, and kidney."],
+  ["Retinopathy, cardiomyopathy, and hepatopathy", "Cardiomyopathy and hepatopathy are not the classic triad."],
+  ["Neuropathy, arthropathy, and myopathy", "Arthropathy and myopathy are not part of the triad."],
+  ["Nephropathy, encephalopathy, and gastropathy", "Encephalopathy and gastropathy are not part of the triad."]
+]);
+Q(1, "Test 1 Slide #167", "M", "Which three layers make up the basement membrane?", 2, [
+  ["Lamina lucida, lamina propria, and submucosa", "Lamina propria and submucosa belong to mucous membranes."],
+  ["Epidermis, papillary dermis, and reticular dermis", "These are skin layers."],
+  ["Lamina lucida, lamina densa, and reticular lamina", "These three layers form the basement membrane; the first two are the basal lamina."],
+  ["Tunica intima, tunica media, and tunica adventitia", "These are the vessel wall tunics."]
+]);
+Q(1, "Test 1 Slide #168", "M", "Bullous pemphigoid is an autoimmune attack against which hemidesmosomal protein?", 0, [
+  ["BP-230", "BP-230 links the cytoskeleton to the hemidesmosome plaque; attack separates epidermis from dermis."],
+  ["Nephrin", "Nephrin forms the podocyte slit diaphragm."],
+  ["Podocin", "Podocin anchors the slit diaphragm in podocytes."],
+  ["Type IV collagen", "Type IV collagen is a basement membrane component and not the BP target."]
+]);
+Q(1, "Test 1 Slide #171", "e", "Which vessels are the main resistance vessels and where hydrostatic pressure drops the most?", 3, [
+  ["Ascending aorta", "The aorta is a compliant elastic conduit."],
+  ["Capillaries", "Capillaries are the exchange vessels."],
+  ["Large veins", "Large veins are low-resistance return pipes."],
+  ["Arterioles", "Arterioles have the thickest tunica media relative to lumen and regulate resistance."]
+]);
+Q(1, "Test 1 Slide #185", "M", "Under the beaver dam model, arteriolar narrowing changes pressure:", 1, [
+  ["Lower upstream and higher downstream", "A dam backs pressure up upstream."],
+  ["Higher upstream and lower downstream", "Upstream pressure and afterload rise while downstream flow and pressure fall."],
+  ["Higher both upstream and downstream", "Downstream pressure falls."],
+  ["Lower both upstream and downstream", "Upstream pressure rises with resistance."]
+]);
+Q(1, "Test 1 Slide #175", "M", "Which signaling sequence follows norepinephrine binding to arteriolar smooth muscle?", 0, [
+  ["Alpha-1 receptor, IP3/DAG, cytosolic calcium rise", "Calcium triggers actin-myosin contraction and vasoconstriction."],
+  ["V2 receptor, cAMP/PKA, aquaporin insertion", "This is the principal cell vasopressin pathway."],
+  ["MR receptor, nuclear transcription, ENaC insertion", "This is the aldosterone pathway."],
+  ["Insulin receptor, IRS/PI3K/AKT, GLUT4 translocation", "This is the insulin pathway."]
+]);
+Q(1, "Test 1 Slide #182", "M", "In hot skin, sympathetic cholinergic fibers release _______ to vasodilate arterioles and stimulate _______.", 2, [
+  ["norepinephrine; cardiac muscle", "Cholinergic fibers release acetylcholine."],
+  ["epinephrine; bronchioles", "This is not the cutaneous cooling response."],
+  ["acetylcholine; eccrine sweat glands", "The same fiber supplies sweat glands; evaporation draws heat out of the blood."],
+  ["angiotensin II; skeletal muscle", "Angiotensin II vasoconstricts."]
+]);
+Q(1, "Test 1 Slide #207", "m", "Which combination returns venous blood from the legs against gravity?", 1, [
+  ["Arteriolar peristalsis and capillary valves", "Capillaries do not have valves."],
+  ["Calf muscle pump, venous valves, and inspiratory suction", "The soleus compresses veins, valves ratchet blood upward, and inspiration lowers intrathoracic pressure."],
+  ["Positive thoracic pressure and venous tetanus", "Negative intrathoracic pressure pulls blood toward the heart."],
+  ["Baroreceptor firing and coronary sinus suction", "These do not drive leg venous return."]
 ]);
 
-Q(0, "Test 1 Slides / Wk1", "E", "The _______ represents the aqueous fluid inside a cell, whereas the _______ includes both that fluid and suspended organelles.", 2, [
-  ["cytoplasm; cytosol", "This reverses the definitions of cytosol and cytoplasm."],
-  ["interstitium; plasma", "Both interstitium and plasma are extracellular fluid compartments."],
-  ["cytosol; cytoplasm", "Cytosol is the intracellular fluid phase, while cytoplasm encompasses the cytosol plus cellular organelles."],
-  ["solute; solvent", "Solute and solvent describe dissolved particles and the dissolving medium in a solution."]
+/* ===================== SUBJECT 2: Spinal Nerves, Reflexes, Feedback & Thermoregulation ===================== */
+Q(2, "Test 1 Slide #239", "E", "Axon bundles inside the spinal cord are called _______, and outside the CNS they are called _______.", 0, [
+  ["tracts; nerves", "Tracts are CNS axon bundles; nerves are peripheral."],
+  ["nerves; tracts", "This reverses the terms."],
+  ["ganglia; nuclei", "These are clusters of cell bodies."],
+  ["rami; roots", "These are subdivisions of spinal nerves."]
+]);
+Q(2, "Test 1 Slide #253", "E", "Which three tests assess a spinal nerve level?", 2, [
+  ["Heart rate, blood pressure, and respiratory rate", "These are vital signs."],
+  ["Pupil reflex, hearing, and balance", "These assess cranial nerve pathways."],
+  ["Muscle, sensation, and reflex testing", "Myotome, dermatome, and reflex testing assess motor, sensory, and reflex integrity."],
+  ["Glucose, hemoglobin, and creatinine", "These are lab values."]
+]);
+Q(2, "Test 1 Slide #262", "e", "The spinal nerve lies distal to the _______ and proximal to the _______.", 0, [
+  ["dorsal root ganglion; ventral and dorsal rami", "Roots join just past the DRG and the nerve splits into rami."],
+  ["ventral and dorsal rami; dorsal root ganglion", "This reverses the order."],
+  ["dorsal root ganglion; gray and white rami communicantes", "The rami communicantes attach to the ventral ramus, not at the nerve's distal end."],
+  ["sympathetic chain; dorsal root ganglion", "The sympathetic chain is not the proximal landmark."]
+]);
+Q(2, "Test 1 Slide #262", "m", "The roof and floor of the intervertebral foramen are formed by the:", 3, [
+  ["Laminae", "Laminae form the posterior arch."],
+  ["Vertebral bodies and disc", "These form the anterior wall."],
+  ["Facet joints", "Facet joints form the posterior wall."],
+  ["Pedicles", "Pedicles above and below form the roof and floor."]
+]);
+Q(2, "Test 1 Slide #261", "m", "Which structure does NOT run in the vertebral artery groove on the posterior arch of the atlas?", 3, [
+  ["Vertebral artery", "The artery runs in the groove."],
+  ["C1 spinal nerve", "C1 exits above the posterior arch in this groove."],
+  ["Suboccipital venous plexus", "The venous plexus runs in the groove."],
+  ["C2 spinal nerve", "C2 exits below the posterior arch, outside this groove."]
+]);
+Q(2, "Test 1 Slide #258", "m", "General visceral afferent fibers carry sensation from _______, while general somatic afferents carry sensation from _______.", 0, [
+  ["organs and glands; skin, muscle, and joints", "GVA carries visceral stretch and pain; GSA carries somatic sensation."],
+  ["skin, muscle, and joints; organs and glands", "This reverses the two."],
+  ["muscle spindles; tendon organs", "These are somatic proprioceptors."],
+  ["brainstem nuclei; cerebral cortex", "These are central structures."]
+]);
+Q(2, "Test 1 Slide #263", "M", "Which nerve carries discogenic pain, and which branch carries facet joint pain?", 1, [
+  ["Medial branch; sinuvertebral nerve", "This reverses the two."],
+  ["Sinuvertebral nerve; medial branch of the dorsal ramus", "The sinuvertebral nerve innervates the outer annulus; the medial branch innervates the facet joint and multifidus."],
+  ["Gray ramus; white ramus", "Rami communicantes are autonomic."],
+  ["Ventral root; dorsal root", "Roots carry motor and sensory fibers."]
+]);
+Q(2, "Test 1 Slide #265", "m", "Because the inner disc is avascular, its cells rely mainly on:", 2, [
+  ["Oxidative phosphorylation", "Oxygen is scarce in the inner disc."],
+  ["Beta oxidation", "This requires mitochondria and oxygen."],
+  ["Anaerobic glycolysis", "Only the outer annulus has blood supply."],
+  ["Ketone body use", "Ketone body use requires mitochondrial oxidation."]
+]);
+Q(2, "Test 1 Slide #266", "m", "The RVLM excites the lateral horn through descending _______ neurons.", 0, [
+  ["bulbospinal", "The bulbospinal tract reaches the IML cell column (T1-L2)."],
+  ["corticospinal", "These carry voluntary somatic motor commands."],
+  ["postganglionic", "Postganglionic fibers are peripheral."],
+  ["spinothalamic", "These are ascending sensory tracts."]
+]);
+Q(2, "Test 1 Slide #265", "H", "Postganglionic sympathetic fibers leave through the gray ramus communicans and travel in _______ to supply _______.", 3, [
+  ["ventral rami only; arterioles, sweat glands, and arrector pili muscles", "Roughly half turn around and travel in the dorsal ramus."],
+  ["dorsal rami only; arterioles, sweat glands, and arrector pili muscles", "Roughly half continue in the ventral ramus."],
+  ["both rami; skeletal muscle and facet joints", "Sympathetic fibers do not supply skeletal muscle or facet joints."],
+  ["both rami; arterioles, sweat glands, and arrector pili muscles", "About 50% go each way and target vessel tunica media, sweat glands, and arrector pili."]
+]);
+Q(2, "Test 1 Slide #275", "M", "How do radiculopathy and radicular pain differ?", 1, [
+  ["Radicular pain is objective; radiculopathy is subjective", "This reverses the terms."],
+  ["Radiculopathy is an objective neurological deficit; radicular pain is a subjective complaint", "Radiculopathy requires reflex, motor, or sensory findings."],
+  ["Both are objective findings", "Radicular pain is a patient complaint."],
+  ["Both are subjective complaints", "Radiculopathy requires positive exam findings."]
+]);
+Q(2, "Test 2 Slide #15", "e", "Upper motor neurons start in the _______ and descend to synapse in the _______.", 2, [
+  ["cerebellar cortex; dorsal root ganglion", "The DRG holds sensory cell bodies."],
+  ["postcentral gyrus; lateral horn", "The postcentral gyrus is somatosensory cortex."],
+  ["precentral gyrus; anterior horn", "Lower motor neurons in the anterior horn carry the signal to muscle."],
+  ["medulla; sympathetic trunk", "This is autonomic outflow."]
+]);
+Q(2, "Test 2 Slide #24", "M", "During alpha-gamma co-contraction, _______ motor neurons contract extrafusal fibers and _______ motor neurons contract the spindle's polar elements.", 0, [
+  ["alpha; gamma", "Co-activation preserves spindle sensitivity as the muscle shortens."],
+  ["gamma; alpha", "This reverses the two."],
+  ["sympathetic; parasympathetic", "These are autonomic."],
+  ["Ia; II", "These are sensory afferents."]
+]);
+Q(2, "Test 2 Slide #12", "H", "A Ia afferent excites the agonist alpha motor neuron and also activates a _______ that produces _______ of the antagonist.", 0, [
+  ["Ia inhibitory interneuron; reciprocal inhibition", "The interneuron inhibits the antagonist alpha motor neuron, producing a disynaptic reflex."],
+  ["gamma motor neuron; alpha-gamma co-activation", "Gamma motor neurons tune the spindle."],
+  ["Ib afferent; inverse myotatic reflex", "Ib fibers belong to Golgi tendon organs."],
+  ["group II afferent; muscle tone", "Group II fibers contribute little to the tendon-tap reflex."]
+]);
+Q(2, "Test 2 Slide #25", "m", "Muscle spindles detect _______, whereas Golgi tendon organs detect _______.", 3, [
+  ["tension; length", "This reverses the two."],
+  ["osmolality; pressure", "These are not their sensory modalities."],
+  ["pain; temperature", "Nociceptors and thermoreceptors handle these."],
+  ["rapid stretch; tension", "Spindles detect rapid stretch; GTOs sit at the musculotendinous junction and detect load."]
+]);
+Q(2, "Test 2 Slide #36", "E", "Which classic positive feedback loop involves cervical stretch driving oxytocin release?", 0, [
+  ["Ferguson's reflex", "Stretch drives oxytocin release, stronger contractions, and more stretch until delivery."],
+  ["Baroreceptor reflex", "This is negative feedback on blood pressure."],
+  ["Tubuloglomerular feedback", "This stabilizes GFR."],
+  ["Thermoregulatory sweating", "This is negative feedback."]
+]);
+Q(2, "Test 2 Slide #35", "m", "Why must the regulating receptors in a negative feedback loop have low affinity for their ligand?", 0, [
+  ["They bind only when ligand is abundant, shutting production off at high levels", "Low-affinity receptors let production continue when ligand is scarce."],
+  ["They bind at all ligand levels so production is always shut off", "That would be a high-affinity receptor."],
+  ["They bind only when ligand is scarce, turning production on", "Binding occurs when ligand is abundant."],
+  ["They stimulate production when ligand is abundant", "Binding inhibits production."]
+]);
+Q(2, "Test 2 Slide #39", "e", "In a negative feedback system, the _______ receives the sensor's message through the afferent limb and decides whether to act.", 1, [
+  ["effector", "The effector carries out the correction."],
+  ["controller", "The controller integrates the signal and sends the efferent message."],
+  ["sensor", "The sensor detects the imbalance."],
+  ["ligand", "A ligand is a signaling molecule."]
+]);
+Q(2, "Test 2 Slide #51", "m", "During hyperthermia, the preoptic area signals the rostral medullary raphe to:", 2, [
+  ["Increase noradrenergic vasoconstrictor output", "That would trap heat."],
+  ["Stimulate cholinergic vasoconstriction", "Cholinergic output causes vasodilation and sweating."],
+  ["Inhibit noradrenergic vasoconstrictor output", "Dermal arterioles dilate, and radiation and sweat evaporation cool blood."],
+  ["Inhibit cholinergic sweat output", "Hot blood activates sweating."]
+]);
+Q(2, "Test 2 Slide #48", "E", "In the strict histological definition used in this course, the skin consists of:", 1, [
+  ["Epidermis, dermis, and hypodermis", "Some authors include the hypodermis."],
+  ["Epidermis and dermis", "For chiropractors the skin is the epidermis and dermis."],
+  ["Dermis and hypodermis", "The epidermis is skin's outer layer."],
+  ["Epidermis and hypodermis", "The dermis is part of the skin."]
 ]);
 
-Q(0, "Test 1 Slides / Wk1", "e", "Synovial fluid, cerebrospinal fluid, aqueous humor, and pleural fluid belong to which extracellular fluid subcategory?", 0, [
-  ["Transcellular fluid compartment", "Transcellular fluids occupy specialized body cavities; pathological accumulation in this compartment is termed an effusion."],
-  ["Intravascular fluid compartment", "The intravascular compartment refers specifically to blood plasma inside blood vessels."],
-  ["Lymphatic fluid compartment", "The lymphatic compartment holds lymph traveling through lymphatic vessels and nodes."],
-  ["Intracellular fluid compartment", "Intracellular fluid is contained within cell membranes rather than body cavities."]
+/* ===================== SUBJECT 3: Renal Physiology, RAAS, Pharmacology & B12 ===================== */
+Q(3, "Test 2 Slide #102", "M", "Which three factors does the kidney itself make?", 0, [
+  ["Renin, erythropoietin, and calcitriol", "These come from JG cells, peritubular interstitial cells, and PCT mitochondria."],
+  ["Renin, aldosterone, and calcitriol", "Aldosterone comes from the adrenal cortex."],
+  ["Erythropoietin, vasopressin, and cortisol", "Vasopressin is hypothalamic and cortisol is adrenal."],
+  ["Insulin, glucagon, and renin", "Insulin and glucagon come from the pancreas."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "e", "In a biological solution, the dissolved particles are termed the _______, the water dissolving them is the _______, and any undissolved material settling at the bottom is the _______.", 3, [
-  ["solvent; solute; osmolyte", "Solvent is the dissolving medium and solute is the dissolved substance."],
-  ["precipitate; solvent; solute", "Precipitate refers to undissolved solid settling out of solution."],
-  ["solute; precipitate; solvent", "Water acts as the solvent rather than the precipitate."],
-  ["solute; solvent; precipitate", "Solutes dissolve in a solvent to form a solution, while undissolved solid forms a precipitate."]
+Q(3, "Test 2 Slide #190", "e", "Like a faucet upstream of the glomerulus, dilation of the _______ raises GFR.", 1, [
+  ["peritubular capillary", "This lies downstream of the efferent arteriole."],
+  ["afferent arteriole", "Opening it admits more blood to the glomerulus; closing it lowers GFR."],
+  ["collecting duct", "This is the last tubular segment."],
+  ["renal vein", "This drains blood from the kidney."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "m", "Under normal homeostatic conditions, how does the osmolality of the intravascular, interstitial, and intracellular compartments compare?", 1, [
-  ["Intracellular osmolality is twice as high as plasma osmolality", "Intracellular fluid has twice the water volume of ECF, not twice the solute concentration."],
-  ["All three compartments maintain osmotic equilibrium with equal osmolality", "Water moves freely between compartments to keep the solute-to-water ratio (osmolality) equal across all three spaces."],
-  ["Interstitial osmolality is significantly lower than plasma osmolality", "Small ions cross capillary walls freely, equalizing osmolality between plasma and interstitium."],
-  ["Intravascular osmolality is zero during resting states", "Plasma contains abundant dissolved electrolytes and proteins establishing normal osmolality."]
+Q(3, "Test 2 Slide #143", "m", "Angiotensin II acts on podocyte AT-1 receptors to:", 2, [
+  ["Widen the filtration slits and raise GFR", "The effect is narrowing."],
+  ["Destroy podocytes permanently", "The foot processes contract, not die."],
+  ["Contract foot processes and narrow the filtration slits, lowering GFR", "Narrowing blocks filtrate flow into Bowman space."],
+  ["Secrete erythropoietin from podocytes", "EPO comes from peritubular interstitial cells."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "M", "Why does urea act as an ineffective osmolyte across cell membranes compared with confined ions?", 0, [
-  ["It crosses cell membranes readily", "Because urea diffuses easily across membranes instead of staying confined to one side, it cannot sustain an osmotic water gradient."],
-  ["It is a large plasma protein", "Albumin—not urea—is the large plasma protein generating capillary oncotic pressure."],
-  ["It is actively pumped out by Na+/K+ ATPase", "Na+/K+ ATPase transports sodium and potassium rather than urea."],
-  ["It carries a strong fixed negative charge", "Urea is uncharged and membrane-permeable."]
+Q(3, "Test 2 Slide #145", "m", "What makes the proximal convoluted tubule the reabsorption monster?", 0, [
+  ["It reabsorbs ~65% of filtered water and Na+, all glucose, and ~85% of bicarbonate", "The PCT does bulk reabsorption with a brush border and many mitochondria."],
+  ["It reabsorbs all filtered creatinine and urea", "Creatinine is not reabsorbed."],
+  ["It inserts aquaporin-2 under ADH control", "That occurs in collecting duct principal cells."],
+  ["It releases renin into tubular fluid", "JG cells release renin into blood."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "M", "Why do small electrolytes like sodium and potassium act as effective osmolytes across the cell membrane but not across the capillary wall?", 2, [
-  ["Capillary walls completely block all ions", "Small electrolytes pass freely through capillary intercellular clefts."],
-  ["Cell membranes lack ion channels and pumps", "Cell membranes rely on selective channels and active pumps to maintain steep ion gradients."],
-  ["Capillary clefts pass small ions freely while cell membranes restrict them", "Because small ions equilibrate easily across capillary walls, only plasma proteins generate effective transcapillary osmotic (oncotic) pressure, whereas cell membranes restrict ions."],
-  ["Albumin binds all sodium inside the cytosol", "Albumin is confined to intravascular plasma rather than binding intracellular sodium."]
+Q(3, "Test 2 Slide #99", "m", "Creatinine is a good marker of GFR because it is:", 3, [
+  ["Fully reabsorbed in the PCT", "Reabsorbed solutes would not reflect filtration."],
+  ["Bound to plasma albumin", "Albumin-bound solutes are not filtered."],
+  ["Secreted by the collecting duct", "Creatinine reaches the tubule via filtration."],
+  ["Freely filtered and not reabsorbed", "Its urinary excretion tracks the filtration rate."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "M", "Which three fundamental mechanisms account for hyperosmolar states?", 0, [
-  ["Water intake deficit, pure water loss, and solute addition", "Insufficient drinking, losing free water (sweat, urine), or adding excess salt/solute raises plasma osmolality."],
-  ["Excess ADH release, high albumin, and low urea", "Excess ADH retains free water and dilutes plasma solutes, causing hypo-osmolality."],
-  ["Low sodium intake, high potassium intake, and low blood pressure", "Low sodium intake does not drive hyperosmolality."],
-  ["Increased insulin release, low glucose, and vasodilation", "Lowering blood glucose reduces rather than increases plasma osmolality."]
+Q(3, "Test 2 Slide #201", "m", "Macula densa cells sit at the end of the _______ and sense tubular NaCl through apical _______.", 1, [
+  ["Bowman capsule; aquaporin-2", "Bowman capsule encloses the glomerulus."],
+  ["thick ascending limb; NKCC2", "Sources vary between the distal TAL and early DCT, but sensing uses NKCC2."],
+  ["collecting duct; ENaC", "ENaC is on principal cells."],
+  ["proximal tubule; GLUT2", "GLUT2 moves glucose basolaterally in the PCT."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "H", "Integrating extracellular osmolality with intracellular fluid buffering, a rapid hyperosmolar shift that shrinks brain cells by 10% or more causes:", 1, [
-  ["Hypotonic cellular swelling and cerebral herniation", "Cell swelling occurs during hypo-osmolar water entry rather than hyperosmolar water exit."],
-  ["Hypertonic encephalopathy and mechanical stretching or tearing of cranial vessels", "Cells loan water osmotically to buffer salty ECF, and losing 10% or more of brain cell volume impairs organelles and pulls brain tissue away from the cranium."],
-  ["Immediate cessation of plasma albumin synthesis", "Acute osmolality shifts do not abruptly halt hepatic albumin synthesis."],
-  ["Active pumping of sodium into neurons to restore volume immediately", "Acute volume loss from hyperosmolality is driven by osmotic water efflux rather than rapid sodium loading."]
+Q(3, "Test 2 Slide #204", "H", "A fall in GFR slows tubular flow, which causes _______ in the thick ascending limb and _______ filtrate at the macula densa.", 1, [
+  ["less salt reabsorption; hypertonic", "Slow flow increases time for reabsorption."],
+  ["extra salt reabsorption; hypotonic", "More time in the TAL leaves salt-poor fluid, which triggers macula densa signaling."],
+  ["extra water reabsorption; hypertonic", "The TAL is impermeable to water."],
+  ["less water reabsorption; hypotonic", "The TAL is impermeable to water."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "M", "Which two circumventricular organs detect elevated blood osmolality and project to the median preoptic nucleus (thirst center)?", 3, [
-  ["Arcuate nucleus and suprachiasmatic nucleus", "These hypothalamic nuclei do not serve as the primary osmosensing circumventricular organs."],
-  ["Supraoptic nucleus and paraventricular nucleus", "SON and PVN house magnocellular neurons that synthesize ADH after receiving input from the CVOs."],
-  ["Macula densa and juxtaglomerular apparatus", "These are renal structures sensing tubular salt and afferent perfusion."],
-  ["Subfornical organ and organum vasculosum of the lamina terminalis", "The SFO and OVLT lack a standard blood-brain barrier, sense blood osmolality directly, and project to the MnPO thirst center and ADH neurons."]
+Q(3, "Test 2 Slide #203", "H", "Salt-poor filtrate makes macula densa cells release _______, which causes _______.", 0, [
+  ["prostaglandin E2; renin release by JG cells and afferent vasodilation", "PGE2 signals JG cells paracrinely and dilates the afferent arteriole."],
+  ["aldosterone; renin release by JG cells and afferent vasodilation", "Aldosterone is an adrenal hormone."],
+  ["angiotensin II; renin release by JG cells and afferent vasodilation", "Ang II is downstream and vasoconstricts the efferent arteriole."],
+  ["vasopressin; renin release by JG cells and afferent vasodilation", "Vasopressin is a posterior pituitary hormone."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "M", "What are the three formal alternative names for antidiuretic hormone, and what minimal rise in blood osmolality triggers its release?", 2, [
-  ["Aldosterone, cortisol, and renin; 10% rise", "These are adrenal and renal hormones rather than ADH synonyms."],
-  ["Oxytocin, bradykinin, and kallikrein; 25% rise", "Oxytocin is a separate posterior pituitary hormone, and bradykinin/kallikrein are vasodilators."],
-  ["Vasopressin, arginine vasopressin, and AVP; ~1% rise", "ADH is also termed vasopressin, arginine vasopressin, and AVP, and release is triggered by approximately a 1% increase in blood osmolality."],
-  ["Angiotensin I, angiotensin II, and ACE; 5% rise", "These belong to the renin-angiotensin cascade rather than ADH synonyms."]
+Q(3, "Test 2 Slide #195", "m", "Why can chronic stress cause sustained hypertension even though high afferent pressure normally inhibits JG cells?", 2, [
+  ["Hypertension destroys all baroreceptors", "Baroreceptors are not destroyed."],
+  ["Stress stops angiotensinogen synthesis", "Angiotensinogen is constitutively secreted."],
+  ["Chronic sympathetic drive overrides the stretch inhibition and keeps JG cells releasing renin", "Renal nerves stimulate JG cells directly."],
+  ["Stress converts ACE into a vasodilator", "ACE remains a pressor enzyme."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "m", "Antidiuretic hormone is synthesized by _______ neurons located within the _______ and _______ nuclei of the hypothalamus.", 0, [
-  ["magnocellular; supraoptic; paraventricular", "Magnocellular neurons in the SON and PVN synthesize ADH and transport it down axons to the posterior pituitary."],
-  ["parvocellular; arcuate; ventromedial", "Magnocellular—not parvocellular—neurons in SON/PVN produce systemic ADH."],
-  ["motor; anterior horn; lateral horn", "Anterior and lateral horn neurons reside in the spinal cord rather than the hypothalamus."],
-  ["principal; cortical; medullary", "Principal cells are renal collecting duct target cells rather than hypothalamic neurons."]
+Q(3, "Test 2 Slide #213", "M", "_______ cleaves _______ from the liver to form angiotensin I.", 3, [
+  ["ACE; angiotensin II", "ACE acts downstream on angiotensin I."],
+  ["Aldosterone; renin", "Aldosterone is a downstream steroid."],
+  ["Vasopressin; albumin", "Vasopressin does not cleave albumin."],
+  ["Renin; angiotensinogen", "Renin is the rate-limiting enzyme."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "H", "Integrating hypothalamic osmoreception with collecting duct transport, elevated plasma osmolality stimulates _______ to bind basolateral V2 receptors and insert apical _______ channels.", 1, [
-  ["aldosterone; ENaC", "Aldosterone binds intracellular mineralocorticoid receptors to upregulate ENaC and ROMK rather than V2 receptors."],
-  ["vasopressin; aquaporin-2", "Vasopressin (ADH) binds V2 receptors on collecting duct principal cells, inserting aquaporin-2 channels to reabsorb free water without salt."],
-  ["renin; GLUT2", "Renin cleaves angiotensinogen, and GLUT2 is a glucose transporter."],
-  ["calcitriol; ROMK", "Calcitriol regulates calcium/phosphate homeostasis rather than V2-mediated water channels."]
+Q(3, "Test 2 Slide #217", "M", "ACE is concentrated on _______ and acts as a pressor enzyme by making Ang II and _______.", 1, [
+  ["adrenal cortex cells; synthesizing aldosterone", "ACE does not make aldosterone."],
+  ["pulmonary capillary endothelium; degrading vasodilators", "ACE also destroys vasodilating molecules."],
+  ["principal cells; inserting ENaC", "Principal cells respond to aldosterone."],
+  ["hepatocytes; releasing glucose", "Hepatic glucose release depends on glucose-6-phosphatase."]
 ]);
-
-Q(0, "Test 1 Slides / Wk1", "m", "At the proximal (arterial) end of a systemic capillary, which Starling force dominates to push fluid and nutrients into the interstitium?", 3, [
-  ["Plasma oncotic pressure", "Oncotic pressure pulls fluid inward and dominates at the venous end once hydrostatic pressure drops."],
-  ["Interstitial hydrostatic pressure", "Interstitial hydrostatic pressure opposes filtration rather than driving fluid out of the capillary."],
-  ["Lymphatic suction pressure", "Lymphatics drain excess interstitial fluid separately from arterial capillary filtration."],
-  ["Capillary hydrostatic pressure", "High hydrostatic pressure at the arterial end exceeds plasma oncotic pressure, driving filtration of fluid and nutrients into the interstitium."]
-]);
-
-Q(0, "Test 1 Slides / Wk1", "M", "At the distal (venous) end of a systemic capillary, which force and plasma protein draw interstitial fluid back into the vascular lumen?", 2, [
-  ["Hydrostatic pressure; fibrinogen", "Hydrostatic pressure drives proximal filtration, and fibrinogen contributes minimally to oncotic pressure."],
-  ["Interstitial pressure; hemoglobin", "Hemoglobin resides inside red blood cells rather than generating plasma oncotic pressure."],
-  ["Oncotic pressure; albumin", "Because capillary hydrostatic pressure falls distally while albumin-driven oncotic pressure remains constant, fluid is reabsorbed at the venous end."],
-  ["Osmotic pressure; urea", "Urea crosses capillary walls freely and cannot generate effective transcapillary oncotic pressure."]
-]);
-
-Q(0, "Test 1 Slides / Wk1", "M", "Which three cellular waste products are specifically pulled back into the distal end of systemic capillaries alongside reabsorbed water?", 0, [
-  ["Hydrogen ions, carbon dioxide, and free radicals", "Venous-end oncotic reabsorption clears H+, CO2, and free radicals from the interstitium into the bloodstream."],
-  ["Albumin, fibrinogen, and globulin", "These are plasma proteins retained inside the capillary rather than cellular wastes."],
-  ["Glucose, oxygen, and amino acids", "These are nutrients delivered at the proximal capillary end rather than cellular wastes."],
-  ["Sodium, chloride, and bicarbonate", "These electrolytes are not the three metabolic waste products specified for distal capillary clearance."]
-]);
-
-/* ==========================================================================
-   SUBJECT 1: Cellular Respiration, Skin & Vascular (18 Questions)
-   ========================================================================== */
-Q(1, "Test 1 Slides / Wk2", "E", "Under aerobic conditions, glycolysis produces _______ net ATP and oxidative phosphorylation produces _______ ATP per glucose molecule.", 1, [
-  ["4; 32", "Glycolysis yields 4 gross ATP (2 net), and 32 is the combined total rather than oxidative phosphorylation alone."],
-  ["2; 28", "Glycolysis yields 2 net ATP, the citric acid cycle yields 2 ATP, and oxidative phosphorylation yields 28 ATP (32 total)."],
-  ["2; 6", "Six does not represent the ATP output of oxidative phosphorylation."],
-  ["0; 28", "Glycolysis nets 2 ATP even without oxygen."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "M", "Why do mature red blood cells rely exclusively on anaerobic glycolysis and lactate dehydrogenase for ATP production?", 2, [
-  ["They lack glycolytic enzymes", "Red blood cells contain all cytosolic enzymes required for glycolysis."],
-  ["They cannot transport glucose across their membrane", "Red blood cells continuously import glucose for glycolysis."],
-  ["They lack mitochondria", "Without mitochondria, mature red blood cells cannot perform the citric acid cycle or oxidative phosphorylation."],
-  ["They store oxygen exclusively inside the Krebs cycle", "Hemoglobin binds oxygen in the cytosol without mitochondrial respiration."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "m", "Pyruvate enters the mitochondrial matrix via the _______ and is converted into acetyl-CoA by the _______ before entering the Krebs cycle.", 0, [
-  ["mitochondrial pyruvate carrier; pyruvate dehydrogenase complex", "MPC transports pyruvate into the matrix, where PDC converts it to acetyl-CoA for the citric acid cycle."],
-  ["GLUT2 transporter; glucokinase", "GLUT2 and glucokinase handle cytosolic glucose entry and phosphorylation in liver and beta cells."],
-  ["Na+/K+ ATPase; lactate dehydrogenase", "Lactate dehydrogenase operates in the cytosol during anaerobic fermentation."],
-  ["aquaporin-2; glucose-6-phosphatase", "Aquaporin-2 transports water in the kidney, and glucose-6-phosphatase releases free glucose in hepatocytes."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "m", "Per glucose molecule (two turns), what high-energy electron carriers and ATP does the Krebs (citric acid) cycle directly generate?", 3, [
-  ["2 NADH, 2 FADH2, and 28 ATP", "28 ATP is generated later by oxidative phosphorylation in the electron transport chain."],
-  ["10 NADH, 4 FADH2, and 4 ATP", "Two turns of the Krebs cycle yield 6 NADH, 2 FADH2, and 2 ATP."],
-  ["4 NADH, 0 FADH2, and 2 ATP", "The Krebs cycle generates FADH2 in addition to NADH and ATP."],
-  ["6 NADH, 2 FADH2, and 2 ATP", "Two turns of the citric acid cycle produce 6 NADH, 2 FADH2, and 2 ATP."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "m", "Once glucose is phosphorylated into glucose-6-phosphate inside a cell, which three metabolic pathways can it enter?", 1, [
-  ["Beta-oxidation, ketogenesis, and urea cycle", "These pathways process fatty acids and amino acid nitrogen rather than glucose-6-phosphate."],
-  ["Glycolysis, glycogenesis, and pentose phosphate pathway", "Glucose-6-phosphate can proceed into glycolysis (ATP), glycogenesis (glycogen storage), or the pentose phosphate pathway (NADPH and ribose-5-phosphate)."],
-  ["Oxidative phosphorylation, gluconeogenesis, and proteolysis", "Oxidative phosphorylation uses NADH/FADH2 directly rather than glucose-6-phosphate."],
-  ["Anaerobic fermentation, lipolysis, and transcription", "Lipolysis breaks down triglycerides rather than metabolizing G6P."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "m", "How does rapid phosphorylation of intracellular glucose to glucose-6-phosphate promote continuous glucose uptake into the cell?", 0, [
-  ["It traps glucose and preserves an inward concentration gradient", "Converting free glucose to charged G6P keeps intracellular free glucose low so glucose continues diffusing down its concentration gradient."],
-  ["It pumps glucose actively against its gradient using Na+/K+ ATPase", "GLUT transporters operate via facilitated diffusion down a concentration gradient."],
-  ["It converts glucose directly into albumin", "Glucose is phosphorylated into G6P rather than converted to plasma protein."],
-  ["It opens aquaporin-2 channels on the plasma membrane", "Aquaporin-2 channels transport water, not glucose."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "M", "Which glucose transporter and hexokinase isoform pair acts as an insulin-independent glucose sensor in hepatocytes and pancreatic beta cells?", 3, [
-  ["GLUT4 and hexokinase II", "GLUT4 and hexokinase II are insulin-dependent in skeletal muscle and adipose tissue."],
-  ["GLUT1 and hexokinase I", "Hexokinase I is a baseline housekeeping enzyme with high affinity (low Km) for glucose."],
-  ["GLUT3 and hexokinase III", "This pair does not serve as the hepatic/beta-cell high-Km glucose sensor."],
-  ["GLUT2 and hexokinase IV (glucokinase)", "Glucokinase has a high Km (low affinity) and pairs with GLUT2 so phosphorylation rate scales proportionally with rising blood glucose."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "H", "Integrating glucose trapping with enzyme kinetics, why can hepatocytes export free glucose into the bloodstream during fasting while skeletal muscle cannot?", 1, [
-  ["Skeletal muscle lacks hexokinase to phosphorylate incoming glucose", "Skeletal muscle expresses insulin-regulated hexokinase II."],
-  ["Hepatocytes express glucose-6-phosphatase to dephosphorylate G6P for export via GLUT2", "Skeletal muscle lacks glucose-6-phosphatase, keeping phosphorylated G6P trapped for its own glycolysis, whereas hepatocytes cleave the phosphate off to release free glucose."],
-  ["Hepatocytes lack GLUT2 transporters on their membrane", "Hepatocytes rely on bidirectional GLUT2 transporters to import and export free glucose."],
-  ["Skeletal muscle cannot break down stored glycogen", "Skeletal muscle breaks down glycogen to G6P for internal energy use, but cannot export free glucose."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "H", "Integrating glucokinase kinetics with pancreatic beta-cell signaling, a gain-of-function mutation that lowers beta-cell glucokinase Km (raising glucose affinity) produces:", 2, [
-  ["Reduced insulin secretion and severe hyperglycemia", "Higher glucose affinity causes excess phosphorylation at low blood glucose, stimulating rather than reducing insulin release."],
-  ["Complete failure of red blood cell glycolysis", "Red blood cells do not depend on pancreatic beta-cell glucokinase."],
-  ["Inappropriate insulin over-secretion and severe hypoglycemia", "Beta cells misread normal or low blood glucose as hyperglycemic, driving excessive insulin release and hypoglycemia."],
-  ["Loss of hepatic bile synthesis", "Beta-cell glucokinase regulates glucose-stimulated insulin secretion rather than bile synthesis."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "M", "Which three classic microvascular complications result from chronic hyperglycemia and advanced glycation end-product damage?", 0, [
-  ["Retinopathy, neuropathy, and nephropathy", "Chronic hyperglycemia thickens capillary basement membranes, classically causing diabetic retinopathy, neuropathy, and nephropathy."],
-  ["Retinopathy, cardiomyopathy, and hepatopathy", "Cardiomyopathy and hepatopathy are not the classic diabetic microvascular triad."],
-  ["Neuropathy, arthropathy, and myopathy", "Arthropathy and myopathy are not components of this triad."],
-  ["Nephropathy, encephalopathy, and gastritis", "These do not form the classic diabetic microvascular triopathy."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "E", "In strict histology, true skin consists of which layers?", 1, [
-  ["Epidermis, dermis, and hypodermis", "The hypodermis (subcutaneous fascia) lies beneath the skin rather than being part of true skin."],
-  ["Epidermis and dermis only", "True skin comprises the superficial epidermis and underlying dermis, excluding the hypodermis."],
-  ["Dermis and hypodermis only", "The epidermis is the outermost epithelial layer of skin."],
-  ["Stratum corneum and lamina propria", "Lamina propria is a connective tissue layer of mucous membranes."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "M", "Which three structural layers make up the basement membrane?", 2, [
-  ["Lamina lucida, lamina propria, and submucosa", "Lamina propria and submucosa are gastrointestinal wall layers."],
-  ["Epidermis, papillary dermis, and reticular dermis", "These are layers of the skin rather than the basement membrane."],
-  ["Lamina lucida, lamina densa, and reticular lamina", "The basement membrane is composed of the lamina lucida, lamina densa, and reticular lamina."],
-  ["Tunica intima, tunica media, and tunica externa", "These are the three tunics of blood vessel walls."]
-]);
-
-Q(1, "Test 1 Slides / Wk2", "M", "Autoimmune attack against _______ in the hemidesmosome plaque causes fluid accumulation at the _______ and separation of the epidermis from the dermis in bullous pemphigoid.", 0, [
-  ["BP-230; lamina lucida", "Bullous pemphigoid targets BP-230 in the hemidesmosome plaque, producing fluid-filled blistering at the lamina lucida."],
-  ["desmoglein; tunica media", "Tunica media is a vascular smooth muscle layer rather than the dermo-epidermal junction."],
-  ["myosin; reticular dermis", "Myosin is a contractile protein rather than the hemidesmosomal target in bullous pemphigoid."],
-  ["albumin; stratum corneum", "Albumin is a plasma protein rather than a hemidesmosome anchoring protein."]
-]);
-
-Q(1, "Test 1 Slides / Wk2-Wk3", "e", "Which blood vessels experience the steepest drop in hydrostatic pressure and serve as the primary resistance vessels of the systemic circulation?", 3, [
-  ["Ascending aorta", "The ascending aorta is a compliant elastic conduit vessel rather than the primary resistance site."],
-  ["Systemic capillaries", "Capillaries require low, steady pressure for exchange after upstream resistance vessels have dampened arterial pressure."],
-  ["Large veins", "Veins are low-resistance capacitance reservoirs."],
-  ["Arterioles", "Arterioles have a thick smooth muscle tunica media relative to lumen size, governing systemic vascular resistance and blood pressure."]
-]);
-
-Q(1, "Test 1 Slides / Wk2-Wk3", "M", "Under the 'beaver dam' hemodynamic model, arteriolar vasoconstriction alters upstream and downstream pressures by:", 1, [
-  ["Lowering upstream pressure and raising downstream pressure", "Narrowing the lumen restricts downstream flow and backs pressure up upstream."],
-  ["Raising upstream pressure and lowering downstream pressure", "Like a dam, arteriolar constriction increases upstream pressure and afterload while reducing downstream pressure and perfusion."],
-  ["Raising both upstream and downstream pressures equally", "Downstream pressure drops rather than rising."],
-  ["Reducing upstream resistance to zero", "Vasoconstriction increases rather than reduces vascular resistance."]
-]);
-
-Q(1, "Test 1 Slides / Wk2-Wk3", "M", "Binding of norepinephrine to alpha-1 adrenergic receptors on arteriolar smooth muscle triggers which intracellular signaling sequence?", 0, [
-  ["GPCR -> Phospholipase C -> IP3 and DAG -> Ca2+ release", "Alpha-1 activation stimulates PLC to generate IP3 and DAG, elevating intracellular calcium for actin-myosin vasoconstriction."],
-  ["V2 receptor -> cAMP -> aquaporin-2 insertion", "V2/cAMP signaling governs renal principal cell water reabsorption."],
-  ["Mineralocorticoid receptor -> nuclear transcription -> ENaC insertion", "This describes steroid aldosterone signaling in the nephron."],
-  ["Muscarinic receptor -> K+ efflux -> hyperpolarization", "Muscarinic hyperpolarization slows nodal firing rather than driving alpha-1 vasoconstriction."]
-]);
-
-Q(1, "Test 1 Slides / Wk3", "M", "During heat stress, sympathetic cholinergic fibers release _______ to stimulate which two cooling effectors?", 2, [
-  ["norepinephrine; coronary arteries and adrenal medulla", "Sympathetic cholinergic fibers release acetylcholine rather than norepinephrine."],
-  ["epinephrine; renal afferent arterioles and bronchioles", "These are not the cutaneous heat-loss effectors."],
-  ["acetylcholine; skin arterioles and eccrine sweat glands", "Sympathetic cholinergic fibers release ACh to vasodilate skin arterioles and activate eccrine sweat glands."],
-  ["angiotensin II; skeletal muscle arteries and veins", "Angiotensin II causes vasoconstriction rather than cutaneous heat-loss vasodilation."]
-]);
-
-Q(1, "Test 1 Slides / Wk2-Wk3", "m", "Which mechanisms work together to return venous blood from the lower extremities back toward the heart against gravity?", 1, [
-  ["Arteriolar peristalsis and capillary one-way valves", "Capillaries lack one-way valves and sit upstream of the venous system."],
-  ["Calf muscle pump, one-way venous valves, and negative inspiratory chest pressure", "Soleus/gastrocnemius compression, unidirectional venous valves, and thoracic suction during inhalation drive lower-limb venous return."],
-  ["Positive intrathoracic pressure and venous smooth muscle tetanus", "Negative—not positive—intrathoracic pressure pulls venous blood toward the thorax."],
-  ["Carotid sinus baroreceptors and coronary sinus suction", "The carotid sinus senses arterial pressure rather than mechanically pumping leg veins."]
-]);
-
-/* ==========================================================================
-   SUBJECT 2: Spinal Nerves, Autonomics, Reflexes & Feedback (16 Questions)
-   ========================================================================== */
-Q(2, "Test 1 Slides / Wk3", "E", "Within the spinal cord, bundles of axons are called _______, whereas outside the central nervous system they are called _______.", 0, [
-  ["tracts; nerves", "Axon bundles inside the CNS are tracts (myelinated by oligodendrocytes), and peripheral bundles outside the CNS are nerves (myelinated by Schwann cells)."],
-  ["nerves; tracts", "This reverses CNS tract and PNS nerve terminology."],
-  ["ganglia; nuclei", "Ganglia and nuclei are clusters of neuron cell bodies rather than axonal bundles."],
-  ["rami; roots", "Dorsal and ventral roots merge to form a spinal nerve, which then splits into rami."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "E", "Which three bedside examination components test the functional integrity of a spinal nerve level?", 2, [
-  ["Heart rate, blood pressure, and respiratory rate", "These are systemic vital signs rather than spinal nerve level tests."],
-  ["Pupil reflex, hearing, and balance", "These evaluate cranial nerve and vestibular/cerebellar pathways."],
-  ["Muscle testing, sensation testing, and deep tendon reflexes", "Myotomal motor strength, dermatomal sensation, and reflexes test both efferent and afferent fibers of a spinal nerve."],
-  ["Blood glucose, hemoglobin, and creatinine", "These are laboratory blood chemistry values."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "e", "Anatomically, the short mixed spinal nerve trunk is located between the _______ and the bifurcation into _______.", 1, [
-  ["spinal cord white matter; dorsal and ventral roots", "Roots exit the spinal cord before merging into the spinal nerve."],
-  ["dorsal root ganglion; ventral and dorsal rami", "The dorsal and ventral roots unite just distal to the DRG to form the spinal nerve, which immediately splits into ventral and dorsal rami."],
-  ["sympathetic chain; gray and white rami", "Rami communicantes connect the ventral ramus/spinal nerve to the sympathetic trunk."],
-  ["conus medullaris; cauda equina", "The cauda equina consists of nerve roots descending inside the thecal sac below L1/L2."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "m", "The superior roof and inferior floor of the intervertebral foramen (IVF) are formed by the:", 3, [
-  ["Laminae", "Laminae form the posterior arch of the vertebral canal rather than the IVF borders."],
-  ["Vertebral bodies and intervertebral disc", "The vertebral bodies and intervertebral disc form the anterior wall of the IVF."],
-  ["Zygapophyseal (facet) joints", "Facet joints and pars interarticularis form the posterior wall of the IVF."],
-  ["Pedicles", "The inferior vertebral notch of the superior pedicle forms the roof, and the superior vertebral notch of the inferior pedicle forms the floor."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "m", "Which structure does NOT pass through the groove for the vertebral artery on the posterior arch of the atlas (C1)?", 3, [
-  ["Vertebral artery", "A single vertebral artery courses through the C1 groove on each side."],
-  ["C1 spinal nerve (suboccipital nerve)", "The C1 spinal nerve exits above the C1 posterior arch within this groove."],
-  ["Suboccipital venous plexus", "Multiple veins of the suboccipital venous plexus accompany the vertebral artery and C1 nerve."],
-  ["Greater occipital nerve", "The greater occipital nerve (C2 dorsal ramus) emerges inferior to the C1 arch between C1 and C2."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "m", "General visceral afferent (GVA) fibers carry sensory input from _______, whereas general somatic afferent (GSA) fibers carry sensation from _______.", 0, [
-  ["internal organs and glands; skin, skeletal muscle, and joints", "GVA fibers transmit visceral stretch, chemical, and ischemic signals, whereas GSA fibers transmit somatic cutaneous and musculoskeletal sensation."],
-  ["skin and joints; internal organs and glands", "This reverses visceral (GVA) and somatic (GSA) sensory distributions."],
-  ["extrafusal skeletal muscle; intrafusal muscle spindles", "Extrafusal muscle contraction is driven by efferent GSE fibers."],
-  ["brainstem nuclei; cerebral cortex", "Central pathways inside the CNS are tracts rather than peripheral GVA/GSA fibers."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "M", "Which nerve mediates nociception from an annular tear of an intervertebral disc, and which branch innervates zygapophyseal (facet) joints and multifidus?", 1, [
-  ["Medial branch; sinuvertebral nerve", "This reverses disc and facet joint innervation."],
-  ["Sinuvertebral nerve; medial branch of the dorsal ramus", "The sinuvertebral nerve supplies the outer annulus/disc, while the medial branch of the dorsal ramus supplies facet joints and multifidus."],
-  ["Gray ramus; white ramus", "Rami communicantes transmit autonomic sympathetic fibers rather than primary disc/facet nociception."],
-  ["Ventral root; dorsal root", "Roots carry motor and sensory fibers before merging into the spinal nerve."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "m", "Because the interior of the intervertebral disc lacks direct blood vessels, cells within the nucleus pulposus rely primarily on:", 2, [
-  ["Mitochondrial oxidative phosphorylation", "The avascular interior has very low oxygen tension, limiting oxidative phosphorylation."],
-  ["Fatty acid beta-oxidation", "Beta-oxidation requires mitochondria and abundant oxygen."],
-  ["Anaerobic glycolysis", "Lacking blood vessels except at the outer periphery, inner disc cells generate ATP via anaerobic glycolysis."],
-  ["Ketone body synthesis", "Ketogenesis occurs primarily in hepatocyte mitochondria."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "m", "The rostral ventrolateral medulla (RVLM) stimulates preganglionic sympathetic neurons in the T1–L2 lateral horn (IML) via descending _______ neurons.", 0, [
-  ["bulbospinal", "Residing in the medulla oblongata, the RVLM sends excitatory bulbospinal axons down to the intermediolateral cell column (T1–L2)."],
-  ["corticospinal", "Corticospinal neurons carry voluntary somatic motor signals from the precentral gyrus to the anterior horn."],
-  ["postganglionic", "Postganglionic neurons originate in peripheral sympathetic ganglia rather than the brainstem."],
-  ["spinothalamic", "Spinothalamic tracts are ascending sensory pathways carrying pain and temperature."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "H", "Integrating sympathetic chain anatomy with peripheral nerve distribution, postganglionic fibers exiting via the gray ramus communicans travel through _______ to innervate _______.", 3, [
-  ["dorsal roots only; skeletal muscle motor endplates", "Postganglionic sympathetic fibers do not enter dorsal roots or innervate somatic skeletal muscle endplates."],
-  ["white rami only; the spinal cord lateral horn", "White rami carry preganglionic fibers from T1–L2 into the sympathetic chain."],
-  ["ventral roots only; cardiac pacemaker cells", "Peripheral spinal sympathetic effectors receive fibers via the spinal rami."],
-  ["both ventral and dorsal rami; vascular tunica media, sweat glands, and arrector pili", "Postganglionic sympathetic fibers split along both ventral and dorsal rami to regulate arterioles, sweat glands, and arrector pili muscles."]
-]);
-
-Q(2, "Test 1 Slides / Wk3", "M", "What distinguishes radiculopathy from radicular pain?", 1, [
-  ["Radicular pain always includes complete paralysis", "Radicular pain refers to radiating pain along a nerve distribution without requiring paralysis."],
-  ["Radiculopathy involves objective neurological deficits such as reflex, motor, or sensory loss", "Radicular pain is a sensory pain symptom, whereas radiculopathy requires objective neurological signs indicating nerve root conduction impairment."],
-  ["Radiculopathy never involves a spinal nerve root", "Radiculopathy specifically denotes functional impairment of a spinal nerve root."],
-  ["They are identical terms with no distinction", "The two terms are clinically distinct based on objective neurological findings."]
-]);
-
-Q(2, "Test 2 Slides / Wk4", "e", "In the somatic motor pathway, upper motor neurons originate primarily in the _______ and descend to synapse on lower motor neurons in the _______.", 2, [
-  ["cerebellar cortex; dorsal root ganglion", "The dorsal root ganglion houses primary sensory neuron cell bodies."],
-  ["postcentral gyrus; lateral horn", "The postcentral gyrus is primary somatosensory cortex, and the lateral horn houses autonomic preganglionic neurons."],
-  ["precentral gyrus; anterior horn of the spinal cord", "Upper motor neurons descend from the precentral gyrus (primary motor cortex) to the anterior horn, where lower motor neurons project out to skeletal muscle."],
-  ["medulla oblongata; sympathetic trunk", "This describes autonomic vasomotor outflow rather than voluntary somatic motor pathways."]
-]);
-
-Q(2, "Test 2 Slides / Wk4-Wk5", "M", "During alpha-gamma co-activation, _______ motor neurons contract extrafusal muscle fibers while _______ motor neurons contract the polar ends of intrafusal spindle fibers.", 0, [
-  ["alpha; gamma", "Alpha motor neurons shorten the main extrafusal muscle, while gamma motor neurons simultaneously tighten the spindle's polar ends to preserve stretch sensitivity."],
-  ["gamma; alpha", "This reverses extrafusal and intrafusal motor innervation."],
-  ["sympathetic; parasympathetic", "Skeletal muscle spindles are controlled by somatic alpha and gamma motor neurons."],
-  ["Ia afferent; II afferent", "Group Ia and II fibers are sensory afferents rather than motor efferents."]
-]);
-
-Q(2, "Test 2 Slides / Wk4-Wk5", "H", "Integrating the monosynaptic stretch reflex with antagonist control, a muscle spindle Ia afferent directly excites the agonist alpha motor neuron while sending a collateral to a(n) _______ that produces _______ of the antagonist muscle.", 1, [
-  ["gamma motor neuron; co-activation", "Gamma motor neurons tighten intrafusal fibers rather than inhibiting antagonist muscles."],
-  ["Ia inhibitory interneuron; reciprocal inhibition", "The collateral synapses on an anterior-horn Ia inhibitory interneuron, inhibiting the antagonist alpha motor neuron so the antagonist relaxes (reciprocal inhibition)."],
-  ["Renshaw cell; tetanic contraction", "Reciprocal inhibition relaxes—rather than tetanizes—the antagonist muscle."],
-  ["Golgi tendon organ; monosynaptic excitation", "GTOs are separate tendon tension receptors rather than spinal interneurons."]
-]);
-
-Q(2, "Test 2 Slides / Wk4-Wk5", "m", "How do muscle spindles and Golgi tendon organs (GTOs) differ in what they primarily detect?", 3, [
-  ["Both detect blood osmolality", "Blood osmolality is detected by hypothalamic circumventricular organs."],
-  ["Muscle spindles detect tendon tension; GTOs detect muscle length", "This reverses the sensory modalities of muscle spindles and GTOs."],
-  ["Muscle spindles detect joint pain; GTOs detect skin temperature", "Pain and temperature are carried by nociceptors and thermoreceptors."],
-  ["Muscle spindles detect muscle length/stretch; GTOs detect muscle tension", "Muscle spindles monitor changes in muscle length/stretch rate, whereas GTOs in tendons monitor tension."]
-]);
-
-Q(2, "Test 2 Slides / Wk5", "E", "Which classic physiological positive feedback loop involves cervical stretch signaling the hypothalamus and posterior pituitary to release oxytocin?", 0, [
-  ["Ferguson's reflex", "Ferguson's reflex amplifies uterine contractions via oxytocin release in response to cervical stretch until delivery completes."],
-  ["Baroreceptor reflex", "The carotid/aortic baroreceptor reflex is a negative feedback mechanism stabilizing blood pressure."],
-  ["Tubuloglomerular feedback", "Tubuloglomerular feedback stabilizes glomerular filtration rate via negative feedback."],
-  ["Thermoregulatory sweating", "Sweating in response to rising body temperature is a negative feedback cooling response."]
-]);
-
-/* ==========================================================================
-   SUBJECT 3: Renal Physiology, RAAS, Pharmacology & B12 (21 Questions)
-   ========================================================================== */
-Q(3, "Test 2 Slides / Wk5-Wk6", "M", "Which three hormonal or enzymatic factors are synthesized or activated directly by the kidney?", 0, [
-  ["Renin, erythropoietin, and calcitriol", "The kidney produces renin (JG cells), erythropoietin (peritubular cells), and active vitamin D / calcitriol (proximal tubule 1-alpha-hydroxylation)."],
-  ["Renin, aldosterone, and calcitriol", "Aldosterone is synthesized in the adrenal zona glomerulosa rather than the kidney."],
-  ["Erythropoietin, vasopressin, and cortisol", "Vasopressin is hypothalamic/pituitary and cortisol is adrenocortical."],
-  ["Insulin, glucagon, and renin", "Insulin and glucagon are pancreatic hormones."]
-]);
-
-Q(3, "Test 2 Slides / Wk6", "e", "Functioning like a faucet upstream of the glomerulus, dilation of the _______ increases GFR, whereas constriction decreases GFR.", 1, [
-  ["peritubular capillary", "Peritubular capillaries lie downstream of the efferent arteriole and perform tubular reabsorption."],
-  ["afferent arteriole", "Opening the afferent arteriole admits more blood into the glomerulus (raising GFR), while constricting it lowers GFR."],
-  ["collecting duct", "The collecting duct is the final tubular segment regulating water and electrolyte excretion."],
-  ["renal vein", "The renal vein drains filtered venous blood out of the kidney."]
-]);
-
-Q(3, "Test 2 Slides / Wk6", "m", "How does angiotensin II directly regulate glomerular podocytes via AT-1 receptors?", 2, [
-  ["It widens filtration slits to double GFR", "Angiotensin II narrows—rather than widens—the filtration slits."],
-  ["It destroys podocytes permanently", "AT-1 signaling causes reversible contraction of podocyte foot processes."],
-  ["It contracts podocyte foot processes, narrowing filtration slits and slowing GFR", "Narrowing the filtration slit and slit diaphragm restricts filtrate entry into Bowman's space, lowering GFR and reinforcing downstream RAAS signaling."],
-  ["It triggers podocytes to secrete erythropoietin", "Peritubular interstitial cells—not podocytes—secrete erythropoietin."]
-]);
-
-Q(3, "Test 2 Slides / Wk6", "m", "Why is the proximal convoluted tubule (PCT) described as the 'reabsorption monster' of the nephron?", 0, [
-  ["It reabsorbs ~65% of filtered water/Na+/Cl-/K+, 100% of glucose/amino acids, and ~85% of bicarbonate", "The PCT performs the bulk of iso-osmotic reabsorption and is the primary site of bicarbonate reabsorption via carbonic anhydrase."],
-  ["It reabsorbs 100% of filtered creatinine and urea", "Creatinine is not reabsorbed by the renal tubules."],
-  ["It is the sole site of ADH-mediated aquaporin-2 insertion", "ADH inserts aquaporin-2 channels in collecting duct principal cells."],
-  ["It secretes renin directly into the urinary filtrate", "Juxtaglomerular granular cells secrete renin into the bloodstream."]
-]);
-
-Q(3, "Test 2 Slides / Wk5-Wk6", "m", "Why does endogenous creatinine clearance serve as a reliable clinical estimate of glomerular filtration rate (GFR)?", 3, [
-  ["Creatinine is 100% reabsorbed in the PCT", "Complete reabsorption (like normal glucose) yields zero urinary clearance."],
-  ["Creatinine is tightly bound to plasma albumin", "Albumin-bound solutes cannot freely cross the glomerular filtration barrier."],
-  ["Creatinine is secreted exclusively by the collecting duct", "Creatinine enters the tubule primarily via free glomerular filtration."],
-  ["Creatinine is freely filtered at the glomerulus and not reabsorbed by the tubules", "Because filtered creatinine is not reabsorbed, its urinary excretion tracks GFR closely."]
-]);
-
-Q(3, "Test 2 Slides / Wk6", "m", "Where are macula densa cells located, and which apical transporter do they use to sense tubular NaCl content?", 1, [
-  ["Bowman's capsule; aquaporin-2", "Bowman's capsule encloses the glomerulus rather than housing macula densa cells."],
-  ["Distal thick ascending limb / proximal DCT; NKCC2", "Macula densa cells sit at the end of the thick ascending limb (or start of DCT) and use apical NKCC2 cotransporters to detect filtrate NaCl."],
-  ["Inner medullary collecting duct; ENaC", "ENaC mediates aldosterone-driven Na+ uptake in principal cells."],
-  ["Proximal convoluted tubule; GLUT2", "GLUT2 mediates basolateral glucose exit in the PCT."]
-]);
-
-Q(3, "Test 2 Slides / Wk6", "H", "Integrating afferent arteriolar pressure with the 'potato picker' conveyor-belt model of tubular transport, a fall in GFR slows tubular flow and causes:", 1, [
-  ["Less salt reabsorption in the thick ascending limb and hypertonic filtrate at the macula densa", "Slower flow increases—not decreases—reabsorption time along the thick ascending limb."],
-  ["Excessive salt reabsorption in the thick ascending limb and hypotonic (salt-poor) filtrate at the macula densa", "Just as slowing a conveyor belt lets pickers remove more potatoes, slowed tubular flow gives TAL cells extra time to reabsorb salt, leaving salt-poor filtrate downstream."],
-  ["Complete blockade of NKCC2 transporters in the loop of Henle", "Slow flow allows NKCC2 more time to transport NaCl rather than blocking it."],
-  ["Immediate suppression of juxtaglomerular renin release", "Salt-poor filtrate at the macula densa stimulates rather than suppresses renin release."]
-]);
-
-Q(3, "Test 2 Slides / Wk6", "H", "Integrating macula densa sensing with juxtaglomerular signaling, detection of hypotonic (salt-poor) filtrate triggers paracrine release of _______, which stimulates _______.", 0, [
-  ["prostaglandin E2 (PGE2); juxtaglomerular renin secretion and afferent vasodilation", "Macula densa PGE2 acts locally on adjacent JG cells to boost renin release while also dilating the afferent arteriole (tubuloglomerular feedback)."],
-  ["aldosterone; collecting duct aquaporin-2 insertion", "Aldosterone is an adrenal steroid rather than a macula densa paracrine signal."],
-  ["bradykinin; efferent arteriole collapse", "Bradykinin is a systemic vasodilator degraded by ACE."],
-  ["intrinsic factor; proximal glucose secretion", "Intrinsic factor is secreted by gastric parietal cells for vitamin B12 absorption."]
-]);
-
-Q(3, "Test 2 Slides / Wk6", "m", "Which mechanism explains why chronic severe psychological stress can produce sustained hypertension even when high arterial pressure stretches the afferent arteriole?", 2, [
-  ["High blood pressure permanently destroys all baroreceptors", "Baroreceptors adapt rather than being destroyed."],
-  ["Chronic stress shuts off hepatic angiotensinogen production", "Angiotensinogen is continuously secreted by the liver."],
-  ["Persistent sympathetic drive overrides afferent stretch inhibition and keeps JG cells releasing renin", "Normally high afferent pressure inhibits JG renin release, but chronic sympathetic stimulation overrides this brake to keep RAAS active."],
-  ["Chronic stress converts ACE into a vasodilator", "ACE remains a pressor enzyme generating Ang II."]
-]);
-
-Q(3, "Test 2 Slides / Wk6-Wk7", "M", "In the RAAS cascade, _______ cleaves constitutively secreted hepatic _______ into angiotensin I.", 3, [
-  ["ACE; angiotensin II", "ACE acts downstream on angiotensin I to generate angiotensin II."],
-  ["aldosterone; renin", "Aldosterone is a downstream adrenal steroid hormone."],
-  ["vasopressin; albumin", "Vasopressin regulates water reabsorption rather than cleaving albumin."],
-  ["renin; angiotensinogen", "Renin is the rate-limiting enzyme that cleaves hepatic angiotensinogen into angiotensin I."]
-]);
-
-Q(3, "Test 2 Slides / Wk6-Wk7", "M", "Where is angiotensin-converting enzyme (ACE) primarily concentrated, and what dual action makes it a potent 'pressor enzyme'?", 1, [
-  ["Adrenal cortex; synthesizes aldosterone and cortisol", "Aldosterone and cortisol are synthesized in the adrenal cortex rather than by ACE."],
-  ["Pulmonary capillary endothelium; generates angiotensin II and degrades vasodilators", "ACE sits mainly on pulmonary capillary endothelial cells and raises blood pressure by converting Ang I to Ang II while breaking down vasodilators."],
-  ["Renal principal cells; inserts aquaporin-2 and ENaC", "Principal cells respond to ADH and aldosterone rather than housing pulmonary ACE."],
-  ["Hepatocytes; cleaves glycogen and releases free glucose", "Hepatic glucose release uses glucose-6-phosphatase."]
-]);
-
-Q(3, "Test 2 Slides / Wk6-Wk7", "M", "In addition to forming angiotensin II, ACE degrades which three endogenous vasodilatory molecules?", 0, [
-  ["Bradykinin, kallikrein, and angiotensin 1-7", "Destroying bradykinin, kallikrein, and Ang-(1-7) removes vasodilatory opposition and reinforces blood pressure elevation."],
-  ["Renin, calcitriol, and erythropoietin", "These are renal hormones/enzymes rather than vasodilators cleaved by ACE."],
+Q(3, "Test 2 Slide #220", "M", "ACE also breaks down which three vasodilating molecules?", 0, [
+  ["Angiotensin 1-7, bradykinin, and kallikrein", "Removing these reinforces the pressor effect."],
+  ["Renin, calcitriol, and erythropoietin", "These are renal products."],
   ["Oxytocin, vasopressin, and prolactin", "These are pituitary hormones."],
-  ["Norepinephrine, epinephrine, and dopamine", "These are catecholamines rather than ACE substrates."]
+  ["Norepinephrine, epinephrine, and dopamine", "These are catecholamines."]
+]);
+Q(3, "Test 2 Slide #218", "m", "Angiotensin II raises blood pressure by binding which receptor?", 2, [
+  ["AT-2 receptor", "AT-2 does not mediate the pressor effects here."],
+  ["V2 receptor", "V2 binds vasopressin in principal cells."],
+  ["AT-1 receptor", "AT-1 mediates arteriolar, heart, kidney, adrenal, and brain effects."],
+  ["Alpha-1 receptor", "This binds norepinephrine."]
+]);
+Q(3, "Test 2 Slide #222", "m", "Principal cells are found in the _______ and bind _______.", 1, [
+  ["proximal tubule; renin and calcitriol", "Principal cells are distal."],
+  ["connecting tubule and collecting ducts; aldosterone and vasopressin", "Aldosterone acts via MR receptors; vasopressin acts via V2 receptors."],
+  ["glomerulus; angiotensin I and bradykinin", "The glomerulus performs filtration."],
+  ["thick ascending limb; EPO and insulin", "The TAL uses NKCC2."]
+]);
+Q(3, "Test 2 Slide #224", "M", "In principal cells, aldosterone binds the MR receptor and drives transcription of:", 0, [
+  ["ENaC, ROMK, and Na+/K+ ATPase", "These raise sodium reabsorption and potassium secretion."],
+  ["Aquaporin-2 and GLUT4", "Aquaporin-2 insertion is vasopressin-driven."],
+  ["NKCC2 and carbonic anhydrase", "NKCC2 is in the thick ascending limb."],
+  ["NHE-3 and AE1", "NHE-3 is in the PCT; AE1 is in alpha-intercalated cells."]
+]);
+Q(3, "Test 2 Slide #166", "m", "In alpha-intercalated cells, aldosterone stimulates insertion of _______ pumps.", 3, [
+  ["aquaporin-2", "These are channels, not pumps."],
+  ["NKCC2", "This is a cotransporter."],
+  ["sodium-potassium ATPase only", "Alpha-intercalated cells secrete acid."],
+  ["hydrogen ATPase", "Proton pumps secrete H+ into tubular fluid."]
+]);
+Q(3, "Test 2 Slide #175", "H", "Complete loss of aldosterone is life-threatening because it produces:", 2, [
+  ["sodium retention and hypertension", "Sodium retention is seen in aldosterone excess."],
+  ["potassium wasting and alkalosis", "Aldosterone excess causes these."],
+  ["salt wasting with hyperkalemia and metabolic acidosis", "Without ENaC, ROMK, and proton pumps, volume falls while K+ and H+ are retained."],
+  ["glucose wasting and ketosis", "Glucose reabsorption is independent of aldosterone."]
+]);
+Q(3, "Test 2 Slide #263", "H", "_______ blocks Ang II formation, _______ blocks AT-1 receptors, and _______ blocks mineralocorticoid receptors.", 1, [
+  ["Losartan; lisinopril; spironolactone", "Lisinopril and losartan are swapped."],
+  ["Lisinopril; losartan; spironolactone", "ACE inhibitor, ARB, and MR antagonist."],
+  ["Spironolactone; losartan; lisinopril", "Spironolactone blocks MR."],
+  ["Lisinopril; spironolactone; losartan", "Losartan blocks AT-1."]
+]);
+Q(3, "Test 2 Slide #285", "e", "In oxyntic glands, chief cells secrete _______, whereas parietal cells secrete _______ and _______.", 0, [
+  ["pepsinogen; HCl; intrinsic factor", "HCl converts pepsinogen to pepsin; intrinsic factor escorts B12."],
+  ["intrinsic factor; pepsinogen; bile", "Intrinsic factor is a parietal cell product."],
+  ["haptocorrin; HCl; pepsin", "Haptocorrin is salivary."],
+  ["gastrin; renin; calcitriol", "Renin and calcitriol are renal products."]
+]);
+Q(3, "Test 2 Slide #286", "m", "In the stomach B12 binds _______, which pancreatic proteases cleave in the duodenum so B12 can bind _______.", 2, [
+  ["intrinsic factor; pepsin", "Intrinsic factor binds B12 only after haptocorrin is removed."],
+  ["transcobalamin II; HCl", "Transcobalamin II carries absorbed B12."],
+  ["haptocorrin; intrinsic factor", "Haptocorrin shields B12 from acid; trypsin and chymotrypsin free it for intrinsic factor."],
+  ["albumin; haptocorrin", "Albumin is not a gastric B12 carrier."]
+]);
+Q(3, "Test 2 Slide #290", "H", "The intrinsic factor-B12 complex binds _______ in the _______ and is carried in blood by _______.", 0, [
+  ["CUBAM; distal ileum; transcobalamin II", "Ileal enterocytes take up the complex, and transcobalamin II delivers B12."],
+  ["CUBAM; duodenum; transcobalamin II", "CUBAM receptors only live in the distal ileum."],
+  ["CUBAM; distal ileum; haptocorrin", "Haptocorrin is cleaved off in the duodenum."],
+  ["GLUT2; distal ileum; transcobalamin II", "GLUT2 transports glucose."]
+]);
+Q(3, "Test 2 Slide #122", "E", "Tubular fluid is renamed urine as it passes through the renal papilla into the _______.", 0, [
+  ["minor calyx", "Fluid entering the minor calyx is called urine."],
+  ["major calyx", "The major calyx is downstream of the minor calyx."],
+  ["renal pelvis", "The renal pelvis is further downstream."],
+  ["ureter", "The ureter carries urine to the bladder."]
+]);
+Q(3, "Test 2 Slide #114", "E", "The renal columns that extend into the medulla are made of:", 0, [
+  ["cortex", "Columns are cortical tissue and contain nephrons."],
+  ["medulla", "Pyramids are the medulla."],
+  ["capsule", "The capsule is the outer fibrous skin."],
+  ["renal pelvis", "The pelvis collects urine from the major calyces."]
+]);
+Q(3, "Test 2 Slide #131", "M", "From blood to Bowman space, the filtration barrier layers are:", 0, [
+  ["fenestrated endothelium, basement membrane, podocyte slit diaphragm", "The barrier has endothelium, a basement membrane, and podocyte foot processes with slit diaphragms."],
+  ["podocyte slit diaphragm, basement membrane, fenestrated endothelium", "This reverses the order."],
+  ["basement membrane, fenestrated endothelium, podocyte slit diaphragm", "Endothelium is the first layer."],
+  ["fenestrated endothelium, podocyte slit diaphragm, basement membrane", "The basement membrane is the middle layer."]
+]);
+Q(3, "Test 2 Slide #132", "m", "Albumin is about the pore size of the filtration barrier yet is not filtered because:", 1, [
+  ["Podocytes actively pump it back", "No active pumping is described."],
+  ["The barrier is negatively charged and repels it", "Endothelium, basement membrane, and podocytes carry negative charge."],
+  ["It is positively charged", "Albumin is negatively charged."],
+  ["It is bound to red blood cells", "Albumin is a free plasma protein."]
+]);
+Q(3, "Test 2 Slide #120", "M", "Which capillary network around juxtamedullary nephrons preserves the medullary osmotic gradient?", 0, [
+  ["Vasa recta", "It acts as the countercurrent exchanger."],
+  ["Peritubular capillaries", "These surround the tubules of both nephron types."],
+  ["Glomerular capillaries", "These filter blood."],
+  ["Efferent arteriole", "This is an arteriole, not the exchange network."]
+]);
+Q(3, "Test 2 Slides #148-150", "H", "The thin descending limb is _______ to water and impermeable to Na+, whereas the thin ascending limb is _______ to Na+ and impermeable to water.", 0, [
+  ["permeable; permeable", "Water leaves the descending limb; Na+ leaves the ascending limb paracellularly."],
+  ["impermeable; permeable", "The descending limb has aquaporin-1."],
+  ["permeable; impermeable", "The ascending limb passively loses sodium."],
+  ["impermeable; impermeable", "Neither limb is impermeable to everything."]
+]);
+Q(3, "Test 2 Slide #178", "e", "Which adrenal cortical zone secretes cortisol in response to ACTH?", 1, [
+  ["Zona glomerulosa", "It secretes aldosterone."],
+  ["Zona fasciculata", "It secretes glucocorticoids such as cortisol."],
+  ["Zona reticularis", "It secretes adrenal androgens such as DHEA."],
+  ["Adrenal medulla", "It secretes catecholamines."]
+]);
+Q(3, "Test 2 Slide #180", "H", "CRH is released by _______ neurons in the _______ nucleus, whereas ADH is released by _______ neurons mainly in the _______ nucleus.", 0, [
+  ["parvocellular; paraventricular; magnocellular; supraoptic", "Parvocellular neurons release CRH into the portal system; magnocellular neurons send ADH to the posterior pituitary."],
+  ["magnocellular; paraventricular; parvocellular; supraoptic", "Neuron types are swapped."],
+  ["parvocellular; supraoptic; magnocellular; paraventricular", "The nuclei are swapped."],
+  ["magnocellular; supraoptic; parvocellular; paraventricular", "Both neuron types and nuclei are swapped."]
+]);
+Q(3, "Test 2 Slide #104", "H", "_______ in PCT mitochondria converts calcidiol to calcitriol and is stimulated by _______.", 0, [
+  ["1-alpha hydroxylase; parathyroid hormone", "PTH from the parathyroid glands activates the enzyme in response to low calcium."],
+  ["25-hydroxylase; parathyroid hormone", "25-hydroxylase is hepatic."],
+  ["1-alpha hydroxylase; aldosterone", "Aldosterone does not regulate calcitriol synthesis."],
+  ["25-hydroxylase; angiotensin II", "This pairs the wrong enzyme with the wrong stimulus."]
+]);
+Q(3, "Test 2 Slide #78", "m", "The superior border (roof) of the epiploic foramen is formed by the:", 0, [
+  ["caudate lobe of the liver", "The roof is the caudate lobe."],
+  ["quadrate lobe of the liver", "This lobe is not the roof."],
+  ["hepatoduodenal ligament", "This is the anterior border."],
+  ["inferior vena cava", "The peritoneum over the IVC forms the posterior border."]
+]);
+Q(3, "Test 2 Slide #81", "m", "Which organ is intraperitoneal rather than retroperitoneal?", 0, [
+  ["Stomach", "It is intraperitoneal."],
+  ["Kidney", "The kidney is retroperitoneal."],
+  ["Pancreas", "The pancreas is retroperitoneal."],
+  ["Descending duodenum", "Except for the bulb, the duodenum is retroperitoneal."]
 ]);
 
-Q(3, "Test 2 Slides / Wk7", "m", "Which molecule serves as the primary active pressor effector of the RAAS, and which receptor subtype mediates its blood-pressure-raising effects?", 2, [
-  ["Angiotensin I; AT-2 receptor", "Angiotensin I has minimal activity, and AT-2 receptors oppose pressor effects."],
-  ["Angiotensin 1-7; AT-1 receptor", "Angiotensin-(1-7) opposes Ang II via vasodilatory signaling."],
-  ["Angiotensin II; AT-1 receptor", "Angiotensin II binds Gq-coupled AT-1 receptors (IP3/DAG/Ca2+) on arterioles, heart, kidneys, and brain to raise blood pressure."],
-  ["Renin; V2 receptor", "V2 receptors bind vasopressin (ADH) in collecting duct principal cells."]
+/* ===================== SUBJECT 4: Heart Anatomy, Conduction & Action Potentials ===================== */
+Q(4, "Test 3 Slide #40", "E", "The heart lies in which mediastinal division?", 0, [
+  ["Middle mediastinum", "The heart lies in the middle mediastinum of the inferior mediastinum."],
+  ["Superior mediastinum", "This contains the aortic arch and brachiocephalic trunk."],
+  ["Anterior mediastinum", "This division is not the heart's location."],
+  ["Posterior mediastinum", "This division is not the heart's location."]
+]);
+Q(4, "Test 3 Slide #31", "E", "Which valve separates the left atrium from the left ventricle?", 1, [
+  ["Tricuspid valve", "This separates the right atrium and ventricle."],
+  ["Mitral valve", "It is also called the bicuspid, left AV valve."],
+  ["Aortic valve", "This separates the left ventricle and aorta."],
+  ["Pulmonary valve", "This separates the right ventricle and pulmonary trunk."]
+]);
+Q(4, "Test 3 Slide #75", "e", "Which ridge divides the smooth and rough walls of the right atrium and ends at the SA node?", 0, [
+  ["Crista terminalis", "The terminal crest separates smooth wall from pectinate muscle."],
+  ["Interventricular septum", "This separates the ventricles."],
+  ["Carina", "This is the tracheal bifurcation."],
+  ["Bundle of His", "This is a conductive tract."]
+]);
+Q(4, "Test 3 Slide #75", "m", "Why can atrial fibrillation lead to stroke?", 2, [
+  ["Clots embolize through the right ventricle to the lungs", "Left auricle clots go to the systemic circulation."],
+  ["Clots are filtered harmlessly by the liver sinusoids", "Left heart emboli enter the arterial system."],
+  ["Clots form in the left auricle and embolize through the left ventricle and aorta to the brain", "Blood stasis in pectinate muscle grooves allows clots."],
+  ["Clots remain trapped permanently in the left atrium", "Emboli can leave the atrium."]
+]);
+Q(4, "Test 3 Slide #23", "e", "Which sequence follows blood from the right atrium into the pulmonary circuit?", 1, [
+  ["Mitral valve, right ventricle, aortic valve, pulmonary vein", "Mitral and aortic valves belong to the left heart."],
+  ["Tricuspid valve, right ventricle, pulmonary valve, pulmonary trunk", "Deoxygenated blood flows right atrium, right ventricle, then the trunk."],
+  ["Pulmonary valve, left ventricle, tricuspid valve, aorta", "This mixes right and left structures."],
+  ["Tricuspid valve, left atrium, pulmonary vein, pulmonary trunk", "Pulmonary veins return blood to the left atrium."]
+]);
+Q(4, "Test 3 Slide #107", "e", "Where is the SA node located?", 0, [
+  ["Right atrium near the superior vena cava", "It is the first pacemaker."],
+  ["Left ventricular apex", "The apex is activated by Purkinje fibers."],
+  ["Interventricular septum", "The bundle branches run here."],
+  ["Left atrium near the pulmonary veins", "Bachmann's bundle carries the wave to the left atrium."]
+]);
+Q(4, "Test 3 Slide #107", "M", "Which pathway carries the impulse to the left atrium, and which to the AV node?", 2, [
+  ["Purkinje fibers; bundle of His", "Both are ventricular conduction structures."],
+  ["Right bundle branch; left bundle branch", "These conduct within the ventricles."],
+  ["Bachmann's bundle; atrial internodal pathways", "Bachmann's bundle serves the left atrium; internodal pathways time arrival at the AV node."],
+  ["Papillary muscles; chordae tendineae", "These anchor valve cusps."]
+]);
+Q(4, "Test 3 Slide #212", "m", "Decremental conduction in the AV node lets:", 1, [
+  ["the atria stay relaxed", "The atria must contract."],
+  ["the atria contract before the ventricles", "The delay gives time for atrial kick."],
+  ["the left auricle depolarize first", "Bachmann's bundle handles this."],
+  ["the semilunar valves close early", "Semilunar valves close at the end of ejection."]
+]);
+Q(4, "Test 3 Slide #109", "m", "Which structure is the only normal conduction pathway through the fibrous skeleton?", 3, [
+  ["Bachmann's bundle", "It connects the atria."],
+  ["Crista terminalis", "It is a right atrial ridge."],
+  ["SA node", "It initiates impulses in the right atrium."],
+  ["Bundle of His", "It passes the signal from the AV node into the ventricles."]
+]);
+Q(4, "Test 3 Slide #106", "m", "Why is the Purkinje system effective at coordinating ventricular contraction?", 0, [
+  ["It conducts much faster than ordinary myocardium", "It distributes the wave through the ventricles quickly."],
+  ["It blocks gap junctions between ventricles", "Gap junctions remain open."],
+  ["It generates more force than myocardium", "It is a conductive wire."],
+  ["It bypasses the AV node entirely", "The wave passes through the AV node first."]
+]);
+Q(4, "Test 3 Slide #119", "m", "Before Phase 0, depolarization first arrives from an adjacent cell by:", 1, [
+  ["a chemical synapse using acetylcholine", "Cardiomyocytes are electrically coupled."],
+  ["positive ion current through gap junctions", "This brings the cell from -90 to about -70 mV."],
+  ["albumin carrying positive charge", "Albumin is a plasma protein."],
+  ["aldosterone signaling", "Aldosterone is a steroid hormone."]
+]);
+Q(4, "Test 3 Slide #121", "e", "Phase 0 is driven by:", 2, [
+  ["potassium efflux through delayed rectifiers", "This drives repolarization."],
+  ["chloride influx", "Chloride is not the phase 0 current."],
+  ["sodium influx through fast voltage-gated channels", "These channels create the upstroke to about +20 mV."],
+  ["calcium extrusion by the sarcoplasmic reticulum", "This occurs in relaxation."]
+]);
+Q(4, "Test 3 Slide #124", "m", "Phase 1 (notch) occurs when:", 0, [
+  ["fast Na+ channels inactivate and transient outward K+ channels open", "K+ efflux brings the membrane to about 0 mV."],
+  ["fast Na+ channels open", "This is phase 0."],
+  ["Na+/K+ ATPase stops", "The pump runs continuously."],
+  ["L-type calcium channels close", "Calcium channels open in phase 2."]
+]);
+Q(4, "Test 3 Slide #128", "H", "The plateau slopes slightly downward because:", 1, [
+  ["inward Ca2+ current slightly exceeds outward K+ current", "That would slope upward."],
+  ["outward K+ current slightly exceeds inward Ca2+ current", "L-type Ca2+ entry nearly balances K+ efflux, with K+ slightly stronger."],
+  ["inward Na+ current slightly exceeds outward K+ current", "Fast Na+ channels are inactivated."],
+  ["outward K+ current slightly exceeds inward Na+ current", "Sodium is not the plateau inward current."]
+]);
+Q(4, "Test 3 Slide #130", "e", "Phase 3 repolarization occurs when:", 3, [
+  ["L-type Ca2+ channels open and K+ channels close", "This would depolarize the cell."],
+  ["fast Na+ channels reopen", "This would depolarize the cell."],
+  ["gap junctions close", "Gap junctions stay open."],
+  ["L-type Ca2+ channels close and K+ efflux continues", "Delayed rectifier and then inward rectifier channels return the cell to -90 mV."]
+]);
+Q(4, "Test 3 Slide #132", "m", "The -90 mV resting potential in phase 4 is maintained by:", 0, [
+  ["Na+/K+ ATPase and inward rectifier K+ channels", "Pump and leak channel together set the resting potential."],
+  ["Na+/K+ ATPase and L-type Ca2+ channels", "L-type channels open in phase 2."],
+  ["fast Na+ channels and transient outward K+ channels", "These act in phases 0 and 1."],
+  ["L-type Ca2+ channels and delayed rectifier K+ channels", "These shape the plateau and phase 3."]
+]);
+Q(4, "Test 3 Slide #116", "H", "Ventricular muscle cannot be tetanized because:", 2, [
+  ["it lacks actin and myosin", "It contains sarcomeres."],
+  ["vagal tone prevents it", "Vagal input affects nodal tissues."],
+  ["its plateau creates a long absolute refractory period", "A second action potential cannot fire during contraction."],
+  ["it lacks sarcoplasmic reticulum", "Calcium-induced SR calcium release is key to contraction."]
+]);
+Q(4, "Test 3 Slide #25", "m", "Which is NOT a direct branch of the aortic arch?", 3, [
+  ["Brachiocephalic trunk", "It is the first branch."],
+  ["Left common carotid artery", "It is the second branch."],
+  ["Left subclavian artery", "It is the third branch."],
+  ["Right common carotid artery", "It arises from the brachiocephalic trunk."]
+]);
+Q(4, "Test 3 Slide #25", "e", "The ligamentum arteriosum is the remnant of the:", 0, [
+  ["ductus arteriosus", "It connected the pulmonary trunk and aortic isthmus."],
+  ["foramen ovale", "This is an atrial opening."],
+  ["ductus venosus", "This is a hepatic shunt."],
+  ["coronary sinus", "This is a cardiac vein."]
+]);
+Q(4, "Test 3 Slide #30", "H", "In an untreated patent ductus arteriosus, pulmonary microcirculation scarring raises right heart pressure until the shunt _______, sending _______ blood into the aortic arch.", 1, [
+  ["strengthens; oxygenated", "Flow reverses with scarring."],
+  ["reverses; deoxygenated", "This is Eisenmenger syndrome and produces cyanosis."],
+  ["closes; oxygenated", "Scarring does not close the duct."],
+  ["stops; deoxygenated", "Flow reverses rather than stopping."]
+]);
+Q(4, "Test 3 Slide #69", "m", "Complete proximal LAD blockage causes ischemia of the:", 0, [
+  ["anterior left ventricular wall and anterior two thirds of the septum", "This is the widow maker infarct."],
+  ["posterior left ventricular wall and posterior one third of the septum", "This region is supplied by the posterior descending artery."],
+  ["right atrium and anterior right ventricle", "This is not the LAD territory."],
+  ["both atria and the pulmonary trunk", "The LAD supplies ventricular myocardium."]
+]);
+Q(4, "Test 3 Slide #73", "m", "In a right-dominant system, the posterior descending artery arises from the:", 0, [
+  ["right coronary artery", "About 85% of humans are right-dominant."],
+  ["circumflex artery", "This is a left-dominant system."],
+  ["left anterior descending artery", "The LAD ends near the apex."],
+  ["left marginal artery", "This is a branch of the circumflex."]
+]);
+Q(4, "Test 3 Slide #76", "m", "Which three vessels lie in the coronary sulcus?", 0, [
+  ["Coronary sinus, right coronary artery, and circumflex artery", "The groove separates atria from ventricles."],
+  ["Coronary sinus, LAD, and right coronary artery", "The LAD runs in the anterior interventricular sulcus."],
+  ["Posterior descending artery, LAD, and circumflex artery", "The PDA and LAD run toward the apex."],
+  ["Left marginal artery, right marginal artery, and LAD", "These run on the ventricular surfaces."]
+]);
+Q(4, "Test 3 Slide #80", "M", "Which layer is both the outermost layer of the heart wall and the innermost layer of the pericardial sac?", 0, [
+  ["Epicardium", "It is also the visceral serous pericardium."],
+  ["Endocardium", "This is the innermost layer, touching blood."],
+  ["Myocardium", "This is the muscular middle layer."],
+  ["Fibrous pericardium", "This is the outer sac layer."]
+]);
+Q(4, "Test 3 Slide #94", "m", "Cardiac tamponade lowers cardiac output mainly by:", 1, [
+  ["weakening ventricular contraction", "Contraction is not affected."],
+  ["impairing ventricular filling and lowering end-diastolic volume", "Lower preload reduces stroke volume and blood pressure."],
+  ["raising ejection fraction", "The ventricles cannot fill adequately."],
+  ["closing the semilunar valves", "The valves are not directly affected."]
+]);
+Q(4, "Test 3 Slide #83", "m", "An aortic dissection extends longitudinally within which layer?", 1, [
+  ["Tunica intima", "A tear in the intima allows blood to enter."],
+  ["Tunica media", "Blood splits the media longitudinally, forming a false lumen."],
+  ["Tunica adventitia", "This is the outermost layer."],
+  ["Internal elastic lamina", "This lines the intima/media interface."]
 ]);
 
-Q(3, "Test 2 Slides / Wk7", "m", "In which nephron segments are principal cells located, and which two efferent RAAS hormones bind to them?", 1, [
-  ["Proximal convoluted tubule and thin descending limb; renin and calcitriol", "Principal cells reside distally in the connecting tubule and collecting ducts."],
-  ["Connecting tubule and collecting ducts; aldosterone and vasopressin (ADH)", "Principal cells are the physiological effectors in connecting tubules and cortical/medullary collecting ducts binding both aldosterone and ADH."],
-  ["Glomerular capillary and Bowman's space; Ang I and bradykinin", "Glomerular capillaries perform filtration rather than principal cell transport."],
-  ["Thick ascending limb only; erythropoietin and insulin", "The thick ascending limb reabsorbs NaCl via NKCC2 rather than principal cells."]
+/* ===================== SUBJECT 5: Cardiac Cycle, Wiggers, ECG & Airways ===================== */
+Q(5, "Test 3 Slide #33", "e", "Stroke volume equals _______ minus _______, and ejection fraction expresses pumping _______.", 1, [
+  ["ESV; EDV; volume", "This order gives a negative volume."],
+  ["EDV; ESV; efficiency", "EF = SV/EDV x 100."],
+  ["heart rate; EDV; pressure", "Heart rate times SV is cardiac output."],
+  ["aortic pressure; atrial pressure; time", "These are not the SV and EF terms."]
 ]);
-
-Q(3, "Test 2 Slides / Wk7", "M", "Inside collecting duct principal cells, steroid aldosterone binds intracellular mineralocorticoid receptors (MR) to stimulate nuclear transcription of:", 0, [
-  ["Apical ENaC, apical ROMK, and basolateral Na+/K+ ATPase", "Aldosterone increases sodium reabsorption (ENaC), potassium secretion (ROMK), and basolateral Na+/K+ ATPase pumps."],
-  ["Apical aquaporin-2 and basolateral GLUT4", "Aquaporin-2 is inserted by ADH via V2 receptors, and GLUT4 is insulin-regulated."],
-  ["Apical NKCC2 and basolateral carbonic anhydrase", "NKCC2 operates in the thick ascending limb rather than principal cells."],
-  ["Voltage-gated Ca2+ channels and L-type Na+ channels", "These channels mediate excitable cardiac/neural action potentials."]
+Q(5, "Test 3 Slide #35", "m", "At rest, end-systolic volume is about _______ of EDV, falling to about _______ during exercise.", 0, [
+  ["40%; 20%", "Resting EF is about 60% and exercise EF about 80%."],
+  ["60%; 40%", "This would mean low EF."],
+  ["20%; 40%", "Exercise reduces ESV."],
+  ["80%; 60%", "This would mean low EF."]
 ]);
-
-Q(3, "Test 2 Slides / Wk7", "m", "Beyond principal cells, aldosterone binds mineralocorticoid receptors in renal _______ cells to stimulate insertion of _______ pumps.", 3, [
-  ["podocyte; aquaporin-2", "Podocytes form the glomerular filtration barrier."],
-  ["macula densa; NKCC2", "Macula densa cells sense tubular salt delivery."],
-  ["juxtaglomerular; renin", "Juxtaglomerular cells secrete renin into blood."],
-  ["alpha-intercalated; H+-ATPase (proton)", "Aldosterone upregulates proton pumps in alpha-intercalated cells to promote acid (H+) excretion into urine."]
+Q(5, "Test 1 Slide #221", "m", "The Windkessel effect sustains diastolic flow because the aorta:", 2, [
+  ["pumps blood into the ventricle", "The aortic valve prevents backflow."],
+  ["stays rigid in systole", "Elastic stretch is essential."],
+  ["stretches in systole and recoils in diastole", "Recoil keeps blood flowing and helps close the semilunar valves."],
+  ["receives atrial blood directly", "Atrial blood fills the ventricles."]
 ]);
-
-Q(3, "Test 2 Slides / Wk6-Wk7", "H", "Integrating adrenal mineralocorticoid action with renal electrolyte balance, complete loss of aldosterone rapidly becomes life-threatening because:", 2, [
-  ["Unchecked sodium retention causes acute hypertensive stroke", "Sodium retention occurs in aldosterone excess rather than deficiency."],
-  ["Excessive potassium excretion causes fatal hypokalemia and alkalosis", "Without aldosterone driving ROMK and H+-ATPase, potassium and acid are retained rather than wasted."],
-  ["Renal salt wasting collapses extracellular volume while impaired ROMK/H+ excretion causes hyperkalemia and acidosis", "Water follows unabsorbed sodium into urine (salt wasting/dehydration), while retained potassium threatens cardiac arrest."],
-  ["Complete absence of glucose reabsorption causes immediate ketoacidosis", "Glucose is reabsorbed in the PCT independently of aldosterone."]
+Q(5, "Test 3 Slide #214", "M", "The P wave represents _______, the QRS complex _______, and the T wave _______.", 0, [
+  ["atrial depolarization; ventricular depolarization; ventricular repolarization", "Atrial repolarization is hidden within the QRS."],
+  ["ventricular depolarization; atrial depolarization; ventricular repolarization", "P and QRS are swapped."],
+  ["ventricular repolarization; ventricular depolarization; atrial depolarization", "The order is reversed."],
+  ["atrial depolarization; ventricular repolarization; ventricular depolarization", "QRS and T are swapped."]
 ]);
-
-Q(3, "Test 2 Slides / Wk7", "H", "Comparing pharmacologic RAAS blockade across three drug classes, _______ blocks angiotensin II synthesis, _______ blocks AT-1 receptor binding, and _______ antagonizes mineralocorticoid receptors.", 1, [
-  ["losartan; lisinopril; spironolactone", "This reverses lisinopril (ACE inhibitor) and losartan (ARB)."],
-  ["lisinopril; losartan; spironolactone", "Lisinopril is an ACE inhibitor, losartan is an AT-1 receptor blocker (ARB), and spironolactone is an MR antagonist blocking aldosterone."],
-  ["spironolactone; losartan; lisinopril", "Spironolactone blocks mineralocorticoid receptors rather than ACE."],
-  ["lisinopril; spironolactone; losartan", "Losartan blocks AT-1 receptors rather than mineralocorticoid receptors."]
+Q(5, "Test 3 Slide #216", "m", "Which pair of segments lies on the isoelectric line?", 3, [
+  ["P wave and T wave", "These are positive waves."],
+  ["Q wave and S wave", "These are negative waves."],
+  ["R wave and QRS complex", "The R wave is a large upward wave."],
+  ["PR segment and ST segment", "AV nodal delay and the ventricular plateau produce flat segments."]
 ]);
-
-Q(3, "Test 2 Slides / Wk7", "e", "Within the fundic (oxyntic) glands of the stomach, chief cells secrete _______, whereas parietal cells secrete _______ and _______.", 0, [
-  ["pepsinogen; HCl; intrinsic factor", "HCl activates pepsinogen to pepsin for protein denaturation, while intrinsic factor escorts vitamin B12 to the distal ileum."],
-  ["intrinsic factor; pepsinogen; bile", "Parietal cells—not chief cells—secrete intrinsic factor, and bile is produced by the liver."],
-  ["haptocorrin; pancreatic proteases; transcobalamin", "Pancreatic proteases are secreted by the exocrine pancreas into the duodenum."],
-  ["gastrin; calcitriol; renin", "Calcitriol and renin are renal factors."]
+Q(5, "Test 3 Slide #230", "m", "On an ECG, 20 small boxes separate consecutive R waves. The heart rate is:", 0, [
+  ["75 bpm", "1500 divided by 20 equals 75."],
+  ["150 bpm", "This would be 10 small boxes."],
+  ["30 bpm", "This would be 50 small boxes."],
+  ["300 bpm", "This would be 5 small boxes."]
 ]);
-
-Q(3, "Test 2 Slides / Wk7", "m", "In the stomach, vitamin B12 is protected from destruction by stomach acid through binding to _______, which is later cleaved in the duodenum by _______ so B12 can bind intrinsic factor.", 2, [
-  ["intrinsic factor; pepsin", "Intrinsic factor does not bind B12 until the duodenum after haptocorrin is removed."],
-  ["transcobalamin II; HCl", "Transcobalamin II carries absorbed B12 in the bloodstream rather than protecting it in the stomach."],
-  ["haptocorrin; pancreatic proteases", "Haptocorrin shields B12 in gastric acid; pancreatic proteases split them in the duodenum so intrinsic factor can bind B12."],
-  ["albumin; carbonic anhydrase", "Albumin is a plasma protein rather than a gastric B12 carrier."]
+Q(5, "Test 3 Slide #209", "m", "Why is the QRS normally negative in lead aVR?", 1, [
+  ["The current runs perpendicular to it", "A perpendicular lead would be biphasic."],
+  ["The current runs away from it", "Normal ventricular depolarization moves away from aVR."],
+  ["The atria depolarize backward", "Atrial depolarization is normal."],
+  ["The AV node conducts retrograde", "Conduction is normal."]
 ]);
-
-Q(3, "Test 2 Slides / Wk7", "H", "Integrating gastrointestinal absorption with systemic transport, the intrinsic factor–B12 complex is endocytosed via _______ receptors in the _______ and transported through blood to liver and bone marrow bound to _______.", 3, [
-  ["GLUT2; duodenum; haptocorrin", "GLUT2 transports glucose, and haptocorrin is cleaved in the duodenum."],
-  ["AT-1; stomach; albumin", "AT-1 is an angiotensin II receptor rather than a B12 absorption receptor."],
-  ["NKCC2; jejunum; pepsinogen", "NKCC2 is a renal loop of Henle transporter."],
-  ["CUBAM; distal ileum; transcobalamin II", "Distal ileal enterocytes absorb IF-B12 via CUBAM receptors, and transcobalamin II delivers B12 to the liver and rapidly dividing cells like bone marrow and intestinal epithelium."]
+Q(5, "Test 3 Slide #219", "m", "A Q wave larger than one small box suggests:", 2, [
+  ["normal sinus arrhythmia", "This does not enlarge the Q wave."],
+  ["normal S2 splitting", "This is a heart sound finding."],
+  ["a new or old myocardial infarction", "Dead myocardium alters current spread."],
+  ["a strong atrial kick", "Atrial activity is the P wave."]
 ]);
-
-/* ==========================================================================
-   SUBJECT 4: Heart Anatomy, Conduction & Action Potentials (17 Questions)
-   ========================================================================== */
-Q(4, "Test 3 Slides / Wk8", "E", "The circulatory system comprises the _______ and _______ divisions, and the heart itself occupies the _______ mediastinum.", 3, [
-  ["arterial; venous; superior", "Arteries and veins are both part of the cardiovascular division, and the heart sits in the inferior (middle) mediastinum."],
-  ["pulmonary; renal; posterior", "The renal system is urinary rather than one of the two circulatory divisions."],
-  ["somatic; autonomic; anterior", "Somatic and autonomic are nervous system divisions."],
-  ["cardiovascular; lymphatic; middle", "The circulatory system consists of cardiovascular and lymphatic divisions, and the heart lies within the middle mediastinum."]
+Q(5, "Test 3 Slide #224", "m", "ST segment elevation above the isoelectric line indicates:", 0, [
+  ["acute myocardial infarction", "It signals complete or near-complete coronary occlusion."],
+  ["atrial fibrillation", "AF causes an irregular rhythm."],
+  ["normal ventricular repolarization", "The ST segment is normally isoelectric."],
+  ["delayed AV conduction", "This lengthens the PR interval."]
 ]);
-
-Q(4, "Test 3 Slides / Wk8", "E", "Which heart valve guards the left atrioventricular orifice between the left atrium and left ventricle?", 1, [
-  ["Tricuspid valve", "The tricuspid valve guards the right atrioventricular orifice."],
-  ["Mitral (bicuspid) valve", "The mitral (bicuspid) valve prevents regurgitation from the high-pressure left ventricle into the left atrium during systole."],
-  ["Aortic semilunar valve", "The aortic valve separates the left ventricle from the ascending aorta."],
-  ["Pulmonary semilunar valve", "The pulmonary valve separates the right ventricle from the pulmonary trunk."]
+Q(5, "Test 3 Slide #241", "H", "Isovolumetric contraction begins with _______ at the _______ and ends at the _______.", 1, [
+  ["S2; end of the T wave; peak of the P wave", "S2 starts isovolumetric relaxation."],
+  ["S1; peak of the R wave; end of the S wave", "AV valves close at S1 while all valves stay closed until the semilunar valves open."],
+  ["S1; peak of the P wave; peak of the T wave", "The P wave peak starts forced filling."],
+  ["S3; TP segment; peak of the R wave", "The TP segment corresponds to passive filling."]
 ]);
-
-Q(4, "Test 3 Slides / Wk8", "e", "Inside the right atrium, which ridge marks the transition from the smooth posterior wall to the rough anterior pectinate muscle wall and terminates superiorly at the SA node?", 0, [
-  ["Crista terminalis", "The crista terminalis (terminal crest) separates the smooth and rough right atrial walls and dead-ends superiorly at the SA node."],
-  ["Interventricular septum", "The interventricular septum separates the right and left ventricles."],
-  ["Carina", "The carina is the tracheal bifurcation ridge in the respiratory tract."],
-  ["Bundle of His", "The bundle of His is a conductive tract piercing the fibrous skeleton into the ventricles."]
+Q(5, "Test 3 Slide #239", "m", "The S2 heart sound corresponds to the start of:", 0, [
+  ["isovolumetric relaxation", "Semilunar valve closure starts the phase."],
+  ["isovolumetric contraction", "This begins at S1."],
+  ["rapid filling", "This follows isovolumetric relaxation."],
+  ["forced filling", "This begins at the peak of the P wave."]
 ]);
-
-Q(4, "Test 3 Slides / Wk8", "m", "Why can blood stasis within the pectinate muscle grooves of the left auricle create a high risk of ischemic stroke?", 2, [
-  ["Left atrial blood flows directly into the pulmonary trunk", "Right ventricular—not left atrial—blood enters the pulmonary trunk."],
-  ["Clots from the left auricle are filtered harmlessly by the alveolar capillaries", "Left-sided clots enter the systemic arterial circulation rather than the pulmonary capillary filter."],
-  ["Clots dislodging from the left auricle enter the left ventricle, ascending aorta, and cerebral arteries", "A left heart embolism travels directly into systemic arterial circulation and can lodge in the brain."],
-  ["The left auricle lacks any connection to the left atrium", "The left auricle is an outpouching continuous with the left atrium."]
+Q(5, "Test 3 Slide #214", "M", "Forced filling by atrial systole begins at the:", 3, [
+  ["end of the T wave", "This corresponds to S2."],
+  ["peak of the R wave", "This corresponds to S1."],
+  ["end of the S wave", "This corresponds to the start of ejection."],
+  ["peak of the P wave", "The atria begin contracting at the P wave peak."]
 ]);
-
-Q(4, "Test 3 Slides / Wk8", "e", "What is the correct sequential order of blood flow exiting the right atrium through the pulmonary circuit?", 1, [
-  ["Mitral valve -> right ventricle -> aortic valve -> pulmonary veins", "Mitral and aortic valves belong to the left heart."],
-  ["Tricuspid valve -> right ventricle -> pulmonary valve -> pulmonary trunk -> pulmonary arteries", "Deoxygenated blood crosses the tricuspid valve into the right ventricle and is ejected past the pulmonary valve into the pulmonary trunk and arteries."],
-  ["Pulmonary valve -> left ventricle -> tricuspid valve -> ascending aorta", "This reverses right and left heart valves and chambers."],
-  ["Tricuspid valve -> left atrium -> pulmonary veins -> pulmonary trunk", "Pulmonary veins return oxygenated blood to the left atrium."]
+Q(5, "Test 1 Slide #209", "M", "S2 splits during inspiration because:", 2, [
+  ["the pulmonary valve closes earlier", "Closure is delayed."],
+  ["the mitral valve closes later", "The mitral valve produces S1."],
+  ["extra venous return to the right heart delays pulmonary valve closure", "Aortic closure is followed by pulmonic closure."],
+  ["the tricuspid valve closes permanently", "The tricuspid valve opens in diastole."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "e", "Where is the heart's primary pacemaker, the sinoatrial (SA) node, anatomically located?", 0, [
-  ["Right atrium near the superior vena cava", "The SA node sits in the superior right atrium near the opening of the superior vena cava."],
-  ["Left ventricle apex", "The apex is depolarized via Purkinje fibers rather than housing the SA node."],
-  ["Interventricular septum", "The bundle of His and bundle branches travel through the interventricular septum."],
-  ["Left atrium near the pulmonary veins", "Bachmann's bundle conducts impulses rapidly from the right atrium into the superior left atrium."]
+Q(5, "Test 3 Slide #243", "m", "Why do alveoli normally stay dry?", 0, [
+  ["Alveolar capillary oncotic pressure always exceeds hydrostatic pressure", "Fluid is pulled into the capillary."],
+  ["Alveolar capillaries lack endothelium", "They have thin endothelium."],
+  ["Capillary hydrostatic pressure is higher than systemic pressure", "Pulmonary pressures are low."],
+  ["Type I cells pump albumin into the alveolus", "Albumin remains in plasma."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "M", "Which two specialized atrial conduction pathways carry the SA nodal impulse rapidly to the left atrium and to the AV node, respectively?", 2, [
-  ["Purkinje fibers; bundle of His", "Both Purkinje fibers and the bundle of His are ventricular conduction structures."],
-  ["Right bundle branch; left bundle branch", "Bundle branches conduct impulses through the interventricular septum."],
-  ["Bachmann's bundle; atrial internodal pathways", "Bachmann's bundle rapidly conducts depolarization to the superior left atrium, while three internodal pathways deliver it to the AV node."],
-  ["Chordae tendineae; papillary muscles", "Chordae tendineae and papillary muscles anchor AV valve cusps mechanically."]
+Q(5, "Test 3 Slide #251", "M", "Which landmark separates the upper airway from the lower airway?", 1, [
+  ["Epiglottis", "It covers the laryngeal inlet."],
+  ["Rima glottidis", "It is the opening between the true vocal cords."],
+  ["Carina", "This is the tracheal bifurcation."],
+  ["Hilum", "This is the root of the lung."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "m", "What is the physiological purpose of decremental conduction (impulse delay) within the atrioventricular (AV) node?", 1, [
-  ["To prevent the atria from contracting at all", "The atria must contract to complete ventricular filling."],
-  ["To allow the atria to finish contracting and emptying into the ventricles before ventricular systole begins", "Slowing conduction at the AV node creates the PR segment delay so atrial kick completes before ventricular contraction."],
-  ["To speed depolarization directly into the left auricle", "Bachmann's bundle—not the AV node—speeds conduction into the left atrium."],
-  ["To close the semilunar valves prematurely", "Semilunar valves close at the end of ventricular ejection, producing S2."]
+Q(5, "Test 3 Slide #283", "M", "Weibel generation 1 is the _______, generation 2 is the _______, and generation 3 is the _______.", 0, [
+  ["primary bronchi; lobar bronchi; segmental bronchi", "Trachea is generation 0."],
+  ["trachea; primary bronchi; lobar bronchi", "Trachea is generation 0."],
+  ["lobar bronchi; segmental bronchi; bronchioles", "This shifts the order by one."],
+  ["primary bronchi; segmental bronchi; lobar bronchi", "Lobar bronchi precede segmental."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "m", "Which structure is the ONLY normal electrical conduction pathway that penetrates the fibrous skeleton of the heart between the atria and ventricles?", 3, [
-  ["Bachmann's bundle", "Bachmann's bundle connects the right and left atria."],
-  ["Crista terminalis", "The crista terminalis is a muscular ridge within the right atrium."],
-  ["SA node", "The SA node initiates impulses in the right atrium."],
-  ["Bundle of His", "The AV bundle (bundle of His) is the sole conductive tract piercing the fibrous skeleton to pass impulses from the AV node to the bundle branches."]
+Q(5, "Test 3 Slide #252", "m", "The last conducting airway is the _______, and the first respiratory unit member is the _______.", 0, [
+  ["terminal bronchiole; respiratory bronchiole", "Generations 16 and 17."],
+  ["terminal bronchiole; alveolar duct", "The respiratory bronchiole comes first."],
+  ["respiratory bronchiole; alveolar duct", "The respiratory bronchiole is not conducting."],
+  ["segmental bronchus; respiratory bronchiole", "Terminal bronchioles are last."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "m", "Why does the cardiac Purkinje conduction system coordinate ventricular contraction far more effectively than cell-to-cell myocardial spread alone?", 0, [
-  ["Purkinje fibers conduct action potentials much faster than ordinary cardiomyocytes, synchronizing ventricular depolarization", "Rapid spread through the bundle branches and Purkinje network ensures the ventricles contract in coordinated alignment right after the atria."],
-  ["Purkinje fibers block gap junctions between ventricles", "Gap junctions enable electrical coupling rather than being blocked by Purkinje fibers."],
-  ["Purkinje fibers contract with more mechanical force than ventricular myocardium", "Purkinje fibers are specialized conductive 'wires' rather than the primary force-generating muscle wall."],
-  ["Purkinje fibers bypass the AV node completely", "Normal impulses pass through the AV node and bundle of His before reaching the Purkinje system."]
+Q(5, "Test 3 Slide #287", "m", "Without cartilage, bronchioles are held open during expiration by:", 2, [
+  ["tracheal rings", "Bronchioles lack cartilage."],
+  ["arteriolar stiffening", "Not relevant."],
+  ["radial traction from elastic parenchyma", "Emphysema destroys this support."],
+  ["the mucociliary escalator", "Cilia move mucus."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "m", "Just before Phase 0 of a ventricular cardiomyocyte action potential, how does depolarization arrive from an upstream excited cardiomyocyte?", 1, [
-  ["Neurotransmitter acetylcholine crosses a chemical synapse", "Cardiomyocytes are electrically coupled via gap junctions rather than chemical synapses."],
-  ["Positive ion current (primarily K+ and Na+) flows directly through gap junctions", "Gap junctions at intercalated discs allow positive ions from an upstream depolarizing cell to bring the adjacent cell to threshold."],
-  ["Albumin carries positive charges across the interstitium", "Albumin is a negatively charged intravascular plasma protein."],
-  ["Aldosterone diffuses across the intercalated disc", "Aldosterone is a renal steroid hormone rather than a cardiac action potential trigger."]
+Q(5, "Test 3 Slide #310", "H", "_______ secrete surfactant and act as progenitors, while _______ provide collateral gas passages between adjacent alveoli.", 1, [
+  ["Type I pneumocytes; terminal bronchioles", "Type I cells form the thin gas-exchange wall."],
+  ["Type II pneumocytes; pores of Kohn", "Type II cells make surfactant and carry ACE2; pores of Kohn also spread infection."],
+  ["Alveolar macrophages; carina", "Macrophages recycle surfactant."],
+  ["Goblet cells; alveolar ducts", "Goblet cells are absent in the respiratory zone."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "e", "During Phase 0 of the ventricular cardiomyocyte action potential, rapid depolarization upstroke is driven by:", 2, [
-  ["Efflux of potassium through delayed rectifier channels", "Potassium efflux drives repolarization (Phase 3), not Phase 0 upstroke."],
-  ["Influx of chloride through ligand-gated channels", "Chloride influx hyperpolarizes rather than depolarizing the membrane."],
-  ["Rapid influx of Na+ through fast voltage-gated sodium channels", "Opening of fast voltage-gated Na+ channels drives the steep Phase 0 depolarization upstroke."],
-  ["Active extrusion of calcium by the sarcoplasmic reticulum", "Ca2+ sequestration occurs during relaxation rather than Phase 0 upstroke."]
+Q(5, "Test 3 Slide #270", "e", "Which epithelium lines the lumen of the trachea?", 0, [
+  ["Pseudostratified ciliated columnar", "It supports the mucociliary escalator."],
+  ["Simple cuboidal", "This lines distal bronchioles."],
+  ["Simple squamous", "This lines type I alveolar cells."],
+  ["Stratified squamous", "This is not the tracheal lining."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "m", "What causes the brief initial repolarization notch (Phase 1) immediately following the Phase 0 upstroke in a ventricular cardiomyocyte?", 0, [
-  ["Inactivation of fast Na+ channels and brief transient outward K+ efflux", "Fast Na+ channels close while transient outward K+ channels briefly open, dipping membrane voltage slightly before the plateau."],
-  ["Opening of fast voltage-gated Na+ channels", "Fast Na+ channel opening produces Phase 0, not Phase 1."],
-  ["Complete shutdown of the Na+/K+ ATPase", "The Na+/K+ ATPase operates continuously."],
-  ["Massive influx of extracellular sodium", "Sodium influx depolarizes upward rather than creating a downward repolarization notch."]
+Q(5, "Test 3 Slide #278", "e", "Aspirated objects usually lodge in the right main bronchus because it is:", 0, [
+  ["wider, shorter, and more vertical", "These features favor aspiration."],
+  ["narrower, longer, and more horizontal", "This describes the left bronchus."],
+  ["lacking cartilage rings", "It has complete rings."],
+  ["lacking ciliated epithelium", "It has ciliated epithelium."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "H", "Integrating membrane ion currents during Phase 2 (plateau) of the ventricular cardiomyocyte action potential, why does the plateau slope gently downward rather than staying perfectly flat?", 1, [
-  ["Fast Na+ channels remain wide open throughout Phase 2", "Fast Na+ channels inactivate after Phase 0."],
-  ["Outward K+ efflux slightly exceeds inward L-type Ca2+ influx", "Inward Ca2+ current balances outward K+ current to sustain the plateau, with K+ efflux being slightly stronger to produce a gradual downward slope."],
-  ["Inward Ca2+ influx greatly exceeds outward K+ efflux", "A large net inward Ca2+ excess would depolarize the membrane upward rather than sloping downward."],
-  ["Chloride channels clamp the cell at -90 mV", "Resting potential (-90 mV) occurs in Phase 4, not during the Phase 2 plateau."]
+Q(5, "Test 3 Slide #296", "M", "Which is NOT a member of the respiratory unit?", 3, [
+  ["Respiratory bronchiole", "It has some alveoli."],
+  ["Alveolar duct", "It has many alveoli."],
+  ["Alveolar sac", "It is the distalmost member."],
+  ["Terminal bronchiole", "It is the last conducting airway with no gas exchange."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "e", "Phase 3 (rapid repolarization) of the ventricular cardiomyocyte action potential occurs when:", 3, [
-  ["L-type Ca2+ channels open maximally while K+ channels close", "Opening Ca2+ and closing K+ would depolarize rather than repolarize the cell."],
-  ["Fast voltage-gated Na+ channels reopen", "Reopening Na+ channels produces depolarization."],
-  ["Gap junctions close permanently", "Gap junctions remain open for electrical coupling."],
-  ["L-type Ca2+ channels close while K+ efflux continues through open potassium channels", "Closing inward Ca2+ channels leaves unopposed outward K+ current, driving membrane potential back down toward resting baseline."]
+Q(5, "Test 3 Slide #291", "m", "Which terminal bronchiole cell secretes surfactant-like phospholipids and regenerates bronchial epithelium?", 0, [
+  ["Club cell", "It is also called a Clara cell."],
+  ["Type I pneumocyte", "It forms the alveolar wall."],
+  ["Goblet cell", "It secretes mucus."],
+  ["Alveolar macrophage", "It phagocytoses debris."]
 ]);
-
-Q(4, "Test 3 Slides / Wk9", "m", "Phase 4 of a ventricular cardiomyocyte represents the stable resting membrane potential maintained primarily by:", 0, [
-  ["High resting K+ permeability and continuous Na+/K+ ATPase activity", "Potassium leak channels and the Na+/K+ ATPase maintain the negative resting potential near -90 mV."],
-  ["Continuous L-type Ca2+ influx", "L-type Ca2+ channels are active during the Phase 2 plateau."],
-  ["Continuous fast Na+ channel opening", "Fast Na+ channels open transiently during Phase 0."],
-  ["Aquaporin-2 water transport", "Aquaporin-2 channels are renal water channels."]
-]);
-
-Q(4, "Test 3 Slides / Wk9", "H", "Integrating cardiomyocyte electrophysiology with mechanical pumping, why can ventricular cardiac muscle NOT undergo sustained tetanus like skeletal muscle?", 2, [
-  ["Cardiomyocytes lack actin and myosin filaments", "Cardiomyocytes contain organized sarcomeres of actin and myosin."],
-  ["The vagus nerve blocks all ventricular contractions", "Vagal input primarily slows SA/AV nodal firing rather than preventing tetanus."],
-  ["The long Phase 2 Ca2+ plateau prolongs the absolute refractory period until mechanical relaxation is nearly complete", "Keeping voltage-gated Na+ channels inactivated throughout the plateau ensures the ventricle relaxes and refills before another action potential can fire."],
-  ["Cardiomyocytes lack sarcoplasmic reticulum calcium stores", "Cardiomyocytes use calcium-induced calcium release from the sarcoplasmic reticulum."]
-]);
-
-/* ==========================================================================
-   SUBJECT 5: Cardiac Cycle, Wiggers, ECG & Airways (17 Questions)
-   ========================================================================== */
-Q(5, "Test 3 Slides / Wk9-Wk10", "e", "Stroke volume (SV) equals _______ minus _______, whereas ejection fraction (EF) measures the _______ of ventricular blood ejected per beat.", 1, [
-  ["ESV; EDV; absolute volume", "Subtracting EDV from ESV yields a negative value, and EF is a percentage efficiency metric."],
-  ["EDV; ESV; percentage (pumping efficiency)", "SV = EDV - ESV represents volume ejected per beat, and EF = (SV / EDV) × 100 measures pumping efficiency."],
-  ["heart rate; EDV; systolic pressure", "Heart rate multiplied by stroke volume equals cardiac output."],
-  ["aortic pressure; atrial pressure; duration", "These are pressures rather than stroke volume and ejection fraction formulas."]
-]);
-
-Q(5, "Test 3 Slides / Wk9-Wk10", "m", "In a normal resting heart, end-systolic volume (ESV) leaves roughly _______ of end-diastolic capacity behind in the ventricle, dropping to roughly _______ during vigorous exercise.", 0, [
-  ["40%; 20%", "At rest, the ventricle ejects ~60% (leaving ~40% ESV); during exercise, stronger contraction ejects ~80% (leaving ~20% ESV)."],
-  ["80%; 60%", "Leaving 80% behind would mean only a 20% ejection fraction at rest."],
-  ["10%; 50%", "Exercise decreases—rather than increases—end-systolic volume so more blood is ejected."],
-  ["0%; 40%", "The ventricle always retains an end-systolic volume after ejection."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "m", "How does the Windkessel effect of the ascending aorta maintain continuous blood flow during ventricular diastole?", 2, [
-  ["Smooth muscle peristalsis pumps blood backward into the left ventricle", "The aortic valve prevents backflow into the left ventricle."],
-  ["The ascending aorta remains completely rigid during systole", "Elastic stretching—not rigidity—enables the Windkessel effect."],
-  ["Elastic walls stretch during systole to store energy and recoil during diastole to propel blood forward", "Elastic recoil dampens systolic pressure peaks and sustains diastolic pressure and perfusion after the aortic valve closes."],
-  ["Atrial contraction pushes blood directly through the aorta", "Atrial contraction fills the ventricles rather than driving aortic flow directly."]
-]);
-
-Q(5, "Test 3 Slides / Wk9-Wk10", "M", "On a standard ECG tracing, the _______ represents atrial depolarization, the _______ represents ventricular depolarization, and the _______ represents ventricular repolarization.", 0, [
-  ["P wave; QRS complex; T wave", "Atrial depolarization produces the P wave, ventricular depolarization produces the QRS complex, and ventricular repolarization produces the T wave."],
-  ["QRS complex; P wave; T wave", "This reverses atrial and ventricular depolarization."],
-  ["T wave; QRS complex; P wave", "The T wave represents ventricular repolarization."],
-  ["P wave; T wave; QRS complex", "The QRS complex—not the T wave—reflects ventricular depolarization."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "m", "Which flat segments on an ECG lie on the isoelectric line when net electrical current is neutral or canceled?", 3, [
-  ["P wave and T wave", "P and T waves are positive deflections above the isoelectric line."],
-  ["Q wave and S wave", "Q and S waves are negative deflections below the isoelectric line."],
-  ["R wave and QRS complex", "The R wave is a tall positive deflection above the isoelectric line."],
-  ["PR segment and ST segment", "Both the PR segment (AV nodal delay) and ST segment (ventricular plateau) sit flat on the isoelectric line."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "M", "On a 12-lead ECG, which lead is normally inverted (predominantly negative), and what heart rates correspond to 20 small boxes and 3 large boxes between consecutive R waves?", 1, [
-  ["Lead II; 100 bpm and 75 bpm", "Lead II is normally upright, 1500/20 = 75 bpm, and 300/3 = 100 bpm."],
-  ["Lead aVR; 75 bpm (1500/20) and 100 bpm (300/3)", "Lead aVR views from the right shoulder opposite normal depolarization (normally negative); 1500/20 small boxes = 75 bpm and 300/3 large boxes = 100 bpm."],
-  ["Lead V5; 60 bpm and 150 bpm", "Lead V5 is normally upright over the left ventricle."],
-  ["Lead I; 150 bpm and 50 bpm", "Lead I is normally upright."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "m", "A pathologically deep or wide Q wave (>1 small box) on an ECG indicates:", 2, [
-  ["Normal benign sinus arrhythmia", "Sinus arrhythmia changes R-R spacing with breathing without creating pathological Q waves."],
-  ["Normal physiologic S2 splitting", "S2 splitting is an auscultatory heart sound finding, not a Q-wave abnormality."],
-  ["An acute myocardial infarction or an old prior myocardial infarction", "A dead/necrotic region of myocardium alters electrical spread around the scar, producing an enlarged Q wave."],
-  ["Increased atrial kick during forced filling", "Atrial kick corresponds to the P wave rather than a deep Q wave."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "H", "Integrating ECG landmarks, heart sounds, and valve states on the Wiggers diagram, isovolumetric contraction begins with _______ at the _______ and ends at the _______.", 1, [
-  ["S2; end of the T wave; peak of the P wave", "S2 at the end of the T wave marks the start of isovolumetric relaxation."],
-  ["S1; peak of the R wave; end of the S wave", "AV valve closure (S1) aligns with the R-wave peak, and ventricular pressure rises with all four valves closed until semilunar valves open at the end of the S wave."],
-  ["S1; peak of the P wave; peak of the T wave", "The peak of the P wave aligns with the start of forced filling (atrial systole)."],
-  ["S3; TP segment; peak of the R wave", "The TP segment corresponds to passive diastolic filling (rapid filling and diastasis)."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "H", "Integrating pressure crossovers with ventricular volume across the cardiac cycle, ejection occurs between the _______ and _______ while ventricular volume falls from EDV to ESV, followed by _______ when semilunar valves close (S2).", 0, [
-  ["end of the S wave; end of the T wave; isovolumetric relaxation", "Semilunar valves open at the end of the S wave to drive ejection until S2 at the end of the T wave starts isovolumetric relaxation (flat low volume)."],
-  ["peak of the P wave; peak of the R wave; rapid filling", "Forced filling—not ejection—occurs between the P-wave peak and R-wave peak."],
-  ["end of the T wave; peak of the P wave; isovolumetric contraction", "Passive diastolic filling occurs between the end of the T wave and the P wave."],
-  ["peak of the R wave; end of the S wave; diastasis", "The R-wave peak to end of the S wave is isovolumetric contraction."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "M", "During ventricular diastole, ventricular volume refills through three sequential subphases—rapid filling (~40%→70%), diastasis (~70%→80%), and forced filling (~80%→100% EDV)—with forced filling triggered at the:", 3, [
-  ["End of the T wave", "The end of the T wave aligns with S2 and isovolumetric relaxation."],
-  ["Peak of the R wave", "The R-wave peak aligns with S1 and isovolumetric contraction."],
-  ["End of the S wave", "The end of the S wave aligns with the start of ejection."],
-  ["Peak of the P wave", "Atrial systole (atrial kick / forced filling) begins at the peak of the P wave to deliver the final ~20% of ventricular volume."]
-]);
-
-Q(5, "Test 3 Slides / Wk3-Wk10", "M", "Physiologic splitting of the second heart sound (S2) occurs during inspiration because negative intrathoracic pressure:", 2, [
-  ["Speeds pulmonary valve closure ahead of aortic valve closure", "Inspiration delays—rather than speeds—pulmonary valve closure."],
-  ["Delays mitral valve closure during systole", "Mitral valve closure contributes to S1 rather than S2."],
-  ["Pulls extra venous blood into the right heart, delaying pulmonary valve closure relative to aortic closure", "Increased right ventricular filling prolongs RV ejection slightly, separating S2 into aortic followed by pulmonary closure."],
-  ["Causes permanent closure of the tricuspid valve", "The tricuspid valve opens normally during diastole."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "m", "Why do healthy pulmonary alveoli normally remain dry and free of fluid accumulation from alveolar capillaries?", 0, [
-  ["Alveolar capillary oncotic pressure is always higher than alveolar capillary hydrostatic pressure", "Because inward oncotic pull exceeds low pulmonary capillary hydrostatic pressure, fluid normally moves into the capillary rather than into the alveolus."],
-  ["Alveolar capillaries lack endothelial walls", "Alveolar capillaries have intact thin continuous endothelium forming the blood-air barrier."],
-  ["Alveolar hydrostatic pressure is 120 mmHg", "Pulmonary arterial and capillary pressures are much lower than systemic arterial pressure."],
-  ["Type I pneumocytes actively pump albumin into the alveolar lumen", "Albumin stays inside plasma to maintain capillary oncotic pressure."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "M", "Which anatomical landmark separates the upper respiratory airway from the lower respiratory airway, and where does the trachea bifurcate into the primary bronchi?", 1, [
-  ["Epiglottis; hilum", "The epiglottis covers the laryngeal inlet during swallowing, and the hilum is the medial root of the lung."],
-  ["Rima glottidis; carina", "The rima glottidis (opening between true vocal cords) divides upper from lower airway, and the carina marks tracheal bifurcation into generation 1 primary bronchi."],
-  ["Carina; rima glottidis", "This reverses the upper/lower boundary and the tracheal bifurcation."],
-  ["Nasopharynx; lingula", "The nasopharynx is in the upper airway, and the lingula is a projection of the left upper lobe."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "M", "In the Weibel airway generation hierarchy, secondary (lobar) bronchi correspond to generation _______, tertiary (segmental) bronchi to generation _______, and alveolar sacs to generation _______.", 0, [
-  ["2; 3; 23", "Trachea is 0, primary bronchi 1, secondary (lobar) bronchi 2, tertiary (segmental) bronchi 3, and alveolar sacs 23."],
-  ["3; 4; 16", "Generation 3 is tertiary bronchi, bronchioles start at 4, and generation 16 is terminal bronchioles."],
-  ["1; 2; 20", "Generation 1 is primary bronchi, generation 2 is secondary bronchi, and generations 20–22 are alveolar ducts."],
-  ["0; 1; 17", "Generation 0 is trachea, generation 1 is primary bronchi, and generations 17–19 are respiratory bronchioles."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "H", "Integrating Weibel generations with histological lung zones, the conducting zone (stroma) ends at _______ (generation 16), whereas gas exchange in the functional _______ begins at _______ (generation 17).", 3, [
-  ["trachea; stroma; primary bronchi", "Both trachea and primary bronchi are conducting stromal airways."],
-  ["alveolar ducts; parenchyma; alveolar sacs", "Alveolar ducts (gen 20–22) are already inside the gas-exchanging respiratory unit."],
-  ["secondary bronchi; pleura; tertiary bronchi", "Secondary and tertiary bronchi are conducting airways, and pleura is the serous membrane."],
-  ["terminal bronchioles; parenchyma; respiratory bronchioles", "Terminal bronchioles (gen 16) end the conducting zone, while respiratory bronchioles (gen 17) initiate the gas-exchanging respiratory unit (parenchyma)."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "m", "Once hyaline cartilage disappears in small conducting bronchioles, what mechanical mechanism prevents these smooth-muscle airways from collapsing during expiration?", 2, [
-  ["C-shaped tracheal cartilage rings", "Bronchioles lack cartilage entirely."],
-  ["High-pressure systemic arteriolar stiffening", "Bronchiolar patency does not rely on systemic arterial stiffening."],
-  ["Radial traction from surrounding elastic lung parenchyma", "Elastic connective tissue tethering pulls outward on small bronchiolar walls (radial traction) to hold them open during exhalation."],
-  ["Active contraction of the mucociliary escalator", "Cilia move mucus rather than mechanically holding bronchiolar lumens open."]
-]);
-
-Q(5, "Test 3 Slides / Wk10", "H", "Integrating alveolar cell biology with collateral ventilation, _______ secrete pulmonary surfactant to reduce surface tension and serve as progenitor cells, while _______ provide collateral air passageways between adjacent alveoli.", 1, [
-  ["type I pneumocytes; terminal bronchioles", "Type I pneumocytes form the thin gas-exchange lining (~95% of wall) rather than secreting surfactant."],
-  ["type II pneumocytes; pores of Kohn", "Type II alveolar cells (~5% of wall, carrying ACE2 receptors) secrete surfactant and regenerate alveolar cells, while pores of Kohn allow collateral gas escape between neighboring alveoli."],
-  ["alveolar macrophages; carina", "Alveolar macrophages phagocytose debris and recycle surfactant rather than secreting it."],
-  ["goblet cells; alveolar ducts", "Goblet cells and mucous glands are absent in the respiratory zone."]
+Q(5, "Test 3 Slide #312", "m", "Which is NOT a layer of the respiratory membrane?", 3, [
+  ["Surfactant", "It lines the alveolus."],
+  ["Alveolar epithelium", "It is the type I cell layer."],
+  ["Capillary endothelium", "It is the final layer."],
+  ["Alveolar macrophage", "It is not one of the six layers."]
 ]);
   
 function renderQuestionImage(q) {
