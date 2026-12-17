@@ -1804,353 +1804,470 @@ addQ(9, 9, "hard", true, "Transcript #9.2", "The anterior and posterior tibial v
   ["Plantaris", "No tendinous arch."]
 ]);
 
-function renderQuestionImage(q) {
-  if (!q || !q.image) return "";
-  return '<img src="' + q.image + '" alt="Wiggers diagram reference" loading="lazy" class="question-img" style="display:block;max-width:100%;max-height:420px;margin:14px auto 18px;border-radius:8px;border:1px solid #2a2a2a;background:#141414;">';
-}
+    // ---------- STATE & PERSISTENCE ----------
+    const DIFF_RANK = { easy: 0, medium: 1, hard: 2 };
+    const $ = id => document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-const rootEl = () => $("main") || $("appRoot");
+    let screenState = "home"; // "home" | "quiz" | "summary"
+    let selectedSubjects = new Set(SUBJECTS.map((_, i) => i));
+    let viewMode = "all"; // "single" | "all"
+    let orderMode = "random"; // "random" | "tiered"
+    let highYieldOnly = false;
+    let prioritizeMissed = false;
+    let unansweredOnlyAllView = false;
+    let muted = false;
+    let missedHist = {};
 
-let selected = new Set(SUBJECTS.map((_, i) => i));
-let highYield = false;
-let prioMissed = false;
-let viewMode = localStorage.getItem("quizViewMode") || "single";
-let orderMode = localStorage.getItem("quizOrderMode") || "random";
-let stfu = localStorage.getItem("stfuErijah") === "1";
-let hist = {};
-try { hist = JSON.parse(localStorage.getItem("quiz_missed_history") || "{}"); } catch (e) {}
+    try {
+      const savedView = localStorage.getItem("quizViewMode");
+      if (savedView === "single" || savedView === "all") viewMode = savedView;
+      const savedOrder = localStorage.getItem("quizOrderMode");
+      if (savedOrder === "random" || savedOrder === "tiered") orderMode = savedOrder;
+      muted = localStorage.getItem("stfuErijah") === "1";
+      const rawHist = localStorage.getItem("quiz_missed_history");
+      if (rawHist) missedHist = JSON.parse(rawHist) || {};
+    } catch (e) {}
 
-let quiz = [];
-let ans = {};
-let cur = 0;
-let inQuiz = false;
-let unOnly = false;
-const WEEKS = [...new Set(SUBJECTS.map(s => s.week))];
+    let quizQuestions = [];
+    let currentWorkingSet = [];
+    let userAnswers = {};
+    let currentIndex = 0;
+    let score = 0;
+    let popupTimer = null;
 
-function shuffle(a) {
-  const copy = a.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+    const PAGE_KEY = (location.pathname.split("/").pop() || document.title || "quiz").replace(/[^a-z0-9_-]/gi, "_");
+    const SAVE_KEY = `quiz_saved_session_${PAGE_KEY}`;
+    const SERIES_KEY = `quiz_series_${PAGE_KEY}`;
+    const BATCH_SIZE = 15;
 
-const pool = () => questionBank.filter(q => selected.has(q.subjectIndex) && (!highYield || q.priority));
-const cnt = i => questionBank.filter(q => q.subjectIndex === i && (!highYield || q.priority)).length;
+    let seriesState = null;
+    try { seriesState = JSON.parse(localStorage.getItem(SERIES_KEY) || "null"); } catch (e) {}
 
-const PAGE_KEY = (location.pathname.split("/").pop() || document.title || "quiz").replace(/[^a-z0-9_-]/gi, "_");
-const SAVE_KEY = "quiz_saved_session_" + PAGE_KEY;
-const SERIES_KEY = "quiz_series_" + PAGE_KEY;
-const BATCH_SIZE = 15;
+    function saveSeriesState() {
+      try { localStorage.setItem(SERIES_KEY, JSON.stringify(seriesState)); } catch (e) {}
+    }
 
-let seriesState = null;
-try { seriesState = JSON.parse(localStorage.getItem(SERIES_KEY) || "null"); } catch (e) {}
+    function saveSessionState() {
+      if (screenState !== "quiz" || !quizQuestions.length) return;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          savedAt: Date.now(), quizQuestions, currentWorkingSet, userAnswers, currentIndex, score, viewMode, orderMode
+        }));
+      } catch (e) {}
+    }
 
-function saveSeriesState() {
-  try { localStorage.setItem(SERIES_KEY, JSON.stringify(seriesState)); } catch (e) {}
-}
+    function getSavedSession() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+        return parsed && Array.isArray(parsed.quizQuestions) && parsed.quizQuestions.length ? parsed : null;
+      } catch (e) { return null; }
+    }
 
-function startSeries(batchSize = BATCH_SIZE, includeMissedCarryover = false) {
-  const filteredIds = pool().map(q => q.id);
-  seriesState = {
-    batchSize,
-    queue: shuffle(filteredIds),
-    wave: 0,
-    doneIds: [],
-    missedIds: [],
-    includeMissedCarryover
-  };
-  saveSeriesState();
-  return launchNextSeriesBatch();
-}
+    function clearSavedSession() {
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    }
 
-function launchNextSeriesBatch() {
-  if (!seriesState || !Array.isArray(seriesState.queue)) return startSeries(BATCH_SIZE);
-  const activeIds = new Set(pool().map(q => q.id));
-  const doneSet = new Set(seriesState.doneIds || []);
-  const remaining = seriesState.queue.filter(id => activeIds.has(id) && !doneSet.has(id));
+    function resumeSavedSession() {
+      const saved = getSavedSession();
+      if (!saved) return;
+      quizQuestions = saved.quizQuestions;
+      currentWorkingSet = saved.currentWorkingSet || saved.quizQuestions.map(q => ({ ...q }));
+      userAnswers = saved.userAnswers || {};
+      currentIndex = saved.currentIndex || 0;
+      score = Object.values(userAnswers).filter(a => a && a.correct).length;
+      viewMode = saved.viewMode || "all";
+      orderMode = saved.orderMode || "random";
+      unansweredOnlyAllView = false;
+      screenState = "quiz";
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-  if (!remaining.length) {
-    alert("Series complete! All questions in this pool have been covered. Starting a fresh series.");
-    return startSeries(seriesState.batchSize || BATCH_SIZE, seriesState.includeMissedCarryover);
-  }
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
-  let batchIds = remaining.slice(0, seriesState.batchSize || BATCH_SIZE);
-  if (seriesState.includeMissedCarryover && Array.isArray(seriesState.missedIds) && seriesState.missedIds.length) {
-    const carryover = seriesState.missedIds.filter(id => activeIds.has(id) && !batchIds.includes(id));
-    batchIds = [...carryover.slice(0, 3), ...batchIds].slice(0, seriesState.batchSize || BATCH_SIZE);
-  }
+    function cloneAndScrambleQuestion(qObj) {
+      return { ...qObj, options: fisherYatesShuffle(qObj.options.map(o => ({ ...o }))) };
+    }
 
-  const byId = new Map(questionBank.map(q => [q.id, q]));
-  const batch = batchIds.map(id => byId.get(id)).filter(Boolean);
-  seriesState.wave += 1;
-  saveSeriesState();
-  launchQuiz(batch);
-}
+    function saveMissedHistory() {
+      try { localStorage.setItem("quiz_missed_history", JSON.stringify(missedHist)); } catch (e) {}
+    }
 
-function recordSeriesResult(questionId, isCorrect) {
-  if (!seriesState) return;
-  const done = new Set(seriesState.doneIds || []);
-  done.add(questionId);
-  seriesState.doneIds = [...done];
+    function getFilteredPool() {
+      return questionBank.filter(q => selectedSubjects.has(q.subjectIndex) && (!highYieldOnly || q.priority));
+    }
 
-  const missed = new Set(seriesState.missedIds || []);
-  if (isCorrect) missed.delete(questionId);
-  else missed.add(questionId);
-  seriesState.missedIds = [...missed];
-  saveSeriesState();
-}
+    function getMissedCountInSelected() {
+      return getFilteredPool().filter(q => (missedHist[q.id] || 0) > 0).length;
+    }
 
-function saveSessionState() {
-  if (!inQuiz || !quiz.length) return;
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({
-      savedAt: Date.now(), quiz, ans, cur, viewMode, orderMode
-    }));
-  } catch (e) {}
-}
+    // ---------- SERIES EXAM (15 AT A TIME) ----------
+    function startSeries(batchSize = BATCH_SIZE, includeMissedCarryover = false) {
+      const filteredIds = getFilteredPool().map(q => q.id);
+      seriesState = {
+        batchSize,
+        queue: fisherYatesShuffle(filteredIds),
+        wave: 0,
+        doneIds: [],
+        missedIds: [],
+        includeMissedCarryover
+      };
+      saveSeriesState();
+      return launchNextSeriesBatch();
+    }
 
-function getSavedSession() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-    return parsed && Array.isArray(parsed.quiz) && parsed.quiz.length ? parsed : null;
-  } catch (e) { return null; }
-}
+    function launchNextSeriesBatch() {
+      if (!seriesState || !Array.isArray(seriesState.queue)) return startSeries(BATCH_SIZE);
+      const activeIds = new Set(getFilteredPool().map(q => q.id));
+      const doneSet = new Set(seriesState.doneIds || []);
+      const remaining = seriesState.queue.filter(id => activeIds.has(id) && !doneSet.has(id));
 
-function clearSavedSession() {
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-}
+      if (!remaining.length) {
+        alert("Series complete! All questions in the active pool have been covered. Starting a fresh series.");
+        return startSeries(seriesState.batchSize || BATCH_SIZE, seriesState.includeMissedCarryover);
+      }
 
-function resumeSavedSession() {
-  const saved = getSavedSession();
-  if (!saved) return;
-  quiz = saved.quiz;
-  ans = saved.ans || {};
-  cur = saved.cur || 0;
-  viewMode = saved.viewMode || "single";
-  orderMode = saved.orderMode || "random";
-  unOnly = false;
-  inQuiz = true;
-  render();
-  window.scrollTo(0, 0);
-}
+      let batchIds = remaining.slice(0, seriesState.batchSize || BATCH_SIZE);
+      if (seriesState.includeMissedCarryover && Array.isArray(seriesState.missedIds) && seriesState.missedIds.length) {
+        const carryover = seriesState.missedIds.filter(id => activeIds.has(id) && !batchIds.includes(id));
+        batchIds = [...carryover.slice(0, 3), ...batchIds].slice(0, seriesState.batchSize || BATCH_SIZE);
+      }
 
-function setText(id, val) { const el = $(id); if (el) el.textContent = val; }
-function setDisplay(id, val) { const el = $(id); if (el) el.style.display = val; }
+      const byId = new Map(questionBank.map(q => [q.id, q]));
+      const batch = batchIds.map(id => byId.get(id)).filter(Boolean);
+      seriesState.wave += 1;
+      saveSeriesState();
+      launchQuiz(batch);
+    }
 
-function hdr() {
-  const n = quiz.length;
-  const d = Object.keys(ans).length;
-  const s = quiz.filter((q, i) => ans[i] !== undefined && q.options[ans[i]].correct).length;
-  const show = inQuiz ? "" : "none";
-  setDisplay("score", show);
-  setDisplay("prog", show);
-  setDisplay("menuBtn", show);
-  setDisplay("unansweredBtn", inQuiz && viewMode === "all" ? "" : "none");
-  setText("score", "Score: " + s + " / " + d + " (" + (d ? Math.round(s / d * 100) : 0) + "%)");
-  setText("prog", viewMode === "single" ? "Q " + (cur + 1) + " of " + n : "Answered " + d + " of " + n);
-  setText("scorePill", "Score: " + s + " / " + d + " (" + (d ? Math.round(s / d * 100) : 0) + "%)");
-  setText("progressPill", viewMode === "single" ? "Q " + (cur + 1) + " of " + n : "Answered " + d + " of " + n);
-  const unBtn = $("unansweredBtn");
-  if (unBtn) {
-    unBtn.textContent = "Unanswered Only (" + (n - d) + ")";
-    unBtn.classList.toggle("active", unOnly);
-  }
-  setText("modeBtn", viewMode === "single" ? "View: One by One" : "View: All at Once");
-  setText("stfuBtn", stfu ? "Bring Back Erijah" : "STFU Erijah");
-  const bar = $("progressBar");
-  if (bar) bar.style.width = (inQuiz && n ? d / n * 100 : 0) + "%";
-}
+    function recordSeriesResult(questionId, isCorrect) {
+      if (!seriesState) return;
+      const done = new Set(seriesState.doneIds || []);
+      done.add(questionId);
+      seriesState.doneIds = [...done];
+      const missed = new Set(seriesState.missedIds || []);
+      if (isCorrect) missed.delete(questionId);
+      else missed.add(questionId);
+      seriesState.missedIds = [...missed];
+      saveSeriesState();
+    }
 
-function renderHome() {
-  inQuiz = false;
-  unOnly = false;
-  hdr();
-  const tot = pool().length;
-  const mc = Object.keys(hist).length;
-  const activeIds = new Set(pool().map(q => q.id));
-  const doneInSeries = seriesState ? (seriesState.doneIds || []).filter(id => activeIds.has(id)).length : 0;
-  const remainingInSeries = Math.max(0, tot - doneInSeries);
+    // ---------- FEEDBACK & HEADER ----------
+    function updateStfuUI() {
+      const btn = $("stfuBtn");
+      if (!btn) return;
+      btn.textContent = muted ? "Bring Back Erijah" : "STFU Erijah";
+      btn.classList.toggle("active", muted);
+      if (muted) {
+        const audio = $("wrongAudio");
+        if (audio) { audio.pause(); audio.currentTime = 0; }
+        if (popupTimer) clearTimeout(popupTimer);
+        const popup = $("wrongPopup");
+        if (popup) popup.classList.add("hidden");
+      }
+    }
 
-  let h = "";
-  const saved = getSavedSession();
-  if (saved) {
-    const keys = Object.keys(saved.ans || {});
-    const done = keys.length;
-    const totalSaved = saved.quiz.length;
-    const right = keys.filter(i => saved.quiz[i] && saved.quiz[i].options[saved.ans[i]].correct).length;
-    const pct = done ? Math.round(right / done * 100) : 0;
-    h += '<div class="card" style="border:2px solid #ff9900;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">';
-    h += '<div><b style="color:#ff9900;">Saved Session Found:</b> ' + done + ' / ' + totalSaved + ' answered (' + pct + '% score)</div>';
-    h += '<div class="row"><button class="btn active" onclick="resumeSavedSession()">Resume Session &rarr;</button><button class="btn" onclick="clearSavedSession();renderHome();">Discard</button></div>';
-    h += '</div>';
-  }
+    function triggerWrongFeedback() {
+      if (muted) return;
+      const audio = $("wrongAudio");
+      if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
+      const popup = $("wrongPopup");
+      if (popup) {
+        popup.classList.remove("hidden");
+        if (popupTimer) clearTimeout(popupTimer);
+        popupTimer = setTimeout(() => popup.classList.add("hidden"), 2000);
+      }
+    }
 
-  h += '<div class="card"><h3 style="margin-top:0">Quick Week Filter</h3><div class="row">';
-  WEEKS.forEach(w => {
-    const idx = SUBJECTS.map((s, i) => s.week === w ? i : -1).filter(i => i >= 0);
-    const n = questionBank.filter(q => q.week === w && (!highYield || q.priority)).length;
-    const on = idx.every(i => selected.has(i));
-    h += '<button class="chip' + (on ? " active" : "") + '" onclick="toggleWeekFilter(\'' + w + '\')">' + w + ' Only (' + n + ')</button>';
-  });
-  h += '</div><h3>Modules</h3><div class="row"><button class="chip' + (selected.size === SUBJECTS.length ? " active" : "") + '" onclick="selAll()">All Topics (' + questionBank.filter(q => !highYield || q.priority).length + ')</button>';
-  SUBJECTS.forEach((s, i) => {
-    h += '<button class="chip' + (selected.has(i) ? " active" : "") + '" onclick="toggleSub(' + i + ')">[' + s.week + '] ' + s.title + ' (' + cnt(i) + ')</button>';
-  });
-  h += '<button class="chip" onclick="selAll()">Select All</button><button class="chip" onclick="clearSel()">Clear</button></div>';
-  h += '<h3>Display Mode</h3><div class="row"><button class="chip' + (viewMode === "single" ? " active" : "") + '" onclick="setMode(\'single\')">One by One (Card View)</button><button class="chip' + (viewMode === "all" ? " active" : "") + '" onclick="setMode(\'all\')">All at Once (Continuous List)</button></div>';
-  h += '<p class="muted" style="margin-top:14px">Active Pool: ' + tot + ' ' + (highYield ? "high-yield " : "") + 'questions across ' + selected.size + ' modules selected.</p>';
-  h += '<div class="row" style="margin-top:10px"><button class="chip" onclick="toggleOrder()">' + (orderMode === "tiered" ? "Order: Basics &rarr; Hard" : "Order: Random") + '</button><button class="chip' + (highYield ? " active" : "") + '" onclick="toggleHY()">&#9733; High Yield Only</button><button class="chip' + (prioMissed ? " active" : "") + '" onclick="togglePM()">Prioritize Missed (' + mc + ')</button><button class="chip" onclick="clearMissedHistory()">Clear Missed History</button></div>';
-  h += '<div class="launcher-grid">' + [["Quickie", 15], ["Foreplay", 25], ["Play", 35], ["Marathon", 50], ["Sweat", 100]].map(x => '<button class="launcher-btn" onclick="launchQuiz(' + x[1] + ')">' + x[0] + ' (' + x[1] + ')</button>').join("") + '<button class="launcher-btn acc" onclick="launchQuiz(' + tot + ')">Chafing (All ' + tot + ')</button></div>';
-  h += '<div class="row" style="margin-top:12px"><button class="btn active" onclick="launchNextSeriesBatch()">Series Batch (' + BATCH_SIZE + ' Remaining: ' + remainingInSeries + ')</button><button class="btn" onclick="startSeries(' + BATCH_SIZE + ',false)">Restart Series</button></div>';
-  h += '</div>';
+    function updateHeader() {
+      const answeredIds = Object.keys(userAnswers);
+      let correctCount = 0;
+      answeredIds.forEach(id => { if (userAnswers[id] && userAnswers[id].correct) correctCount++; });
+      const totalAnswered = answeredIds.length;
+      const pct = totalAnswered ? Math.round((correctCount / totalAnswered) * 100) : 0;
+      $("scorePill").textContent = `Score: ${correctCount} / ${totalAnswered} (${pct}%)`;
 
-  const target = rootEl();
-  if (target) target.innerHTML = h;
-  window.scrollTo(0, 0);
-}
+      const inQuiz = screenState === "quiz";
+      $("progressPill").classList.toggle("hidden", !inQuiz);
+      $("menuBtn").classList.toggle("hidden", screenState === "home");
 
-function toggleWeekFilter(w) { const idx = SUBJECTS.map((s, i) => s.week === w ? i : -1).filter(i => i >= 0); if (idx.every(i => selected.has(i))) idx.forEach(i => selected.delete(i)); else idx.forEach(i => selected.add(i)); renderHome(); }
-function toggleSub(i) { selected.has(i) ? selected.delete(i) : selected.add(i); renderHome(); }
-function selAll() { selected = new Set(SUBJECTS.map((_, i) => i)); renderHome(); }
-function clearSel() { selected = new Set(); renderHome(); }
-function setMode(m) { viewMode = m; localStorage.setItem("quizViewMode", m); renderHome(); }
-function toggleOrder() { orderMode = orderMode === "tiered" ? "random" : "tiered"; localStorage.setItem("quizOrderMode", orderMode); renderHome(); }
-function toggleHY() { highYield = !highYield; renderHome(); }
-function togglePM() { prioMissed = !prioMissed; renderHome(); }
-function clearMissedHistory() { hist = {}; localStorage.removeItem("quiz_missed_history"); renderHome(); }
-function toggleMode() { viewMode = viewMode === "single" ? "all" : "single"; localStorage.setItem("quizViewMode", viewMode); inQuiz ? render() : renderHome(); }
-function toggleStfu() { stfu = !stfu; localStorage.setItem("stfuErijah", stfu ? "1" : "0"); hdr(); }
-function toggleUn() { unOnly = !unOnly; render(); }
+      const unansweredCount = Math.max(0, quizQuestions.length - totalAnswered);
+      $("unansweredBtn").classList.toggle("hidden", !(inQuiz && viewMode === "all"));
+      $("unansweredBtn").textContent = `Unanswered Only (${unansweredCount})`;
+      $("unansweredBtn").classList.toggle("active", unansweredOnlyAllView);
+      $("modeBtn").textContent = viewMode === "single" ? "View: One by One" : "View: All at Once";
+      updateStfuUI();
 
-function launchQuiz(x) {
-  let p;
-  if (Array.isArray(x)) p = shuffle(x.slice());
-  else {
-    p = shuffle(pool());
-    if (prioMissed) p.sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
-    p = p.slice(0, Math.min(x, p.length));
-  }
-  if (!p.length) { alert("No questions in the active pool."); return; }
-  quiz = p.map(q => Object.assign({}, q, { options: shuffle(q.options.slice()) }));
-  if (orderMode === "tiered") quiz.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
-  ans = {};
-  cur = 0;
-  unOnly = false;
-  inQuiz = true;
-  render();
-  saveSessionState();
-}
+      if (inQuiz && quizQuestions.length > 0) {
+        $("progressPill").textContent = viewMode === "single"
+          ? `Q ${currentIndex + 1} of ${quizQuestions.length}`
+          : `Answered ${totalAnswered} of ${quizQuestions.length}`;
+        $("progressBar").style.width = `${Math.round((totalAnswered / quizQuestions.length) * 100)}%`;
+      } else {
+        $("progressBar").style.width = screenState === "summary" ? "100%" : "0%";
+      }
+    }
 
-function render() { hdr(); viewMode === "single" ? renderSingle() : renderAll(); }
+    // ---------- HOME, LAUNCH & RENDER ----------
+    function toggleWeekFilter(wk) {
+      const indices = SUBJECTS.map((s, i) => (s.week === wk ? i : -1)).filter(i => i !== -1);
+      const allSelected = indices.every(i => selectedSubjects.has(i));
+      indices.forEach(i => allSelected ? selectedSubjects.delete(i) : selectedSubjects.add(i));
+      renderHome();
+    }
+    function toggleSubject(index) { selectedSubjects.has(index) ? selectedSubjects.delete(index) : selectedSubjects.add(index); renderHome(); }
+    function selectAllSubjects() { selectedSubjects = new Set(SUBJECTS.map((_, i) => i)); renderHome(); }
+    function clearSubjects() { selectedSubjects.clear(); renderHome(); }
+    function toggleOrder() { orderMode = orderMode === "random" ? "tiered" : "random"; try { localStorage.setItem("quizOrderMode", orderMode); } catch (e) {} renderHome(); }
+    function toggleHighYield() { highYieldOnly = !highYieldOnly; renderHome(); }
+    function togglePrioritizeMissed() { prioritizeMissed = !prioritizeMissed; renderHome(); }
+    function clearMissedHistory() { missedHist = {}; try { localStorage.removeItem("quiz_missed_history"); } catch (e) {} renderHome(); }
+    function setPreViewMode(mode) { viewMode = mode; try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {} renderHome(); }
 
-function cardHTML(i, all) {
-  const q = quiz[i];
-  const a = ans[i];
-  const done = a !== undefined;
-  let h = '<div class="card' + (all && !done ? " un" : "") + '" id="c' + i + '">';
-  if (orderMode === "tiered") h += '<div class="phase">' + PHASE_LABEL[DIFF_RANK[q.difficulty]] + '</div>';
-  h += '<div class="meta-tags">' + (all ? '<span class="tag q">Q' + (i + 1) + '</span>' : '') + '<span class="tag">' + q.week + '</span><span class="tag">' + SUBJECTS[q.subjectIndex].title + '</span><span class="tag">' + q.difficulty + '</span>' + (q.priority ? '<span class="tag hy">&#9733; High Yield</span>' : '') + (all && !done ? '<span class="tag un">UNANSWERED</span>' : '') + '</div>';
-  h += '<div class="stem">' + q.stem + '</div>' + renderQuestionImage(q);
-  q.options.forEach((o, k) => {
-    let c = "opt";
-    if (done) { c += " locked"; if (o.correct) c += " ok"; else if (k === a) c += " bad"; else c += " dim"; }
-    h += '<button class="' + c + '" onclick="answer(' + i + ',' + k + ')"><b>' + "ABCD"[k] + '.</b> ' + o.text + '</button>';
-  });
-  if (done) {
-    const r = q.options[a].correct;
-    h += '<div class="banner ' + (r ? "g" : "r") + '">' + (r ? "Correct!" : "Incorrect.") + '</div>';
-    q.options.forEach((o, k) => {
-      h += '<div class="why ' + (o.correct ? "g" : "r") + '"><b>' + "ABCD"[k] + ') [' + (o.correct ? "CORRECT" : "INCORRECT") + ']</b> ' + o.why + '</div>';
+    function renderHome() {
+      screenState = "home";
+      unansweredOnlyAllView = false;
+      updateHeader();
+
+      let resumeBannerHtml = "";
+      const saved = getSavedSession();
+      if (saved) {
+        const entries = Object.values(saved.userAnswers || {});
+        const done = entries.length;
+        const right = entries.filter(a => a && a.correct).length;
+        const pct = done ? Math.round((right / done) * 100) : 0;
+        resumeBannerHtml = `
+          <div style="border:2px solid #ff9900;background:rgba(255,153,0,0.12);border-radius:10px;padding:12px 14px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div><strong style="color:#ff9900;">Saved Session Found:</strong> ${done} / ${saved.quizQuestions.length} answered (${pct}% score)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn primary" onclick="resumeSavedSession()">Resume Session &rarr;</button>
+              <button type="button" class="btn" onclick="clearSavedSession();renderHome();">Discard</button>
+            </div>
+          </div>`;
+      }
+
+      const uniqueWeeks = [...new Set(SUBJECTS.map(s => s.week))];
+      const totalDeckCount = questionBank.filter(q => !highYieldOnly || q.priority).length;
+      const filteredPool = getFilteredPool();
+      const totalFiltered = filteredPool.length;
+      const missedCount = getMissedCountInSelected();
+      const activeIds = new Set(filteredPool.map(q => q.id));
+      const doneInSeries = seriesState ? (seriesState.doneIds || []).filter(id => activeIds.has(id)).length : 0;
+      const remainingInSeries = Math.max(0, totalFiltered - doneInSeries);
+
+      const weekChipsHtml = uniqueWeeks.map(wk => {
+        const modIndices = SUBJECTS.map((s, i) => (s.week === wk ? i : -1)).filter(i => i !== -1);
+        const isActive = modIndices.length > 0 && modIndices.every(i => selectedSubjects.has(i));
+        const wkCount = questionBank.filter(q => modIndices.includes(q.subjectIndex) && (!highYieldOnly || q.priority)).length;
+        return `<button type="button" class="chip ${isActive ? "active" : ""}" onclick="toggleWeekFilter('${wk}')">[${wk} Only (${wkCount})]</button>`;
+      }).join("");
+
+      const moduleChipsHtml = SUBJECTS.map((s, idx) => {
+        const isActive = selectedSubjects.has(idx);
+        const modCount = questionBank.filter(q => q.subjectIndex === idx && (!highYieldOnly || q.priority)).length;
+        return `<button type="button" class="chip ${isActive ? "active" : ""}" onclick="toggleSubject(${idx})">[${s.week}] ${s.title} (${modCount})</button>`;
+      }).join("");
+
+      $("appContainer").innerHTML = `
+        <div class="dash-card">
+          ${resumeBannerHtml}
+          <div class="dash-section-title"><span>Quick Week Filter</span></div>
+          <div class="chip-row">${weekChipsHtml}</div>
+          <div class="dash-section-title"><span>Modules &amp; Topics</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn" onclick="selectAllSubjects()">All Topics (${totalDeckCount})</button>
+              <button type="button" class="btn" onclick="clearSubjects()">Clear</button>
+            </div>
+          </div>
+          <div class="chip-row">${moduleChipsHtml}</div>
+          <div class="dash-section-title"><span>Display Mode</span></div>
+          <div class="chip-row">
+            <button type="button" class="chip ${viewMode === "single" ? "active" : ""}" onclick="setPreViewMode('single')">One by One (Card View)</button>
+            <button type="button" class="chip ${viewMode === "all" ? "active" : ""}" onclick="setPreViewMode('all')">All at Once (Continuous List)</button>
+          </div>
+          <div class="pool-counter">Active Pool: ${totalFiltered} ${highYieldOnly ? "high-yield questions" : "questions"} across ${selectedSubjects.size} modules selected.</div>
+          <div class="controls-wrapper">
+            <button type="button" class="btn ${orderMode === "tiered" ? "active" : ""}" onclick="toggleOrder()">${orderMode === "random" ? "Order: Random" : "Order: Basics &rarr; Hard"}</button>
+            <button type="button" class="btn ${highYieldOnly ? "active" : ""}" onclick="toggleHighYield()">&#9733; High Yield Only</button>
+            <button type="button" class="btn ${prioritizeMissed ? "active" : ""}" onclick="togglePrioritizeMissed()">Prioritize Missed (${missedCount})</button>
+            <button type="button" class="btn" onclick="clearMissedHistory()">Clear Missed History</button>
+          </div>
+          <div class="launcher-grid">
+            <button type="button" class="launcher-btn" ${!totalFiltered ? "disabled" : ""} onclick="launchQuiz(15)">Quickie (15)</button>
+            <button type="button" class="launcher-btn" ${!totalFiltered ? "disabled" : ""} onclick="launchQuiz(25)">Foreplay (25)</button>
+            <button type="button" class="launcher-btn" ${!totalFiltered ? "disabled" : ""} onclick="launchQuiz(35)">Play (35)</button>
+            <button type="button" class="launcher-btn" ${!totalFiltered ? "disabled" : ""} onclick="launchQuiz(50)">Marathon (50)</button>
+            <button type="button" class="launcher-btn" ${!totalFiltered ? "disabled" : ""} onclick="launchQuiz(100)">Sweat (100)</button>
+            <button type="button" class="launcher-btn accent-border" ${!totalFiltered ? "disabled" : ""} onclick="launchQuiz(${totalFiltered})">Chafing (All ${totalFiltered})</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <button type="button" class="btn primary" ${!totalFiltered ? "disabled" : ""} onclick="launchNextSeriesBatch()">Series Batch (${BATCH_SIZE} &bull; ${remainingInSeries} remaining)</button>
+            <button type="button" class="btn" ${!totalFiltered ? "disabled" : ""} onclick="startSeries(${BATCH_SIZE}, false)">Restart Series</button>
+          </div>
+        </div>`;
+    }
+
+    function launchQuiz(limitOrPool) {
+      let pool = [];
+      if (Array.isArray(limitOrPool)) {
+        if (!limitOrPool.length) return;
+        currentWorkingSet = limitOrPool.map(q => ({ ...q }));
+        pool = fisherYatesShuffle(currentWorkingSet);
+      } else {
+        const base = getFilteredPool();
+        if (!base.length) return;
+        currentWorkingSet = base.map(q => ({ ...q }));
+        pool = fisherYatesShuffle(currentWorkingSet);
+        if (prioritizeMissed) pool.sort((a, b) => (missedHist[b.id] || 0) - (missedHist[a.id] || 0));
+        pool = pool.slice(0, Math.min(Number(limitOrPool), pool.length));
+      }
+      if (orderMode === "tiered") pool.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
+      quizQuestions = pool.map(cloneAndScrambleQuestion);
+      userAnswers = {}; currentIndex = 0; score = 0; unansweredOnlyAllView = false; screenState = "quiz";
+      saveSessionState();
+      renderQuizView();
+    }
+
+    function buildQuestionCardHtml(qObj, index) {
+      const ans = userAnswers[qObj.id];
+      const letters = "ABCD";
+      const isUnansweredAll = viewMode === "all" && !ans;
+      const mod = SUBJECTS[qObj.subjectIndex] || { title: "General" };
+      let html = `<div class="q-card ${isUnansweredAll ? "unanswered-all" : ""}" id="qcard-${qObj.id}">`;
+      if (orderMode === "tiered") html += `<div class="phase-banner">${PHASE_LABEL[DIFF_RANK[qObj.difficulty]]}</div>`;
+      html += `<div class="meta-tags">${viewMode === "all" ? `<span class="badge qnum">Q${index + 1}</span>` : ""}<span class="badge week">${qObj.week}</span><span class="badge">${mod.title}</span><span class="badge">${qObj.difficulty.toUpperCase()}</span>${qObj.priority ? `<span class="badge priority">&#9733; High-Yield</span>` : ""}${isUnansweredAll ? `<span class="badge unanswered-tag">UNANSWERED</span>` : ""}</div>`;
+      html += `<div class="q-stem">${index + 1}. ${qObj.stem}</div><div class="options-list">`;
+      qObj.options.forEach((opt, optIdx) => {
+        let cls = "opt-btn";
+        if (ans) { if (opt.correct) cls += " correct"; else if (ans.pick === optIdx) cls += " incorrect"; else cls += " dimmed"; }
+        html += `<button type="button" class="${cls}" ${ans ? "disabled" : ""} onclick="handleSelect(${qObj.id}, ${optIdx})">${letters[optIdx]}. ${opt.text}</button>`;
+      });
+      html += `</div>`;
+      if (ans) {
+        html += `<div class="rationale-box"><div class="status-banner ${ans.correct ? "correct" : "incorrect"}">${ans.correct ? "Correct!" : "Incorrect."}</div>`;
+        html += qObj.options.map((opt, optIdx) => `<div class="rationale-item ${opt.correct ? "is-right" : "is-wrong"}"><b>${letters[optIdx]}) [${opt.correct ? "CORRECT" : "INCORRECT"}]</b> ${opt.why}</div>`).join("");
+        html += `</div>`;
+      }
+      return html + `</div>`;
+    }
+
+    function renderSingleQuestion() {
+      const qObj = quizQuestions[currentIndex];
+      const hasAnswered = Boolean(userAnswers[qObj.id]);
+      const showPrev = currentIndex > 0;
+      const showNext = hasAnswered && currentIndex < quizQuestions.length - 1;
+      const showFinish = hasAnswered && currentIndex === quizQuestions.length - 1;
+      const navHtml = (showPrev || showNext || showFinish)
+        ? `<div class="nav-bar"><div>${showPrev ? `<button type="button" class="btn" onclick="navigateSingle(-1)">&larr; Previous</button>` : ""}</div><div>${showNext ? `<button type="button" class="btn primary" onclick="navigateSingle(1)">Next Question &rarr;</button>` : ""}${showFinish ? `<button type="button" class="btn primary" onclick="showSummary()">View Complete Performance Analysis &rarr;</button>` : ""}</div></div>`
+        : "";
+      $("appContainer").innerHTML = buildQuestionCardHtml(qObj, currentIndex) + navHtml;
+    }
+
+    function renderAllQuestions() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const cardsHtml = quizQuestions.map((qObj, idx) => (unansweredOnlyAllView && userAnswers[qObj.id]) ? "" : buildQuestionCardHtml(qObj, idx)).join("");
+      const finishBtnHtml = answeredCount === quizQuestions.length
+        ? `<div style="text-align:center;margin-top:20px;"><button type="button" class="btn primary" style="padding:14px 26px;font-size:1rem;" onclick="showSummary()">View Complete Performance Analysis &rarr;</button></div>`
+        : "";
+      $("appContainer").innerHTML = cardsHtml + finishBtnHtml;
+    }
+
+    function renderQuizView() { updateHeader(); viewMode === "single" ? renderSingleQuestion() : renderAllQuestions(); }
+
+    function handleSelect(qId, optIdx) {
+      if (userAnswers[qId]) return;
+      const qObj = quizQuestions.find(item => item.id === qId);
+      if (!qObj) return;
+      const isCorrect = Boolean(qObj.options[optIdx].correct);
+      userAnswers[qId] = { pick: optIdx, correct: isCorrect };
+      if (!isCorrect) {
+        missedHist[qId] = (missedHist[qId] || 0) + 1;
+        saveMissedHistory();
+        triggerWrongFeedback();
+      } else if (missedHist[qId]) {
+        missedHist[qId] = Math.max(0, missedHist[qId] - 1);
+        if (missedHist[qId] === 0) delete missedHist[qId];
+        saveMissedHistory();
+      }
+      recordSeriesResult(qId, isCorrect);
+      saveSessionState();
+      const scrollY = window.scrollY;
+      renderQuizView();
+      if (viewMode === "all") window.scrollTo(0, scrollY);
+    }
+
+    function navigateSingle(delta) {
+      currentIndex = Math.max(0, Math.min(quizQuestions.length - 1, currentIndex + delta));
+      saveSessionState();
+      renderQuizView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showSummary() {
+      clearSavedSession();
+      screenState = "summary";
+      unansweredOnlyAllView = false;
+      updateHeader();
+      const total = quizQuestions.length;
+      let correctCount = 0;
+      const missedList = [];
+      quizQuestions.forEach(qObj => {
+        const ans = userAnswers[qObj.id];
+        if (ans && ans.correct) correctCount++;
+        else missedList.push(qObj);
+      });
+      const pct = total ? Math.round((correctCount / total) * 100) : 0;
+      const tierMsg = pct >= 90 ? "Absolute Gigachad. You drained that test dry." : pct >= 70 ? "You lasted less than 30 seconds. Time for a rematch." : "You really didn’t fucking know that.";
+      window._lastMissedSet = missedList;
+      $("appContainer").innerHTML = `
+        <div class="summary-card">
+          <div class="summary-title">Session Complete</div>
+          <div class="summary-score">${correctCount} / ${total} (${pct}%)</div>
+          <div class="summary-tier">${tierMsg}</div>
+          <div class="summary-actions">
+            <button type="button" class="btn primary" onclick="launchNextSeriesBatch()">Next Series Batch (${BATCH_SIZE})</button>
+            <button type="button" class="btn" onclick="launchQuiz(currentWorkingSet)">Retake Current Set</button>
+            <button type="button" class="btn" ${missedList.length === 0 ? "disabled" : ""} onclick="launchQuiz(window._lastMissedSet)">Review Missed (${missedList.length})</button>
+            <button type="button" class="btn" onclick="renderHome()">Back to Menu</button>
+            <a href="index.html" class="btn">Back to Hub</a>
+          </div>
+        </div>`;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("modeBtn").addEventListener("click", () => {
+      viewMode = viewMode === "single" ? "all" : "single";
+      try { localStorage.setItem("quizViewMode", viewMode); } catch (e) {}
+      if (screenState === "quiz") { saveSessionState(); const y = window.scrollY; renderQuizView(); window.scrollTo(0, y); }
+      else if (screenState === "home") renderHome();
     });
-  }
-  return h + "</div>";
-}
+    $("unansweredBtn").addEventListener("click", () => {
+      if (screenState !== "quiz" || viewMode !== "all") return;
+      unansweredOnlyAllView = !unansweredOnlyAllView;
+      const y = window.scrollY; renderQuizView(); window.scrollTo(0, y);
+    });
+    $("stfuBtn").addEventListener("click", () => {
+      muted = !muted;
+      try { localStorage.setItem("stfuErijah", muted ? "1" : "0"); } catch (e) {}
+      updateStfuUI();
+    });
+    $("menuBtn").addEventListener("click", () => { renderHome(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 
-function renderSingle() {
-  const done = ans[cur] !== undefined;
-  const target = rootEl();
-  if (target) target.innerHTML = cardHTML(cur, false) + '<div class="nav">' + (cur > 0 ? '<button class="btn" onclick="go(-1)">Previous</button>' : '') + (done && cur < quiz.length - 1 ? '<button class="btn active" onclick="go(1)">Next Question &rarr;</button>' : '') + (done && cur === quiz.length - 1 ? '<button class="btn active" onclick="showSummary()">View Complete Performance Analysis &rarr;</button>' : '') + '</div>';
-}
+    window.addEventListener("keydown", e => {
+      if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) {
+        if (!confirm("Are you sure you want to refresh the page? Current progress will be lost.")) e.preventDefault();
+      }
+    });
+    window.addEventListener("beforeunload", e => { e.preventDefault(); e.returnValue = ""; });
 
-function renderAll() {
-  let h = "";
-  quiz.forEach((_, i) => { if (unOnly && ans[i] !== undefined) return; h += cardHTML(i, true); });
-  const target = rootEl();
-  if (target) target.innerHTML = h + '<div class="nav" id="navAll"></div>';
-  navAll();
-}
-
-function navAll() {
-  const el = $("navAll");
-  if (el) el.innerHTML = Object.keys(ans).length === quiz.length ? '<button class="btn active" onclick="showSummary()">View Complete Performance Analysis &rarr;</button>' : "";
-}
-
-function go(d) { cur += d; saveSessionState(); hdr(); renderSingle(); window.scrollTo(0, 0); }
-
-function answer(i, k) {
-  if (ans[i] !== undefined) return;
-  ans[i] = k;
-  const q = quiz[i];
-  const isCorrect = !!q.options[k].correct;
-  if (isCorrect) {
-    if (hist[q.id] > 0) { hist[q.id]--; if (hist[q.id] === 0) delete hist[q.id]; }
-  } else {
-    hist[q.id] = (hist[q.id] || 0) + 1;
-    wrong();
-  }
-  localStorage.setItem("quiz_missed_history", JSON.stringify(hist));
-  recordSeriesResult(q.id, isCorrect);
-  saveSessionState();
-  hdr();
-  if (viewMode === "single") renderSingle();
-  else { const c = $("c" + i); if (c) c.outerHTML = cardHTML(i, true); navAll(); }
-}
-
-function wrong() {
-  if (stfu) return;
-  try {
-    const a = new Audio("Wrong-answer.m4a");
-    a.onerror = () => { new Audio("Wrong-answer.mp3").play().catch(() => {}); };
-    a.play().catch(() => {});
-  } catch (e) {}
-  const d = document.createElement("div");
-  d.className = "pop";
-  d.innerHTML = '<img src="Erijah.png" onerror="this.onerror=null;this.src=\'wrong-answer.png\'">';
-  document.body.appendChild(d);
-  setTimeout(() => d.remove(), 2000);
-}
-
-function reviewMissed() {
-  const m = quiz.filter((q, i) => ans[i] !== undefined && !q.options[ans[i]].correct);
-  if (!m.length) { alert("No missed questions in this set."); return; }
-  launchQuiz(m);
-}
-
-function showSummary() {
-  clearSavedSession();
-  inQuiz = false;
-  unOnly = false;
-  hdr();
-  const n = quiz.length;
-  const s = quiz.filter((q, i) => ans[i] !== undefined && q.options[ans[i]].correct).length;
-  const p = n ? Math.round(s / n * 100) : 0;
-  const m = p >= 90 ? "Absolute Gigachad. You drained that test dry." : p >= 70 ? "You lasted less than 30 seconds. Time for a rematch." : "You really didn’t fucking know that.";
-  const target = rootEl();
-  if (target) {
-    target.innerHTML = '<div class="card sum"><h2>Final Score</h2><div class="big">' + s + ' / ' + n + '</div><div>' + p + '% accuracy</div><p class="msg">' + m + '</p><div class="nav"><button class="btn active" onclick="launchNextSeriesBatch()">Next Series Batch (' + BATCH_SIZE + ')</button><button class="btn" onclick="launchQuiz(quiz)">Retake Current Set</button><button class="btn" onclick="reviewMissed()">Review Missed</button><button class="btn" onclick="renderHome()">Back to Menu</button><a href="index.html" class="btn hub-btn">Back to Hub</a></div></div>';
-  }
-  window.scrollTo(0, 0);
-}
-
-document.addEventListener("keydown", e => {
-  if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) {
-    if (!confirm("Are you sure you want to refresh the page? Current progress will be lost.")) e.preventDefault();
-  }
-});
-window.addEventListener("beforeunload", e => { e.preventDefault(); e.returnValue = ""; });
-renderHome();
-</script></body></html>
-
+    renderHome();
+  </script>
+</body>
+</html>
