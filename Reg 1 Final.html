@@ -1612,13 +1612,6 @@ addQ(7, 11, "medium", false, "Rad 4", "The ligament of teres attaches to which s
   ["Greater trochanter", "Gluteal muscles."]
 ]);
 
-addQ(7, 11, "hard", true, "Rad 4", "A 12-year-old presents with a limp, positive Trendelenburg test and a widened, ill-defined growth plate on one femoral head. What is the diagnosis?", [
-  ["Slipped capital femoral epiphysis (SCFE)", "Urgent orthopedic referral to prevent avascular necrosis."],
-  ["Avascular necrosis of the femoral head in an adult", "Typical in adults with a sclerotic femoral head."],
-  ["Total hip arthroplasty", "Not a diagnosis."],
-  ["Normal triradiate cartilage", "That is a normal growth plate appearance in children."]
-]);
-
 addQ(7, 11, "medium", false, "Rad 4 / 6. Hip", "Which joint is the only one reliably seen on a dedicated hip radiograph?", [
   ["Femoroacetabular joint", "Pubic symphysis or SI joint may appear but not reliably."],
   ["Sacroiliac joint", "Sometimes visible."],
@@ -1978,8 +1971,9 @@ addQ(6, 5, "medium", true, "Reg 1 Vessels", "Where does the axillary artery end 
     }
 
     function recordSeriesResult(questionId, isCorrect) {
-      if (!seriesState) return;
-      const done = new Set(seriesState.doneIds || []);
+     if (!seriesState) {
+  seriesState = { batchSize: BATCH_SIZE, queue: [], wave: 0, doneIds: [], missedIds: [], includeMissedCarryover: false };
+}
       done.add(questionId);
       seriesState.doneIds = [...done];
       const missed = new Set(seriesState.missedIds || []);
@@ -2153,7 +2147,16 @@ addQ(6, 5, "medium", true, "Reg 1 Vessels", "Where does the axillary artery end 
       } else {
         const base = getFilteredPool();
         if (!base.length) return;
-        currentWorkingSet = base.map(q => ({ ...q }));
+        const doneSet = new Set((seriesState && seriesState.doneIds) || []);
+        let unseen = base.filter(q => !doneSet.has(q.id));
+        if (!unseen.length) {
+          if (seriesState) {
+            seriesState.doneIds = seriesState.doneIds.filter(id => !base.some(q => q.id === id));
+            saveSeriesState();
+          }
+          unseen = [...base];
+        }
+        currentWorkingSet = unseen.map(q => ({ ...q }));
         pool = fisherYatesShuffle(currentWorkingSet);
         if (prioritizeMissed) pool.sort((a, b) => (missedHist[b.id] || 0) - (missedHist[a.id] || 0));
         pool = pool.slice(0, Math.min(Number(limitOrPool), pool.length));
