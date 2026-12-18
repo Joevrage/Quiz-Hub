@@ -1201,9 +1201,19 @@ function launchQuiz(x) {
     }
     p = shuffle(unseen);
     if (prioMissed) p.sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
-    p = p.slice(0, Math.min(x, p.length));
+    p = p.slice(0, Math.min(Number(x), p.length));
   }
-  return p;
+  if (!p.length) { alert("No questions in the active pool."); return; }
+  quiz = p.map(q => Object.assign({}, q, { options: shuffle(q.options.slice()) }));
+  if (orderMode === "tiered") {
+    quiz.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
+  }
+  ans = {};
+  cur = 0;
+  unOnly = false;
+  inQuiz = true;
+  render();
+  saveSessionState();
 }
   
 function render() { hdr(); viewMode === "single" ? renderSingle() : renderAll(); }
