@@ -1051,7 +1051,16 @@ function launchNextSeriesBatch() {
 }
 
 function recordSeriesResult(questionId, isCorrect) {
-  if (!seriesState) return;
+  if (!seriesState) {
+    seriesState = {
+      batchSize: BATCH_SIZE,
+      queue: [],
+      wave: 0,
+      doneIds: [],
+      missedIds: [],
+      includeMissedCarryover: false
+    };
+  }
   const done = new Set(seriesState.doneIds || []);
   done.add(questionId);
   seriesState.doneIds = [...done];
@@ -1176,22 +1185,24 @@ function toggleUn() { unOnly = !unOnly; render(); }
 function launchQuiz(x) {
   let p;
   if (Array.isArray(x)) p = shuffle(x.slice());
-  else {
-    p = shuffle(pool());
+  } else {
+    const base = pool();
+    if (!base.length) { alert("No questions in the active pool."); return; }
+    const doneSet = new Set((seriesState && seriesState.doneIds) || []);
+    let unseen = base.filter(q => !doneSet.has(q.id));
+    if (!unseen.length) {
+      if (seriesState && Array.isArray(seriesState.doneIds)) {
+        const baseIds = new Set(base.map(q => q.id));
+        seriesState.doneIds = seriesState.doneIds.filter(id => !baseIds.has(id));
+        saveSeriesState();
+      }
+      unseen = base.slice();
+    }
+    p = shuffle(unseen);
     if (prioMissed) p.sort((a, b) => (hist[b.id] || 0) - (hist[a.id] || 0));
     p = p.slice(0, Math.min(x, p.length));
   }
-  if (!p.length) { alert("No questions in the active pool."); return; }
-  quiz = p.map(q => Object.assign({}, q, { options: shuffle(q.options.slice()) }));
-  if (orderMode === "tiered") quiz.sort((a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || a.subjectIndex - b.subjectIndex);
-  ans = {};
-  cur = 0;
-  unOnly = false;
-  inQuiz = true;
-  render();
-  saveSessionState();
-}
-
+  
 function render() { hdr(); viewMode === "single" ? renderSingle() : renderAll(); }
 
 function cardHTML(i, all) {
