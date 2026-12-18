@@ -570,59 +570,57 @@
   </div>
 
   <script>
+<script>
+const SUBJECTS = [
+  { title: "Gluteal Region & Hip Rotators", week: "Wk 7" },           // 0
+  { title: "Thigh Muscles & Vessels", week: "Wk 7" },                 // 1
+  { title: "Leg & Foot Muscles", week: "Wk 8" },                      // 2
+  { title: "Shoulder, Pectoral & Arm", week: "Wk 6" },                // 3
+  { title: "Forearm & Hand", week: "Wk 6" },                          // 4
+  { title: "Brachial Plexus, Vessels & Spaces", week: "Wk 6" },       // 5
+  { title: "Elbow Ligaments & Upper Limb Conditions", week: "Wk 6" }, // 6
+  { title: "Knee Joint Structures", week: "Wk 8" },                   // 7
+  { title: "Lower Limb Nerves & Clinical Correlations", week: "Wk 8" },// 8
+  { title: "Lower Limb Vessels & Retinacula", week: "Wk 9" },          // 9
+  { title: "Radiology: Upper Limb Imaging", week: "Wk 6" },           // 10
+  { title: "Radiology: Lower Limb Imaging", week: "Wk 8" },           // 11
+  { title: "Lower Limb Conditions", week: "Wk 10" }                   // 12
+];
 
-     const SUBJECTS = [
-      { title: "Gluteal Region & Hip Rotators", week: "Wk 7" },           // 0
-      { title: "Thigh Muscles & Vessels", week: "Wk 7" },                 // 1
-      { title: "Leg & Foot Muscles", week: "Wk 8" },                      // 2
-      { title: "Shoulder, Pectoral & Arm", week: "Wk 6" },                // 3
-      { title: "Forearm & Hand", week: "Wk 6" },                          // 4
-      { title: "Brachial Plexus, Vessels & Spaces", week: "Wk 6" },       // 5
-      { title: "Elbow Ligaments & Upper Limb Conditions", week: "Wk 6" }, // 6
-      { title: "Knee Joint Structures", week: "Wk 8" },                   // 7
-      { title: "Lower Limb Nerves & Clinical Correlations", week: "Wk 8" },// 8
-      { title: "Lower Limb Vessels & Retinacula", week: "Wk 9" },          // 9
-      { title: "Radiology: Upper Limb Imaging", week: "Wk 6" },           // 10
-      { title: "Radiology: Lower Limb Imaging", week: "Wk 8" },           // 11
-      { title: "Lower Limb Conditions", week: "Wk 10" }                   // 12
-    ];
+const PHASE_LABEL = [
+  "Phase 1: Basics",
+  "Phase 2: Core Concepts",
+  "Phase 3: Application / Hard"
+];
 
-    const PHASE_LABEL = [
-      "Phase 1: Basics",
-      "Phase 2: Core Concepts",
-      "Phase 3: Application / Hard"
-    ];
+let questionBank = [];
+let nextId = 2000;
 
-    let questionBank = [];
-    let nextId = 2000;
+function addQ(weekNum, subjectIndex, difficulty, priority, slideRef, stem, rawOptions) {
+  const id = nextId++;
+  const weekStr = `Wk ${weekNum}`;
+  const options = rawOptions.map((item, idx) => ({
+    text: item[0],
+    correct: idx === 0,
+    why: `${item[1]} [${slideRef}]`
+  }));
+  const correctOpt = options.shift();
+  options.splice(id % 4, 0, correctOpt);
 
-    function addQ(weekNum, subjectIndex, difficulty, priority, slideRef, stem, rawOptions) {
-      const id = nextId++;
-      const weekStr = `Wk ${weekNum}`;
-      const options = rawOptions.map((item, idx) => ({
-        text: item[0],
-        correct: idx === 0,
-        why: `${item[1]} [${slideRef}]`
-      }));
-      const correctOpt = options.shift();
-      options.splice(id % 4, 0, correctOpt);
+  questionBank.push({
+    id,
+    subjectIndex,
+    week: weekStr,
+    slideRef,
+    difficulty,
+    priority,
+    stem,
+    options
+  });
+}
 
-      questionBank.push({
-        id,
-        subjectIndex,
-        week: weekStr,
-        slideRef,
-        difficulty,
-        priority,
-        stem,
-        options
-      });
-    }
-    
-  // ============================================================
-// REG 1 QUESTION BANK v2 - BATCH 1 (50 questions)
-// Paste after your addQ() helper. IDs start at 3000 to avoid clashes.
-// Subject indexes match your SUBJECTS array.
+// ============================================================
+// REG 1 QUESTION BANK v2 - BATCH 1 (IDs 3000+)
 // ============================================================
 nextId = 3000;
 
@@ -886,10 +884,10 @@ addQ(6, 6, "easy", true, "Transcript Wk 4.1", "Lateral epicondylitis (tennis elb
 ]);
 
 addQ(6, 6, "medium", false, "Transcript Wk 4.1", "How does Little Leaguer's elbow differ from pitcher's elbow?", [
-  ["Little Leaguer's elbow occurs where a growth plate is still open; pitcher's elbow involves the collateral ligament", "With an open growth plate, throwing pulls on the muscle attachment; without one, the ligament is stressed."],
-  ["Little Leaguer's elbow involves the lateral epicondyle only", "It is not exclusively lateral."],
-  ["Pitcher's elbow occurs only in children", "Adults with fused plates get the ligament injury."],
-  ["Both are median nerve entrapments", "These are overuse injuries, not entrapments."]
+  ["Little Leaguer's elbow injures the medial epicondyle apophysis (growth plate); pitcher's elbow injures the ulnar collateral ligament (UCL)", "Before fusion, traction stresses the medial epicondyle growth plate; after fusion, repetitive valgus stress loads the anterior band of the UCL."],
+  ["Little Leaguer's elbow involves the lateral epicondyle only", "It affects the medial epicondyle apophysis, not the lateral epicondyle."],
+  ["Pitcher's elbow occurs only in children", "Adults with fused growth plates sustain the UCL injury."],
+  ["Both are median nerve entrapments", "Both are valgus overuse injuries rather than median nerve entrapments."]
 ]);
 
 // ---------- KNEE JOINT STRUCTURES (7) ----------
@@ -996,14 +994,10 @@ addQ(10, 12, "medium", true, "Lower Extremity Conditions / Transcript Wk 10", "G
 ]);
 
 // ============================================================
-// REG 1 QUESTION BANK v2 - BATCH 2 (40 upper + 50 lower = 90)
-// Paste after addQ() helper. IDs start at 4000 (batch 1 used 3000+).
+// REG 1 QUESTION BANK v2 - BATCH 2 (IDs 4000+)
 // ============================================================
 nextId = 4000;
 
-// ======================= UPPER LIMB (40) =======================
-
-// ---------- SHOULDER, PECTORAL & ARM (3) ----------
 addQ(6, 3, "easy", true, "Reg 1 Shoulder", "Which nerve innervates the trapezius?", [
   ["Spinal accessory nerve (CN XI)", "Supplies trapezius (and SCM)."],
   ["Dorsal scapular nerve", "Supplies the rhomboids and levator scapulae."],
@@ -1123,7 +1117,6 @@ addQ(6, 6, "medium", true, "Reg 1 Arm", "How does tendinosis differ from tendini
   ["Tendinosis only occurs in muscle bellies", "It occurs within the tendon."]
 ]);
 
-// ---------- FOREARM & HAND (4) ----------
 addQ(6, 4, "easy", true, "Reg 1 Forearm", "Pronator teres is innervated by which nerve and has which two heads?", [
   ["Median nerve; humeral and ulnar heads", "Humeral head from the medial epicondyle; ulnar head from the coronoid process."],
   ["Ulnar nerve; humeral and ulnar heads", "The ulnar nerve supplies FCU and medial FDP."],
@@ -1194,7 +1187,6 @@ addQ(6, 4, "hard", true, "Transcript Wk 3.4 (PAD/DAB)", "How many palmar and dor
   ["4 each; all supplied by median nerve", "Deep ulnar nerve."]
 ]);
 
-// ---------- BRACHIAL PLEXUS, VESSELS & SPACES (5) ----------
 addQ(6, 5, "medium", true, "Brachial Plexus", "Which terminal branches arise from the lateral cord?", [
   ["Musculocutaneous nerve and the lateral half of the median nerve", "Medial cord gives ulnar and the medial half of median."],
   ["Ulnar nerve and the medial half of the median nerve", "These are medial cord branches."],
@@ -1230,7 +1222,6 @@ addQ(6, 5, "easy", true, "Transcript Wk 5.2", "What is the correct sequence of u
   ["Brachial, axillary, subclavian, ulnar and radial", "Reverse order."]
 ]);
 
-// ---------- ELBOW LIGAMENTS & UPPER LIMB CONDITIONS (6) ----------
 addQ(6, 6, "medium", true, "Transcript Wk 4.1", "Which elbow ligament encircles the radial head and permits pronation and supination?", [
   ["Annular ligament", "Holds the radial head against the ulna."],
   ["Radial collateral ligament", "Fan-like; resists varus/medial-directed opening."],
@@ -1259,7 +1250,6 @@ addQ(6, 6, "medium", false, "Transcript Wk 4.1", "Which type of thoracic outlet 
   ["Lymphatic", "Not a type of TOS."]
 ]);
 
-// ---------- RADIOLOGY: UPPER LIMB IMAGING (10) ----------
 addQ(6, 10, "easy", true, "3. Wrist / Rad 3", "Which PA wrist view is best for assessing the scaphoid?", [
   ["PA ulnar deviation", "Elongates the scaphoid."],
   ["Carpal tunnel view", "Best for pisiform and hook of hamate."],
@@ -1309,9 +1299,6 @@ addQ(6, 10, "hard", true, "Rad 2 / 3. Wrist", "Which is the correct order of oss
   ["Hamate, scaphoid, capitate, triquetrum, trapezium, pisiform", "Capitate ossifies first."]
 ]);
 
-// ======================= LOWER LIMB (50) =======================
-
-// ---------- GLUTEAL REGION & HIP ROTATORS (0) ----------
 addQ(7, 0, "easy", true, "Reg 1 Hip", "Gluteus maximus extends the hip. Where does it insert?", [
   ["Iliotibial tract and gluteal tuberosity", "Inferior gluteal nerve."],
   ["Greater trochanter lateral surface", "Gluteus medius."],
@@ -1354,7 +1341,6 @@ addQ(7, 0, "medium", false, "Reg 1 Hip", "Piriformis arises from the anterior sa
   ["Linea aspera; adduction", "Adductors."]
 ]);
 
-// ---------- THIGH MUSCLES & VESSELS (1) ----------
 addQ(7, 1, "medium", true, "Reg 1 Thigh", "Which adductor arises from the body of the pubis and inserts on the middle linea aspera?", [
   ["Adductor longus", "Obturator nerve; medial border of the femoral triangle."],
   ["Adductor brevis", "Inserts on the pectineal line and proximal linea aspera."],
@@ -1418,7 +1404,6 @@ addQ(7, 1, "medium", true, "Reg 1 Thigh / Transcript Wk 7.2", "Which group of st
   ["Iliacus, psoas, pectineus", "Floor of the femoral triangle."]
 ]);
 
-// ---------- LEG & FOOT MUSCLES (2) ----------
 addQ(8, 2, "easy", true, "Reg 1 Leg", "Tibialis anterior dorsiflexes the ankle and also performs which action, with which nerve?", [
   ["Inverts the foot; deep fibular nerve", "Inserts on the medial cuneiform and base of the 1st metatarsal."],
   ["Everts the foot; superficial fibular nerve", "That is fibularis longus."],
@@ -1489,7 +1474,6 @@ addQ(8, 2, "hard", false, "Transcript Wk 8.2", "Which two muscles of the second 
   ["Plantar and dorsal interossei", "Fourth layer."]
 ]);
 
-// ---------- KNEE JOINT STRUCTURES (7) ----------
 addQ(8, 7, "medium", true, "Structures of the Knee / Transcript Wk 9.2", "The posterior cruciate ligament resists which movement and is the main stabilizer in which situation?", [
   ["Anterior displacement of the femur on the tibia; walking downhill with a flexed weight-bearing knee", "PCL runs superior medial to inferior lateral."],
   ["Posterior displacement of the femur; hyperextension", "That is the ACL."],
@@ -1518,7 +1502,6 @@ addQ(8, 7, "medium", false, "Structures of the Knee", "The medial collateral lig
   ["Medial meniscus to the patella", "Not correct."]
 ]);
 
-// ---------- LOWER LIMB NERVES & CLINICAL CORRELATIONS (8) ----------
 addQ(8, 8, "easy", true, "Lower Extremity Nerves", "Which nerve supplies the adductor longus, brevis, magnus (adductor part), gracilis and obturator externus?", [
   ["Obturator nerve (L2-L4)", "Also supplies skin of the medial thigh."],
   ["Femoral nerve (L2-L4)", "Supplies anterior thigh muscles."],
@@ -1554,7 +1537,6 @@ addQ(8, 8, "medium", true, "Lower Extremity Nerves / Transcript Wk 9.2", "Which 
   ["Extensor digitorum brevis", "Deep fibular."]
 ]);
 
-// ---------- LOWER LIMB VESSELS & RETINACULA (9) ----------
 addQ(9, 9, "medium", true, "Transcript Wk 9.1", "Which artery and nerve run together behind the medial malleolus?", [
   ["Posterior tibial artery and tibial nerve", "They lie between flexor digitorum longus and flexor hallucis longus."],
   ["Anterior tibial artery and tibial nerve", "Anterior tibial runs with deep fibular."],
@@ -1590,7 +1572,6 @@ addQ(9, 9, "easy", false, "Transcript Wk 9.2", "The posterior tibial artery ends
   ["Popliteal and femoral arteries", "Proximal vessels."]
 ]);
 
-// ---------- RADIOLOGY: LOWER LIMB IMAGING (11) ----------
 addQ(7, 11, "easy", true, "Rad 4 / 6. Hip", "The frog-leg lateral hip radiograph requires the patient to position the femur in:", [
   ["Flexion and external rotation", "Gives a lateral view of the proximal femur; the greater trochanter is en face."],
   ["Extension and internal rotation", "Not the frog-leg position."],
@@ -1619,7 +1600,6 @@ addQ(7, 11, "medium", false, "Rad 4 / 6. Hip", "Which joint is the only one reli
   ["Lumbosacral joint", "Not reliably visible."]
 ]);
 
-// ---------- LOWER LIMB CONDITIONS (12) ----------
 addQ(10, 12, "easy", true, "Lower Extremity Conditions", "Osgood-Schlatter disease involves which structure?", [
   ["Tibial tuberosity apophysis in adolescents", "Fragmentation causes painful swelling; a bony bump may remain."],
   ["Patellar cartilage in runners", "That is chondromalacia patellae."],
@@ -1655,6 +1635,9 @@ addQ(10, 12, "medium", true, "Lower Extremity Conditions", "Which statement abou
   ["It involves rupture of the PCL", "Not required."]
 ]);
 
+// ============================================================
+// EXTRA UPPER LIMB, VESSELS & HAND ADDITIONS (IDs 5000–5401)
+// ============================================================
 nextId = 5000;
 
 addQ(6, 3, "hard", true, "Transcript #6.1", "Within the intertubercular sulcus, which muscle attaches to the floor?", [
@@ -1741,7 +1724,6 @@ addQ(6, 10, "medium", true, "Rad Hr Wk 3", "The PA clenched fist view is used to
   ["Capitohamate joint", "Not stressed here."]
 ]);
 
-
 addQ(7, 0, "medium", true, "Transcript #7.2", "Pain, tingling, and numbness over the lateral thigh from tight pants or a belt compressing the hip involve which nerve?", [
   ["Lateral femoral cutaneous nerve", "Purely cutaneous lateral thigh nerve (meralgia paresthetica)."],
   ["Superior gluteal nerve", "Motor to gluteus medius, minimus, and TFL."],
@@ -1813,6 +1795,7 @@ addQ(6, 5, "medium", true, "Reg 1 Vessels", "Where does the brachial artery typi
   ["At the wrist joint", "Radial and ulnar arteries have already split proximally."],
   ["At the adductor hiatus", "Lower-limb landmark where femoral becomes popliteal."]
 ]);
+
 addQ(6, 5, "medium", true, "Reg 1 Vessels", "Where does the axillary artery begin (proximal boundary)?", [
   ["At the lateral (outer) border of the 1st rib, continuing from the subclavian artery", "The clavicle is a common distractor; the name changes at the lateral border of the 1st rib."],
   ["At the medial 1/3 of the clavicle", "The clavicle overlies the transition region but is not the anatomical boundary."],
@@ -1841,6 +1824,375 @@ addQ(6, 4, "easy", false, "Reg 1 Hand", "How many palmar interossei are in the h
   ["4 palmar interossei", "Digit 3 lacks a palmar interosseous muscle."],
   ["2 palmar interossei", "Three digits (2, 4, and 5) have palmar interossei."],
   ["5 palmar interossei", "There are three palmar interossei in the hand."]
+]);
+
+// ============================================================
+// REG 1 QUESTION BANK v2 - BATCH 3: LOWER BODY ATTACHMENTS (IDs 6000+)
+// ============================================================
+nextId = 6000;
+
+addQ(7, 0, "medium", true, "Reg 1 Hip", "What are the origin and insertion of gluteus maximus?", [
+  ["Origin: posterior ilium, dorsal sacrum/coccyx, sacrotuberous ligament. Insertion: iliotibial tract and gluteal tuberosity", "Inferior gluteal nerve; the only one that goes into the IT band and gluteal tuberosity."],
+  ["Origin: anterior and posterior gluteal lines. Insertion: lateral greater trochanter", "That is gluteus medius."],
+  ["Origin: anterior and inferior gluteal lines. Insertion: anterior greater trochanter", "That is gluteus minimus."],
+  ["Origin: ASIS and anterior iliac crest. Insertion: iliotibial tract to the lateral tibial condyle", "That is TFL."]
+]);
+
+addQ(7, 0, "medium", true, "Reg 1 Hip", "What are the origin and insertion of gluteus medius?", [
+  ["Origin: anterior and posterior gluteal lines. Insertion: lateral surface of the greater trochanter", "Superior gluteal nerve; keeps the pelvis level."],
+  ["Origin: anterior and inferior gluteal lines. Insertion: anterior surface of the greater trochanter", "That is gluteus minimus (lower and more anterior)."],
+  ["Origin: posterior ilium and sacrum. Insertion: gluteal tuberosity", "Gluteus maximus."],
+  ["Origin: anterior sacrum. Insertion: superior border of the greater trochanter", "Piriformis."]
+]);
+
+addQ(7, 0, "medium", true, "Reg 1 Hip", "What are the origin and insertion of gluteus minimus?", [
+  ["Origin: anterior and inferior gluteal lines. Insertion: anterior surface of the greater trochanter", "Deep to medius; lower gluteal line and more anterior insertion."],
+  ["Origin: anterior and posterior gluteal lines. Insertion: lateral greater trochanter", "Gluteus medius."],
+  ["Origin: ischial spine. Insertion: medial surface of the greater trochanter", "Superior gemellus."],
+  ["Origin: iliac fossa. Insertion: lesser trochanter", "Iliacus."]
+]);
+
+addQ(7, 0, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of tensor fasciae latae?", [
+  ["Origin: ASIS and anterior iliac crest. Insertion: iliotibial tract to the lateral condyle of the tibia", "Superior gluteal nerve; encased in the IT band."],
+  ["Origin: AIIS. Insertion: patella via the quadriceps tendon", "Rectus femoris."],
+  ["Origin: ASIS. Insertion: medial tibia", "Sartorius."],
+  ["Origin: posterior ilium. Insertion: iliotibial tract and gluteal tuberosity", "Gluteus maximus."]
+]);
+
+addQ(7, 0, "medium", true, "Reg 1 Hip", "What are the origin and insertion of piriformis?", [
+  ["Origin: anterior sacrum and sacrotuberous ligament. Insertion: superior border of the greater trochanter", "Landmark for the sciatic nerve exit."],
+  ["Origin: ischial spine. Insertion: medial surface of the greater trochanter", "Superior gemellus."],
+  ["Origin: lateral border of ischial tuberosity. Insertion: intertrochanteric crest", "Quadratus femoris."],
+  ["Origin: obturator foramen (external). Insertion: trochanteric fossa", "Obturator externus."]
+]);
+
+addQ(7, 0, "hard", true, "Reg 1 Hip", "What are the origin and insertion of the superior gemellus?", [
+  ["Origin: ischial spine. Insertion: medial surface of the greater trochanter", "Nerve to obturator internus."],
+  ["Origin: ischial tuberosity. Insertion: medial surface of the greater trochanter", "Inferior gemellus."],
+  ["Origin: ischial spine. Insertion: intertrochanteric crest", "Not correct."],
+  ["Origin: ischial tuberosity. Insertion: trochanteric fossa", "Not correct."]
+]);
+
+addQ(7, 0, "hard", true, "Reg 1 Hip", "What are the origin and insertion of the inferior gemellus?", [
+  ["Origin: ischial tuberosity. Insertion: medial surface of the greater trochanter", "Nerve to quadratus femoris."],
+  ["Origin: ischial spine. Insertion: medial surface of the greater trochanter", "Superior gemellus."],
+  ["Origin: ischial tuberosity (lateral border). Insertion: intertrochanteric crest", "Quadratus femoris."],
+  ["Origin: ischial tuberosity. Insertion: superior border of the greater trochanter", "Not correct."]
+]);
+
+addQ(7, 0, "hard", true, "Reg 1 Hip", "What are the origin and insertion of obturator internus?", [
+  ["Origin: internal surface of the bones forming the obturator foramen. Insertion: medial surface of the greater trochanter", "Nerve to obturator internus."],
+  ["Origin: external surface of the obturator foramen. Insertion: trochanteric fossa", "Obturator externus."],
+  ["Origin: ischial spine. Insertion: medial surface of the greater trochanter", "Superior gemellus."],
+  ["Origin: internal surface of the obturator foramen. Insertion: intertrochanteric crest", "Insertion is the greater trochanter."]
+]);
+
+addQ(7, 0, "hard", true, "Reg 1 Hip", "What are the origin and insertion of obturator externus?", [
+  ["Origin: external surface of the bones forming the obturator foramen. Insertion: trochanteric fossa of the femur", "Obturator nerve; the only rotator seen from the anterior pelvis."],
+  ["Origin: internal surface of the obturator foramen. Insertion: medial greater trochanter", "Obturator internus."],
+  ["Origin: ischial tuberosity. Insertion: intertrochanteric crest", "Quadratus femoris."],
+  ["Origin: external obturator foramen. Insertion: lesser trochanter", "Not correct."]
+]);
+
+addQ(7, 0, "medium", true, "Reg 1 Hip", "What are the origin and insertion of quadratus femoris?", [
+  ["Origin: lateral border of the ischial tuberosity. Insertion: intertrochanteric crest", "Nerve to quadratus femoris."],
+  ["Origin: ischial spine. Insertion: medial greater trochanter", "Superior gemellus."],
+  ["Origin: ischial tuberosity. Insertion: trochanteric fossa", "Not correct."],
+  ["Origin: pubis. Insertion: pectineal line", "Pectineus or adductor brevis."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of psoas major?", [
+  ["Origin: sides of T12-L5 vertebrae, discs, and lumbar transverse processes. Insertion: lesser trochanter", "Anterior rami of L1-L3; with iliacus forms iliopsoas."],
+  ["Origin: iliac fossa. Insertion: lesser trochanter", "Iliacus."],
+  ["Origin: T12-L5 vertebral bodies. Insertion: greater trochanter", "Insertion is the lesser trochanter."],
+  ["Origin: lumbar transverse processes. Insertion: pectineal line", "Not correct."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of iliacus?", [
+  ["Origin: iliac crest, iliac fossa, ala of sacrum. Insertion: tendon of psoas major, lesser trochanter and femur just distal to it", "Femoral nerve L2-L3."],
+  ["Origin: sides of T12-L5. Insertion: lesser trochanter", "Psoas major."],
+  ["Origin: iliac fossa. Insertion: greater trochanter", "Insertion is the lesser trochanter."],
+  ["Origin: ASIS. Insertion: pes anserinus", "Sartorius."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of pectineus?", [
+  ["Origin: superior ramus of the pubis. Insertion: pectineal line of the femur, just inferior to the lesser trochanter", "Femoral and obturator nerves."],
+  ["Origin: body and inferior ramus of pubis. Insertion: pectineal line and proximal linea aspera", "Adductor brevis."],
+  ["Origin: body of pubis. Insertion: middle linea aspera", "Adductor longus."],
+  ["Origin: superior pubic ramus. Insertion: lesser trochanter", "Iliopsoas insertion."]
+]);
+
+addQ(7, 1, "easy", true, "Reg 1 Thigh", "What are the origin and insertion of sartorius?", [
+  ["Origin: ASIS and the notch below it. Insertion: superior part of the medial surface of the tibia (pes anserinus)", "Femoral nerve; the longest muscle."],
+  ["Origin: AIIS. Insertion: tibial tuberosity", "Rectus femoris via the patellar ligament."],
+  ["Origin: pubis. Insertion: medial tibia", "Gracilis."],
+  ["Origin: ASIS. Insertion: lateral condyle of the tibia", "TFL via the IT tract."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of rectus femoris?", [
+  ["Origin: anterior inferior iliac spine and ilium above the acetabulum. Insertion: patella via the quadriceps tendon", "Only quad head crossing the hip."],
+  ["Origin: ASIS. Insertion: medial tibia", "Sartorius."],
+  ["Origin: greater trochanter and lateral linea aspera. Insertion: base of patella", "Vastus lateralis."],
+  ["Origin: anterior femoral shaft. Insertion: quadriceps tendon", "Vastus intermedius."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of vastus lateralis?", [
+  ["Origin: greater trochanter and lateral lip of the linea aspera. Insertion: base of patella", "Femoral nerve; extends the knee."],
+  ["Origin: intertrochanteric line and medial lip of linea aspera. Insertion: base of patella", "Vastus medialis."],
+  ["Origin: anterior and lateral femoral shaft. Insertion: quadriceps tendon deep part", "Vastus intermedius."],
+  ["Origin: AIIS. Insertion: patella", "Rectus femoris."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of vastus medialis?", [
+  ["Origin: intertrochanteric line and medial lip of the linea aspera. Insertion: base of patella", "Medial lip vs the lateral lip of vastus lateralis."],
+  ["Origin: greater trochanter and lateral lip of linea aspera. Insertion: base of patella", "Vastus lateralis."],
+  ["Origin: anterior femoral shaft. Insertion: lateral border of patella and lateral tibial condyle", "Vastus intermedius."],
+  ["Origin: medial lip of linea aspera. Insertion: adductor tubercle", "Not correct."]
+]);
+
+addQ(7, 1, "hard", true, "Reg 1 Thigh", "What are the origin and insertion of vastus intermedius?", [
+  ["Origin: anterior and lateral surfaces of the femoral shaft. Insertion: deep part of the quadriceps tendon and lateral border of patella/lateral tibial condyle", "Deep to rectus femoris; does not cross the hip."],
+  ["Origin: AIIS. Insertion: quadriceps tendon", "Rectus femoris."],
+  ["Origin: lateral lip of linea aspera. Insertion: base of patella", "Vastus lateralis."],
+  ["Origin: medial lip of linea aspera. Insertion: base of patella", "Vastus medialis."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of adductor brevis?", [
+  ["Origin: body and inferior ramus of the pubis. Insertion: pectineal line and proximal linea aspera", "Obturator nerve; deep to adductor longus."],
+  ["Origin: body of pubis. Insertion: middle linea aspera", "Adductor longus."],
+  ["Origin: superior pubic ramus. Insertion: pectineal line", "Pectineus."],
+  ["Origin: ischial tuberosity. Insertion: adductor tubercle", "Hamstring part of adductor magnus."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of adductor longus?", [
+  ["Origin: body of the pubis. Insertion: middle of the linea aspera", "Longer; medial border of the femoral triangle."],
+  ["Origin: body and inferior ramus of pubis. Insertion: pectineal line and proximal linea aspera", "Adductor brevis."],
+  ["Origin: inferior pubic ramus and ischial ramus. Insertion: gluteal tuberosity, linea aspera, medial supracondylar line", "Adductor part of magnus."],
+  ["Origin: body and inferior ramus of pubis. Insertion: medial tibia", "Gracilis."]
+]);
+
+addQ(7, 1, "hard", true, "Reg 1 Thigh", "What are the origin and insertion of the hamstring part of adductor magnus?", [
+  ["Origin: ischial tuberosity. Insertion: adductor tubercle of the femur", "Tibial division of sciatic; extends the hip."],
+  ["Origin: inferior pubic ramus and ischial ramus. Insertion: gluteal tuberosity, linea aspera, medial supracondylar line", "Adductor part (obturator nerve)."],
+  ["Origin: ischial tuberosity. Insertion: medial tibial condyle", "Semimembranosus."],
+  ["Origin: pubic body. Insertion: adductor tubercle", "Not correct."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of gracilis?", [
+  ["Origin: body and inferior ramus of the pubis. Insertion: medial surface of the tibia (pes anserinus)", "Obturator nerve; adducts the thigh and flexes the knee."],
+  ["Origin: ASIS. Insertion: medial tibia", "Sartorius."],
+  ["Origin: ischial tuberosity. Insertion: medial tibia", "Semitendinosus."],
+  ["Origin: pubis. Insertion: pectineal line", "Pectineus/adductor brevis."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of semimembranosus?", [
+  ["Origin: ischial tuberosity. Insertion: medial condyle of the tibia", "Tibial nerve."],
+  ["Origin: ischial tuberosity. Insertion: medial surface of the tibia (pes anserinus)", "Semitendinosus."],
+  ["Origin: ischial tuberosity (long head). Insertion: fibular head", "Biceps femoris."],
+  ["Origin: linea aspera. Insertion: medial tibial condyle", "Not correct."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origin and insertion of semitendinosus?", [
+  ["Origin: ischial tuberosity. Insertion: medial surface of the tibia (pes anserinus)", "Tendon crosses over semimembranosus; tibial nerve."],
+  ["Origin: ischial tuberosity. Insertion: medial condyle of the tibia", "Semimembranosus."],
+  ["Origin: ischial tuberosity. Insertion: fibular head", "Biceps femoris long head."],
+  ["Origin: pubis. Insertion: medial tibia", "Gracilis."]
+]);
+
+addQ(7, 1, "medium", true, "Reg 1 Thigh", "What are the origins and insertion of biceps femoris?", [
+  ["Long head: ischial tuberosity; short head: linea aspera. Insertion: fibular head", "Long head tibial nerve; short head common fibular nerve."],
+  ["Long head: linea aspera; short head: ischial tuberosity. Insertion: fibular head", "Reversed."],
+  ["Both heads: ischial tuberosity. Insertion: lateral tibial condyle", "Short head does not arise there."],
+  ["Long head: ischial tuberosity; short head: linea aspera. Insertion: medial tibial condyle", "Insertion is lateral at the fibular head."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of tibialis anterior?", [
+  ["Origin: lateral condyle and upper half of the lateral tibial surface and interosseous membrane. Insertion: medial cuneiform and base of 1st metatarsal", "Deep fibular nerve; dorsiflexes and inverts."],
+  ["Origin: upper 2/3 of lateral fibula. Insertion: medial cuneiform and base of 1st metatarsal", "Fibularis longus."],
+  ["Origin: posterior tibia. Insertion: navicular and cuneiforms", "Tibialis posterior."],
+  ["Origin: lateral tibial condyle. Insertion: 5th metatarsal", "Not correct."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of extensor digitorum longus?", [
+  ["Origin: lateral tibial condyle, upper 3/4 of the fibula, interosseous membrane. Insertion: middle and distal phalanges of the lateral four digits", "Deep fibular nerve."],
+  ["Origin: middle anterior fibula and interosseous membrane. Insertion: distal phalanx of the hallux", "EHL."],
+  ["Origin: calcaneus. Insertion: long extensor tendons of digits 2-4", "EDB."],
+  ["Origin: lateral tibial condyle. Insertion: medial cuneiform", "Tibialis anterior."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of extensor hallucis longus?", [
+  ["Origin: middle anterior surface of the fibula and interosseous membrane. Insertion: dorsal base of the distal phalanx of the hallux", "Deep fibular nerve."],
+  ["Origin: calcaneus. Insertion: proximal phalanx of the hallux", "EHB."],
+  ["Origin: lateral tibial condyle. Insertion: lateral four digits", "EDL."],
+  ["Origin: inferior third of the fibula. Insertion: 5th metatarsal", "Fibularis tertius."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of fibularis tertius?", [
+  ["Origin: inferior third of the anterior fibula and interosseous membrane. Insertion: dorsal shaft of the 5th metatarsal", "Deep fibular nerve; helps evert."],
+  ["Origin: inferior 2/3 of lateral fibula. Insertion: tuberosity at base of the 5th metatarsal", "Fibularis brevis."],
+  ["Origin: head and upper 2/3 of fibula. Insertion: base of 1st metatarsal", "Fibularis longus."],
+  ["Origin: middle fibula. Insertion: hallux", "EHL."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of fibularis longus?", [
+  ["Origin: head and superior 2/3 of the lateral fibula. Insertion: base of 1st metatarsal and medial cuneiform", "Superficial fibular nerve."],
+  ["Origin: inferior 2/3 of the lateral fibula. Insertion: tuberosity of the 5th metatarsal", "Fibularis brevis."],
+  ["Origin: lateral tibial condyle. Insertion: medial cuneiform", "Tibialis anterior."],
+  ["Origin: head of fibula. Insertion: calcaneus", "Not correct."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of fibularis brevis?", [
+  ["Origin: inferior 2/3 of the lateral fibula. Insertion: dorsal tuberosity at the base of the 5th metatarsal", "Superficial fibular nerve."],
+  ["Origin: head and upper 2/3 of the fibula. Insertion: base of 1st metatarsal and medial cuneiform", "Fibularis longus."],
+  ["Origin: inferior third of the anterior fibula. Insertion: shaft of 5th metatarsal", "Fibularis tertius."],
+  ["Origin: inferior 2/3 of the lateral fibula. Insertion: medial cuneiform", "Not correct."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origins of the gastrocnemius heads, and where does it insert?", [
+  ["Lateral head: lateral femoral condyle; medial head: popliteal surface above the medial condyle. Insertion: calcaneus via the calcaneal tendon", "Crosses the knee; tibial nerve."],
+  ["Both heads: posterior tibia. Insertion: calcaneus", "That is not the origin."],
+  ["Lateral head: lateral condyle of the tibia; medial head: medial condyle of the tibia. Insertion: navicular", "Not correct."],
+  ["Lateral head: fibular head; medial head: popliteal surface. Insertion: calcaneus", "Lateral head arises from the femur."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of soleus?", [
+  ["Origin: posterior fibular head and upper quarter, soleal line and middle third of the medial tibia. Insertion: calcaneus via the calcaneal tendon", "Does not cross the knee."],
+  ["Origin: lateral femoral condyle. Insertion: calcaneus", "Gastrocnemius lateral head."],
+  ["Origin: lateral supracondylar line. Insertion: calcaneus", "Plantaris."],
+  ["Origin: posterior tibia. Insertion: navicular and cuneiforms", "Tibialis posterior."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of plantaris?", [
+  ["Origin: inferior end of the lateral supracondylar line of the femur and oblique popliteal ligament. Insertion: calcaneus via the calcaneal tendon", "Absent in 5-10%; 'freshman nerve'."],
+  ["Origin: lateral femoral condyle and lateral meniscus. Insertion: posterior tibia", "Popliteus."],
+  ["Origin: popliteal surface. Insertion: calcaneus", "Gastrocnemius medial head."],
+  ["Origin: medial tibia. Insertion: navicular", "Not correct."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of popliteus?", [
+  ["Origin: lateral femoral condyle and lateral meniscus. Insertion: posterior tibia", "Unlocks and flexes the knee."],
+  ["Origin: medial femoral condyle. Insertion: posterior fibula", "Not correct."],
+  ["Origin: posterior tibia. Insertion: lateral femoral condyle", "Reversed."],
+  ["Origin: lateral supracondylar line. Insertion: calcaneus", "Plantaris."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Leg", "What are the origin and insertion of tibialis posterior?", [
+  ["Origin: interosseous membrane and posterior tibia and fibula. Insertion: navicular tuberosity, cuneiforms 1-3, cuboid, sustentaculum tali, bases of metatarsals 2-4", "Inverts the foot; supports the medial arch."],
+  ["Origin: posterior fibula. Insertion: distal phalanx of the hallux", "FHL."],
+  ["Origin: posterior tibia. Insertion: distal phalanges of lateral four digits", "FDL."],
+  ["Origin: lateral tibial condyle. Insertion: medial cuneiform", "Tibialis anterior."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of flexor digitorum longus?", [
+  ["Origin: medial posterior tibia below the soleal line. Insertion: bases of the distal phalanges of the lateral four digits", "Tibial nerve."],
+  ["Origin: inferior 2/3 of the posterior fibula. Insertion: base of the distal phalanx of the hallux", "FHL."],
+  ["Origin: posterior tibia, fibula, interosseous membrane. Insertion: navicular and cuneiforms", "Tibialis posterior."],
+  ["Origin: medial posterior tibia. Insertion: middle phalanges of digits 2-5", "Middle phalanges are the FDB insertion."]
+]);
+
+addQ(8, 2, "medium", true, "Reg 1 Leg", "What are the origin and insertion of flexor hallucis longus?", [
+  ["Origin: inferior 2/3 of the posterior fibula and interosseous membrane. Insertion: base of the distal phalanx of the hallux", "Tibial nerve."],
+  ["Origin: medial posterior tibia. Insertion: distal phalanges of lateral four digits", "FDL."],
+  ["Origin: cuboid and lateral cuneiform. Insertion: both sides of proximal phalanx of hallux", "FHB."],
+  ["Origin: middle anterior fibula. Insertion: dorsal distal phalanx of hallux", "EHL."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origin and insertion of extensor digitorum brevis?", [
+  ["Origin: calcaneus (floor of sinus tarsi), interosseous talocalcaneal ligament, inferior extensor retinaculum. Insertion: long extensor tendons of digits 2-4", "Deep fibular nerve."],
+  ["Origin: same as EDB. Insertion: dorsal proximal phalanx of the great toe", "EHB."],
+  ["Origin: lateral tibial condyle. Insertion: lateral four digits", "EDL."],
+  ["Origin: medial calcaneal tubercle. Insertion: middle phalanges of lateral four digits", "FDB."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origin and insertion of abductor hallucis?", [
+  ["Origin: medial calcaneal tubercle, flexor retinaculum, plantar aponeurosis. Insertion: medial base of the proximal phalanx of the great toe", "Medial plantar nerve."],
+  ["Origin: medial and lateral calcaneal tubercles. Insertion: lateral base of the proximal phalanx of the 5th toe", "Abductor digiti minimi."],
+  ["Origin: cuboid and lateral cuneiform. Insertion: both sides of the proximal phalanx of the hallux", "FHB."],
+  ["Origin: bases of metatarsals 2-4. Insertion: lateral base of the hallux", "Adductor hallucis."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origin and insertion of flexor digitorum brevis?", [
+  ["Origin: medial calcaneal tubercle, plantar aponeurosis, intermuscular septa. Insertion: both sides of the middle phalanges of the lateral four digits", "Medial plantar nerve."],
+  ["Origin: medial calcaneal tubercle. Insertion: distal phalanges of the lateral four digits", "That is FDL."],
+  ["Origin: calcaneus. Insertion: long flexor tendon", "Quadratus plantae."],
+  ["Origin: base of 5th metatarsal. Insertion: proximal phalanx of the 5th toe", "FDMB."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origin and insertion of abductor digiti minimi (foot)?", [
+  ["Origin: medial and lateral calcaneal tubercles, plantar aponeurosis, septa. Insertion: lateral base of the proximal phalanx of the 5th toe", "Lateral plantar nerve."],
+  ["Origin: base of 5th metatarsal. Insertion: base of proximal phalanx of the 5th toe", "FDMB."],
+  ["Origin: medial calcaneal tubercle. Insertion: medial base of proximal phalanx of the hallux", "Abductor hallucis."],
+  ["Origin: lateral calcaneus. Insertion: FDL tendon", "Quadratus plantae."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origin and insertion of quadratus plantae?", [
+  ["Origin: medial surface and lateral margin of the plantar calcaneus. Insertion: posterolateral margin of the FDL tendon", "Lateral plantar nerve; arises from bone and inserts on a tendon."],
+  ["Origin: FDL tendons. Insertion: dorsal extensor expansions", "Lumbricals."],
+  ["Origin: medial calcaneal tubercle. Insertion: middle phalanges", "FDB."],
+  ["Origin: cuboid. Insertion: hallux", "FHB."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origin and insertion of the lumbricals of the foot?", [
+  ["Origin: tendons of flexor digitorum longus. Insertion: medial aspect of the extensor expansions of the lateral four digits", "1st medial plantar; 2nd-4th lateral plantar nerve."],
+  ["Origin: calcaneus. Insertion: FDL tendon", "Quadratus plantae."],
+  ["Origin: metatarsal shafts. Insertion: extensor expansions", "Interossei."],
+  ["Origin: FHL tendon. Insertion: hallux", "Not correct."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origin and insertion of flexor hallucis brevis?", [
+  ["Origin: plantar surfaces of the cuboid and lateral cuneiform. Insertion: both sides of the base of the proximal phalanx of the great toe", "Medial plantar nerve."],
+  ["Origin: bases of metatarsals 2-4 (oblique head). Insertion: lateral base of the hallux", "Adductor hallucis."],
+  ["Origin: medial calcaneal tubercle. Insertion: medial base of the hallux", "Abductor hallucis."],
+  ["Origin: base of 5th metatarsal. Insertion: proximal phalanx of the 5th toe", "FDMB."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origins of adductor hallucis, and where do both heads insert?", [
+  ["Oblique head: bases of metatarsals 2-4; transverse head: plantar ligaments of the MTP joints. Insertion: lateral base of the proximal phalanx of the great toe", "Deep branch of the lateral plantar nerve."],
+  ["Oblique head: cuboid; transverse head: lateral cuneiform. Insertion: both sides of the proximal phalanx", "FHB."],
+  ["Both heads: calcaneus. Insertion: medial side of the hallux", "Not correct."],
+  ["Oblique head: bases of metatarsals 2-4. Insertion: medial base of the hallux", "Insertion is lateral."]
+]);
+
+addQ(8, 2, "hard", false, "Reg 1 Foot", "What are the origin and insertion of flexor digiti minimi brevis (foot)?", [
+  ["Origin: base of the 5th metatarsal. Insertion: base of the proximal phalanx of the 5th toe", "Superficial branch of the lateral plantar nerve; there is no 'longus' in the foot."],
+  ["Origin: medial and lateral calcaneal tubercles. Insertion: lateral base of the 5th proximal phalanx", "Abductor digiti minimi."],
+  ["Origin: cuboid. Insertion: hallux", "FHB."],
+  ["Origin: base of 5th metatarsal. Insertion: dorsal shaft of the 5th metatarsal", "Fibularis tertius insertion."]
+]);
+
+addQ(8, 2, "hard", true, "Reg 1 Foot", "What are the origins of the plantar and dorsal interossei of the foot?", [
+  ["Plantar: medial sides of metatarsals 3-5 (one bone); dorsal: adjacent sides of metatarsals 1-5 (two bones)", "PAD and DAB; plantar unipennate, dorsal bipennate."],
+  ["Plantar: adjacent sides of metatarsals 1-5; dorsal: medial sides of metatarsals 3-5", "Reversed."],
+  ["Both: the calcaneus", "They arise from metatarsals."],
+  ["Plantar: cuboid; dorsal: cuneiforms", "Not correct."]
+]);
+
+addQ(8, 7, "medium", true, "Structures of the Knee", "What are the attachments of the lateral (fibular) collateral ligament and medial (tibial) collateral ligament?", [
+  ["LCL: lateral femoral epicondyle to fibular head; MCL: medial femoral epicondyle to medial tibial condyle/medial tibia", "LCL cord-like and extracapsular; MCL flat and intrinsic."],
+  ["LCL: lateral femoral epicondyle to lateral tibial condyle; MCL: medial epicondyle to fibular head", "MCL does not attach to the fibula."],
+  ["LCL: lateral tibial condyle to fibula; MCL: medial femoral condyle to patella", "Not correct."],
+  ["Both attach femur to the patella", "Not correct."]
+]);
+
+addQ(8, 7, "medium", true, "Structures of the Knee / Transcript Wk 9.2", "What is the direction of the ACL and PCL attachments from the femur to the tibia?", [
+  ["ACL: superior-lateral to inferior-medial; PCL: superior-medial to inferior-lateral", "Cross your fingers like the cruciates."],
+  ["ACL: superior-medial to inferior-lateral; PCL: superior-lateral to inferior-medial", "Reversed."],
+  ["Both run superior-lateral to inferior-medial", "They cross."],
+  ["Both run anterior to posterior only", "They cross obliquely."]
+]);
+
+addQ(8, 7, "medium", false, "Structures of the Knee", "The patellar ligament connects which two structures?", [
+  ["Patellar apex to the tibial tuberosity", "Continuation of the quadriceps tendon."],
+  ["Patellar base to the femoral trochlea", "Not correct."],
+  ["Patella to the fibular head", "Not correct."],
+  ["Femur to tibial tuberosity", "Not correct."]
+]);
+
+addQ(7, 0, "medium", false, "Rad 4 / Reg 1 Hip", "The hip joint capsule attaches distally at which landmark?", [
+  ["Intertrochanteric line/crest", "Both the femoral head and neck are intracapsular."],
+  ["Lesser trochanter", "Iliopsoas insertion."],
+  ["Gluteal tuberosity", "Gluteus maximus insertion."],
+  ["Fovea capitis", "Ligament of teres attachment."]
 ]);
 
     // ---------- STATE & PERSISTENCE ----------
